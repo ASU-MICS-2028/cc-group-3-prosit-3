@@ -39,3 +39,4 @@ mlruns/
 # bridge buffer (local readings in transit)
 ingest/spool.jsonl
 ingest/spool.tmp
+.vscode/
