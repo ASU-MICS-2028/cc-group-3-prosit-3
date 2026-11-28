@@ -14,6 +14,7 @@ The dashboard displays changing sensor readings from the team's API.
 
 1. React with TypeScript and Vite provides reusable UI components and a browser build.
 2. A full-stack web framework adds server features that the dashboard's first chart does not require.
+3. Grafana (which Lab 12 Part D allows) draws time-series charts with no code, but it is a tool for engineers: it can't hold the dashboard's other parts (citizen reports, forecasts, the open-data and SDG 11 views) or use the team's design system.
 
 ## Decision
 
