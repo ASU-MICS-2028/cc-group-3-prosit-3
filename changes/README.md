@@ -18,7 +18,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #6 -->
 
-<!-- #7 -->
+- [#7](7-broker-and-tsdb.md) — Decide message broker (Mosquitto on EC2) and time-series DB (TimescaleDB on EC2) — Eugene
 
 <!-- #8 -->
 
