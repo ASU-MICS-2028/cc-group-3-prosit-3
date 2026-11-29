@@ -24,7 +24,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#9](9-report-performance.md) — Weekly report: performance optimisations (500 words) — Eugene — stub
 
-- [#10](10-l11-cost-audit.md) — Cost audit since Week 1, top 3 drivers (L11-A) — Eugene — stub
+- [#10](10-l11-cost-audit.md) — Cost audit since Week 1, top 3 drivers (L11-A) — Eugene — done
 
 - [#11](11-l11-optimisations.md) — Two cost optimisations with before/after (L11-B) — Eugene — stub
 
