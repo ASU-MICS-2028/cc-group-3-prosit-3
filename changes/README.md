@@ -24,7 +24,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #9 -->
 
-- [#10](10-cost-audit.md) — AWS cost audit since Week 1, top 3 drivers, and unused-resource check (Lab 11 Part A) — Eugene
+<!-- #10 -->
 
 - [#11](11-cost-optimisations.md) — Two AWS cost optimisations with before/after evidence (Lab 11 Part B) — Eugene
 
