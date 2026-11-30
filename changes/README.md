@@ -22,7 +22,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #8 -->
 
-<!-- #9 -->
+- [#9](9-report-performance.md) — Weekly report: performance optimisations grounded in Lab 10 data (~500 words) — Eugene
 
 <!-- #10 -->
 
