@@ -93,6 +93,11 @@ locals {
     set -euxo pipefail
     export DEBIAN_FRONTEND=noninteractive
 
+    # Wait for fck-nat egress on fresh VPC boot before running apt-get
+    for i in $(seq 1 30); do
+      curl -fsS --max-time 3 https://download.docker.com >/dev/null 2>&1 && break || sleep 3
+    done
+
     apt-get update -y
     apt-get install -y ca-certificates curl gnupg unzip jq
 
