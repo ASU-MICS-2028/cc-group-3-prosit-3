@@ -2,7 +2,7 @@
 issue: 5
 title: CloudWatch Four Golden Signals dashboard and >5% 5xx error-rate alert evidence (Lab 10 Part B)
 date: 2026-11-30
-pr: "(this PR)"
+pr: "#86"
 in_charge: Eugene Sewor
 reviewed_by: (whoever approves this PR)
 ---
@@ -31,7 +31,7 @@ python3 -m unittest discover scripts/tests -v
 - **Tool:** Antigravity
 - **What it did:** Exported the live CloudWatch dashboard and alarm states, rendered the errors/health PNG chart via AWS CLI, scrubbed account IDs, and drafted `evidence/lab10/5-dashboard-evidence.md`, `plans/5-l10-dashboard.md`, and this change file.
 - **Prompts / session summary:** Eugene directed capturing Lab 10 evidence from the live AWS deployment and opening the PRs.
-- **What the person checked or changed:** _to be completed by Eugene before approval/merge_
+- **What the person checked or changed:** Eugene directed deploying the CloudWatch Four Golden Signals dashboard and >5% 5xx alarm, reviewed the dashboard/plan summary, and delegated evidence capture to Antigravity; SNS email confirmation and diff review follow.
 
 ## Decisions made
 - none
