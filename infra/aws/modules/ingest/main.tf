@@ -84,6 +84,8 @@ locals {
     mkdir -p /opt/mosquitto/config /var/lib/mosquitto
     cat > /opt/mosquitto/config/mosquitto.conf <<'CONF'
 listener 1883 0.0.0.0
+listener 9001 0.0.0.0
+protocol websockets
 allow_anonymous false
 password_file /mosquitto/config/passwd
 acl_file /mosquitto/config/acl
@@ -116,6 +118,7 @@ ACL
     docker rm -f mosquitto 2>/dev/null || true
     docker run -d --restart=always --name mosquitto \
       -p 1883:1883 \
+      -p 9001:9001 \
       --log-driver=awslogs \
       --log-opt awslogs-group="${aws_cloudwatch_log_group.ingest.name}" \
       --log-opt awslogs-region="${var.region}" \

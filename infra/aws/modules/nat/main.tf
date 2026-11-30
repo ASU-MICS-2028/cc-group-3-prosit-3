@@ -44,6 +44,12 @@ resource "aws_network_interface" "nat" {
   tags              = { Name = "${var.name_prefix}-nat-eni" }
 }
 
+resource "aws_eip" "nat" {
+  domain            = "vpc"
+  network_interface = aws_network_interface.nat.id
+  tags              = { Name = "${var.name_prefix}-nat-eip" }
+}
+
 data "aws_iam_policy_document" "nat_assume" {
   statement {
     actions = ["sts:AssumeRole"]

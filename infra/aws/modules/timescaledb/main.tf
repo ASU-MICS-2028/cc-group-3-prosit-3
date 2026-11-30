@@ -126,6 +126,8 @@ locals {
     else
       mkdir -p /var/lib/timescaledb
     fi
+    # Subdirectory avoids ext4's lost+found causing Postgres initdb to reject a non-empty PGDATA
+    mkdir -p /var/lib/timescaledb/pgdata
 
     mkdir -p /opt/smartcity/initdb
     echo "${local.dev_schema_b64}" | base64 -d > /opt/smartcity/initdb/10-dev-schema.sql
@@ -144,7 +146,7 @@ locals {
       -e POSTGRES_DB="${var.db_name}" \
       -e POSTGRES_USER="${var.db_user}" \
       -e POSTGRES_PASSWORD="$DB_PASS" \
-      -v /var/lib/timescaledb:/var/lib/postgresql/data \
+      -v /var/lib/timescaledb/pgdata:/var/lib/postgresql/data \
       -v /opt/smartcity/initdb:/docker-entrypoint-initdb.d:ro \
       timescale/timescaledb:2.17.2-pg16
     set -x
