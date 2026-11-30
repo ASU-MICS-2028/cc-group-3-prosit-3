@@ -166,7 +166,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 - [#80: The dashboard gets live readings over MQTT WebSockets with a read-only login](80-dashboard-mqtt-websockets.md) — accepted
 
-<!-- #81 -->
+- [#81: One shared season setting, changed with an admin token until the API has sign-in](81-season-setting-admin-token.md) — accepted
 
 <!-- #82 -->
 

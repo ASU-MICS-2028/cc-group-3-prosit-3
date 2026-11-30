@@ -5,6 +5,7 @@ info:
   description: |
     What the web dashboard and the mobile app call. Draft v0 (decision 2-sensor-reading-and-topic-contract, proposed).
     Paths and shapes only; auth (officials sign in, residents mostly read) is decided later.
+    Until then, the one write officials make (PUT /settings/season) needs a shared admin token (decision 81).
 servers:
   - url: http://localhost:8000
     description: local / mock
@@ -70,7 +71,29 @@ paths:
         '200':
           description: Hourly aggregates per neighbourhood
           content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/HourlyAggregate'}}}}
+  /settings/season:
+    get:
+      summary: The season every dashboard follows for its default tab (decision 81)
+      responses:
+        '200':
+          description: The admin's choice; "auto" (no updated_at) when nobody has set one
+          content: {application/json: {schema: {$ref: '#/components/schemas/Season'}}}
+    put:
+      summary: An admin sets the season for every dashboard
+      security: [{adminToken: []}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/SeasonUpdate'}}}
+      responses:
+        '200': {description: Stored, content: {application/json: {schema: {$ref: '#/components/schemas/Season'}}}}
+        '400': {description: Not one of the seasons}
+        '401': {description: Missing or wrong admin token}
 components:
+  securitySchemes:
+    adminToken:
+      type: http
+      scheme: bearer
+      description: 'Shared admin token (ADMIN_TOKEN on the server). The admin types it into the dashboard; never put it in the web build.'
   schemas:
     Domain: {enum: [air_quality, waste, flood]}
     HourlyAggregate:
@@ -117,3 +140,15 @@ components:
         lat: {type: number, minimum: -90, maximum: 90}
         lon: {type: number, minimum: -180, maximum: 180}
         photo_url: {type: string, format: uri}
+    SeasonUpdate:
+      type: object
+      required: [season]
+      additionalProperties: false
+      properties:
+        season: {enum: [auto, rainy, harmattan, dry], description: 'auto = the dashboard picks by month'}
+    Season:
+      type: object
+      required: [season]
+      properties:
+        season: {enum: [auto, rainy, harmattan, dry]}
+        updated_at: {type: string, format: date-time}
