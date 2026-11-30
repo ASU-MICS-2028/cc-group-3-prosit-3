@@ -1,10 +1,11 @@
 """SmartCity Accra REST API (contracts/api.openapi.yaml): what the web dashboard and the mobile app call.
 
 Run:   DATABASE_URL=postgresql://smartcity:<password>@localhost:5432/smartcity python3 api/app.py
-Env:   PORT (8000)
+Env:   PORT (8000); ADMIN_TOKEN (needed for PUT /settings/season; without it every PUT is refused)
 Reads the tables the bridge writes (ingest/dev-schema.sql, later Elise's #22) and creates its own
 (api/schema.sql). Standard library HTTP server plus psycopg; no framework.
 """
+import hmac
 import json
 import os
 import sys
@@ -18,8 +19,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 API = yaml.safe_load((ROOT / "contracts" / "api.openapi.yaml").read_text())
-REPORT = jsonschema.Draft202012Validator(API["components"]["schemas"]["CitizenReport"],
-                                         format_checker=jsonschema.FormatChecker())
+SCHEMAS = API["components"]["schemas"]
+REPORT = jsonschema.Draft202012Validator(SCHEMAS["CitizenReport"], format_checker=jsonschema.FormatChecker())
+SEASON = jsonschema.Draft202012Validator(SCHEMAS["SeasonUpdate"])
 # contracts/storage.md: one table per domain, value column named after the metric
 DOMAINS = {"air_quality": ("pm25", "ug/m3"), "waste": ("fill_pct", "%"), "flood": ("water_level_cm", "cm")}
 PREFIX = {"aq": "air_quality", "wb": "waste", "fl": "flood"}
@@ -94,15 +96,27 @@ def forecast(hourly, horizon_h):
     return out
 
 
-def check_report(body):
+def check_body(body, validator):
     try:
         r = json.loads(body)
     except (UnicodeDecodeError, json.JSONDecodeError):
         raise HttpError(400, "body must be JSON") from None
-    errors = sorted(REPORT.iter_errors(r), key=str)
+    errors = sorted(validator.iter_errors(r), key=str)
     if errors:
         raise HttpError(400, errors[0].message)
     return r
+
+
+def check_report(body):
+    return check_body(body, REPORT)
+
+
+def check_admin(authorization):
+    """PUT /settings/season needs `Authorization: Bearer <ADMIN_TOKEN>` (#81). No token set = nobody is admin."""
+    # ponytail: one shared admin token, not per-person sign-in; replace when the contract decides auth.
+    token = os.environ.get("ADMIN_TOKEN")
+    if not token or not hmac.compare_digest((authorization or "").encode(), f"Bearer {token}".encode()):
+        raise HttpError(401, "admin token required")
 
 
 # --- handlers: each takes (cur, query) and returns (status, body) -------------------------------------------
@@ -186,7 +200,22 @@ def open_data(cur, q, domain):
     return 200, [aggregate(domain, r) for r in cur.fetchall()]
 
 
-GET = {"/readings/latest": latest, "/readings": history, "/alerts": alerts, "/predictions/pm25": predict}
+def season(cur, q):
+    cur.execute("SELECT value, updated_at FROM settings WHERE name = 'season'")
+    r = cur.fetchone()
+    return 200, {"season": r["value"], "updated_at": iso(r["updated_at"])} if r else {"season": "auto"}
+
+
+def set_season(cur, body):
+    s = check_body(body, SEASON)["season"]
+    cur.execute("""INSERT INTO settings (name, value) VALUES ('season', %s)
+                   ON CONFLICT (name) DO UPDATE SET value = EXCLUDED.value, updated_at = now()
+                   RETURNING value, updated_at""", (s,))
+    r = cur.fetchone()
+    return 200, {"season": r["value"], "updated_at": iso(r["updated_at"])}
+
+
+GET = {"/readings/latest": latest, "/readings": history, "/alerts": alerts, "/predictions/pm25": predict, "/settings/season": season}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -228,20 +257,36 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.send(404, {"error": "not found"})
 
+    def body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        if not 0 < n <= MAX_BODY:
+            raise HttpError(400, f"body must be 1 to {MAX_BODY} bytes")
+        return self.rfile.read(n)
+
     def do_POST(self):
         if urlparse(self.path).path != "/reports":
             return self.send(404, {"error": "not found"})
-        n = int(self.headers.get("Content-Length") or 0)
-        if not 0 < n <= MAX_BODY:
-            return self.send(400, {"error": f"body must be 1 to {MAX_BODY} bytes"})
-        body = self.rfile.read(n)
+        try:
+            body = self.body()
+        except HttpError as e:
+            return self.send(e.status, {"error": str(e)})
         self.run(lambda cur: report(cur, body))
 
-    def do_OPTIONS(self):  # CORS preflight for the dashboard's POST
+    def do_PUT(self):
+        if urlparse(self.path).path != "/settings/season":
+            return self.send(404, {"error": "not found"})
+        try:
+            check_admin(self.headers.get("Authorization"))  # before reading the body or touching the DB
+            body = self.body()
+        except HttpError as e:
+            return self.send(e.status, {"error": str(e)})
+        self.run(lambda cur: set_season(cur, body))
+
+    def do_OPTIONS(self):  # CORS preflight for the dashboard's POST and PUT
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
         self.end_headers()
 
 

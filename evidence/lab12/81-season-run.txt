@@ -1,0 +1,28 @@
+API on http://localhost:8081
+$ curl -X GET /settings/season (nobody has set it)
+{"season": "auto"}  -> HTTP 200
+
+$ curl -X PUT {"season":"rainy"} with no token
+{"error": "admin token required"}  -> HTTP 401
+
+$ curl -X PUT {"season":"rainy"} with a wrong token
+{"error": "admin token required"}  -> HTTP 401
+
+$ curl -X PUT {"season":"winter"} with the admin token
+{"error": "'winter' is not one of ['auto', 'rainy', 'harmattan', 'dry']"}  -> HTTP 400
+
+$ curl -X PUT {"season":"rainy"} with the admin token
+{"season": "rainy", "updated_at": "2026-11-30T00:15:35Z"}  -> HTTP 200
+
+$ curl -X GET /settings/season (every dashboard now sees this)
+{"season": "rainy", "updated_at": "2026-11-30T00:15:35Z"}  -> HTTP 200
+
+$ curl -X OPTIONS (browser preflight)
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, POST, PUT
+Access-Control-Allow-Headers: Content-Type, Authorization
+
+API on http://localhost:8081
+$ curl -X GET /settings/season (after restarting the API: kept in the database)
+{"season": "rainy", "updated_at": "2026-11-30T00:15:35Z"}  -> HTTP 200
+

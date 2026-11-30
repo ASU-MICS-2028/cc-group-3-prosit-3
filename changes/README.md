@@ -166,7 +166,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #80 -->
 
-<!-- #81 -->
+- [#81](81-season-setting.md) — Shared season setting, GET /settings/season and admin-only PUT — Joseph
 
 <!-- #82 -->
 
