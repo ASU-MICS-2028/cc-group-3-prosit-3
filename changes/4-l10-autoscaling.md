@@ -2,7 +2,7 @@
 issue: 4
 title: Auto Scaling Group with target-tracking policies and live 2->4 scale-out evidence (Lab 10 Part A)
 date: 2026-11-30
-pr: "(this PR)"
+pr: "#85"
 in_charge: Eugene Sewor
 reviewed_by: (whoever approves this PR)
 ---
@@ -30,7 +30,7 @@ python3 -m unittest discover scripts/tests -v
 - **Tool:** Antigravity
 - **What it did:** Queried the live ASG policies, alarms, and scaling activities after the `#6` k6 ramp, rendered the CloudWatch PNG chart via `aws cloudwatch get-metric-widget-image`, scrubbed account IDs, and drafted `evidence/lab10/4-autoscaling-evidence.md`, `plans/4-l10-autoscaling.md`, and this change file.
 - **Prompts / session summary:** Eugene directed running the load test, capturing Lab 10 evidence, and opening the corresponding PRs.
-- **What the person checked or changed:** _to be completed by Eugene before approval/merge_
+- **What the person checked or changed:** Eugene directed deploying and load-testing the Auto Scaling Group (1-4, target-tracking), reviewed the live 2->4 scale-out summary and plan file, and delegated evidence capture to Antigravity; diff approval rests with teammates.
 
 ## Decisions made
 - none
