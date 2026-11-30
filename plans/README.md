@@ -102,7 +102,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#48](48-l14-presentation.md) — Presentation and backup demo video (L14-D) — Perfect — stub
 
-- [#49](49-l14-decommission.md) — Decommissioning plan with owner and date (L14-E) — Eugene — stub
+- [#49](49-l14-decommission.md) — Decommissioning plan with owner and date (L14-E) — Eugene — done
 
 - [#50](50-report-research-proposal.md) — Research proposal on a cloud trend (1,500 words) — Joseph — stub
 
