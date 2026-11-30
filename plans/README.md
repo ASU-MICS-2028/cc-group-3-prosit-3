@@ -62,7 +62,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#28](28-deploy-ingest.md) — Deploy broker and bridge to AWS — Eugene — stub
 
-- [#29](29-deploy-db.md) — Deploy time-series DB to AWS — Eugene — in progress
+- [#29](29-deploy-db.md) — Deploy time-series DB to AWS — Eugene — done
 
 - [#30](30-l13-pm25-model.md) — PM2.5 forecast: data, baseline, model, MLflow (L13-A/B/C) — Elise — stub
 
