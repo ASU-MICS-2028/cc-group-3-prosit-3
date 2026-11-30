@@ -16,7 +16,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #5 -->
 
-<!-- #6 -->
+- [#6](6-k6-loadtest.md) — k6 ramp load test (20→100→0 VUs) and live 2→4 ASG scale-out evidence (Lab 10 Part C) — Eugene
 
 <!-- #7 -->
 
