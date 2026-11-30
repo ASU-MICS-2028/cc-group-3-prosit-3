@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from devices import BRIDGE, acl_text  # noqa: E402
+from devices import BRIDGE, DASHBOARD, acl_text  # noqa: E402
 
 
 def rules(text):
@@ -30,6 +30,9 @@ class AclTest(unittest.TestCase):
 
     def test_bridge_only_reads(self):
         self.assertEqual(rules(acl_text([BRIDGE]))[BRIDGE], ["topic read accra/#"])
+
+    def test_dashboard_only_reads(self):
+        self.assertEqual(rules(acl_text([BRIDGE, DASHBOARD]))[DASHBOARD], ["topic read accra/#"])
 
     def test_revoked_or_unknown_users_get_nothing(self):
         r = rules(acl_text([BRIDGE, "aq-makola-001", "not-a-device"]))

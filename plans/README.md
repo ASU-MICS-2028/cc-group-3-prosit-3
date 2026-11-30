@@ -164,7 +164,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #79 -->
 
-<!-- #80 -->
+- [#80](80-dashboard-websockets.md) — Dashboard live updates over MQTT WebSockets — Joseph — done
 
 <!-- #81 -->
 
