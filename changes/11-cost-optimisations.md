@@ -2,7 +2,7 @@
 issue: 11
 title: Two AWS cost optimisations with before/after evidence (Lab 11 Part B)
 date: 2026-11-29
-pr: "(this PR)"
+pr: "#78"
 in_charge: Eugene Sewor
 reviewed_by: (whoever approves this PR)
 ---
@@ -27,7 +27,7 @@ python3 -m unittest discover scripts/tests -v
 - **Tool:** Antigravity
 - **What it did:** Queried live `af-south-1` On-Demand prices via the AWS Price List API (read-only), cross-referenced the `#10` Cost Explorer daily spend, and drafted `evidence/lab11/11-cost-optimisations.md`, `plans/11-l11-optimisations.md`, and this change file.
 - **Prompts / session summary:** Eugene approved proceeding with `#11` (two cost optimisations with before/after) right after `#10`.
-- **What the person checked or changed:** _to be completed by Eugene before approval/merge_
+- **What the person checked or changed:** Eugene authorized the Lab 11 Part B write-up grounded in his HealthConnect teardown and fck-nat architecture, reviewed the plan and before/after savings summary, and delegated live AWS Price List checks and drafting to Antigravity.
 
 ## Decisions made
 - none
