@@ -164,9 +164,9 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #79 -->
 
-<!-- #80 -->
+- [#80](80-dashboard-websockets.md) — Mosquitto WebSocket listener and a read-only dashboard login — Joseph
 
-<!-- #81 -->
+- [#81](81-season-setting.md) — Shared season setting, GET /settings/season and admin-only PUT — Joseph
 
 <!-- #82 -->
 

@@ -164,9 +164,9 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #79 -->
 
-<!-- #80 -->
+- [#80](80-dashboard-websockets.md) — Dashboard live updates over MQTT WebSockets — Joseph — done
 
-<!-- #81 -->
+- [#81](81-season-setting.md) — Shared season setting: GET /settings/season and admin-only PUT — Joseph — done
 
 <!-- #82 -->
 

@@ -22,3 +22,9 @@ CREATE TABLE IF NOT EXISTS predictions (
   station text NOT NULL, model_version text NOT NULL,
   target_ts timestamptz NOT NULL, pm25 double precision NOT NULL);
 CREATE INDEX IF NOT EXISTS predictions_station_target ON predictions (station, target_ts);
+
+-- Settings an admin changes for every dashboard (#81). Only 'season' for now: auto, rainy, harmattan or dry.
+CREATE TABLE IF NOT EXISTS settings (
+  name text PRIMARY KEY,
+  value text NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now());

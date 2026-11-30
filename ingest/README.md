@@ -6,7 +6,7 @@
 
 ## Broker (#18)
 
-Mosquitto 2.0 in Docker, published on `localhost:1883` only.
+Mosquitto 2.0 in Docker, published on `localhost:1883` only, plus `localhost:9001` for MQTT over WebSockets (the dashboard, #80).
 
 ```bash
 python3 ingest/devices.py init                     # passwords + ACL, see "Device credentials" below
@@ -64,7 +64,7 @@ Evidence: `PY=python3 bash evidence/lab12/73-container-run.sh`. In `evidence/lab
 | API | default (`python api/app.py`) | `DATABASE_URL`, `PORT` (8000) | 8000/tcp behind the ALB |
 | Bridge | `python ingest/bridge.py` | `DATABASE_URL`, `MQTT_HOST`, `MQTT_PORT` (1883), `MQTT_USERNAME=bridge`, `MQTT_PASSWORD` | volume at `/data` (spool) so buffered readings survive a restart |
 | Alert checker | `python api/alerts.py` | `DATABASE_URL` | none; one instance only |
-| Broker | image `eclipse-mosquitto:2.0.20`, see "Broker" above | | 1883 now, 8883 with TLS |
+| Broker | image `eclipse-mosquitto:2.0.20`, see "Broker" above | | 1883 now, 8883 with TLS; 9001 WebSockets for the dashboard, served as `wss://` (TLS) |
 
 - **Secrets:** `MQTT_PASSWORD` and the password in `DATABASE_URL` come from Secrets Manager, never from the image or Terraform state.
 - **Schema:** the API and the alert checker create their own tables at start-up. The bridge needs the readings tables to exist: `dev-schema.sql` for now, #22 once it lands.
@@ -73,7 +73,7 @@ Evidence: `PY=python3 bash evidence/lab12/73-container-run.sh`. In `evidence/lab
 
 ## Device credentials (#21)
 
-Every device signs in with its own username (its `device_id`) and its own random password. The ACL lets a device **write only its own topic** (`accra/<neighbourhood>/<domain>/<device_id>`) and read nothing; the bridge may only read `accra/#`. Anyone else, anonymous included, is refused.
+Every device signs in with its own username (its `device_id`) and its own random password. The ACL lets a device **write only its own topic** (`accra/<neighbourhood>/<domain>/<device_id>`) and read nothing; the bridge and the dashboard may only read `accra/#`. Anyone else, anonymous included, is refused. The dashboard's password ends up in the browser, so it is treated as public ([mqtt-topics](../contracts/mqtt-topics.md#dashboard-over-websockets-80)). `revoke` refuses the bridge and dashboard; run `init` to rotate them.
 
 `python3 ingest/devices.py init` makes a password for the bridge and every device in the simulator's `FLEET`, and writes three gitignored, owner-only files: `mosquitto/passwd` (hashed by `mosquitto_passwd`), `mosquitto/acl`, and `device_credentials.csv` (plain passwords for the simulator and bridge; on AWS these belong in Secrets Manager). Running `init` again replaces every password.
 

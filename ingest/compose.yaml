@@ -10,6 +10,7 @@ services:
     image: eclipse-mosquitto:2.0.20
     ports:
       - "127.0.0.1:1883:1883"
+      - "127.0.0.1:9001:9001"   # MQTT over WebSockets for the dashboard (#80)
     volumes:
       # the whole folder, so the broker sees passwd/acl after devices.py rewrites them
       - ./mosquitto:/mosquitto/config:ro
@@ -54,6 +55,7 @@ services:
       - "127.0.0.1:8000:8000"
     environment:
       DATABASE_URL: postgresql://smartcity:${POSTGRES_PASSWORD}@timescaledb:5432/smartcity
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}   # empty = PUT /settings/season refused (#81)
     depends_on:
       timescaledb: {condition: service_healthy}
     restart: unless-stopped
