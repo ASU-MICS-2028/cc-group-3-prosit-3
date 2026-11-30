@@ -14,7 +14,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #4 -->
 
-<!-- #5 -->
+- [#5](5-l10-dashboard.md) — CloudWatch Four Golden Signals dashboard and >5% 5xx error-rate alert evidence (Lab 10 Part B) — Eugene
 
 <!-- #6 -->
 
