@@ -2,7 +2,7 @@
 issue: 49
 title: Decommissioning plan across Prosits 1-3 with owner, dates, and billing re-check (Lab 14 Part E)
 date: 2026-11-30
-pr: "(this PR)"
+pr: "#88"
 in_charge: Eugene Sewor
 reviewed_by: (whoever approves this PR)
 ---
@@ -26,7 +26,7 @@ python3 -m unittest discover scripts/tests -v
 - **Tool:** Antigravity
 - **What it did:** Compiled the live SmartCity resource inventory from our `infra/aws/` Terraform stack and `#10` audit, and drafted `docs/49-decommissioning-plan.md`, `plans/49-l14-decommission.md`, and this change file.
 - **Prompts / session summary:** Eugene directed writing the remaining reports/docs and opening the PRs to keep the team in the loop.
-- **What the person checked or changed:** _to be completed by Eugene before approval/merge_
+- **What the person checked or changed:** Eugene set the Prosit 1-3 teardown scope (excluding all non-course AWS workloads), reviewed the plan file and decommissioning schedule, and delegated drafting the runbook to Antigravity; diff approval rests with teammates.
 
 ## Decisions made
 - none
