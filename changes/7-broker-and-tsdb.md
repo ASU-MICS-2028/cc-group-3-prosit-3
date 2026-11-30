@@ -2,7 +2,7 @@
 issue: 7
 title: Decide message broker and time-series DB (Lab 10 Part D)
 date: 2026-11-29
-pr: "(this PR)"
+pr: "#76"
 in_charge: Eugene Sewor
 reviewed_by: (waiting on Elise Kennedy-Angbo to co-sign the DB choice)
 ---
@@ -33,7 +33,7 @@ done
 - **Tool:** Antigravity
 - **What it did:** Checked `af-south-1` service availability via AWS SSM global-infrastructure parameters (read-only), cross-referenced the team's contracts and `#12` budget model, and drafted `decisions/7-broker-and-tsdb.md`, `plans/7-l10-ingestion-decision.md`, this change file, and index updates.
 - **Prompts / session summary:** Eugene asked to proceed with the evening plan (clear PR #74, then close `#7` and run `#10` cost audit).
-- **What the person checked or changed:** _to be completed by Eugene before approval/merge_
+- **What the person checked or changed:** Eugene set the scope, reviewed the decision summary and plan file during the session, and delegated drafting and AWS SSM service-availability checks to Antigravity; database co-sign and diff approval rest with @Elise-Oyi / teammates.
 
 ## Decisions made
 - [`decisions/7-broker-and-tsdb.md`](../decisions/7-broker-and-tsdb.md)
