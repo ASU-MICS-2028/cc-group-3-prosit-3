@@ -2,7 +2,7 @@
 issue: 9
 title: Weekly report on performance optimisations grounded in Lab 10 data (500 words)
 date: 2026-11-30
-pr: "(this PR)"
+pr: "#87"
 in_charge: Eugene Sewor
 reviewed_by: (whoever approves this PR)
 ---
@@ -26,7 +26,7 @@ python3 -m unittest discover scripts/tests -v
 - **Tool:** Antigravity
 - **What it did:** Drafted `docs/9-performance-optimisations-report.md`, `plans/9-report-performance.md`, and this change file directly from our live `#6` k6 summary and CloudWatch metrics.
 - **Prompts / session summary:** Eugene directed running the load test, writing the reports, and opening the PRs.
-- **What the person checked or changed:** _to be completed by Eugene before approval/merge_
+- **What the person checked or changed:** Eugene directed writing the 500-word performance optimisations report from the live Lab 10 measurements and delegated drafting to Antigravity; final wording and Canvas submission remain with Eugene / reviewing teammates.
 
 ## Decisions made
 - none
