@@ -2,7 +2,7 @@
 issue: 6
 title: k6 ramp load test and live AWS scale-out evidence (Lab 10 Part C)
 date: 2026-11-30
-pr: "(this PR)"
+pr: "#84"
 in_charge: Eugene Sewor
 reviewed_by: (whoever approves this PR)
 ---
@@ -34,7 +34,7 @@ python3 -m unittest discover scripts/tests -v
 - **Tool:** Antigravity
 - **What it did:** Wrote `loadtest/ramp.js`, ran the 4m30s k6 ramp against the live SmartCity AWS ALB, captured raw k6 output, ASG scaling activities, and CloudWatch PNG chart, and drafted `evidence/lab10/6-loadtest-report.md`, `plans/6-l10-loadtest.md`, and this change file.
 - **Prompts / session summary:** Eugene directed running the load test against the live AWS stack and opening PRs with updated docs/evidence.
-- **What the person checked or changed:** _to be completed by Eugene before approval/merge_
+- **What the person checked or changed:** Eugene authorized running the live 100-VU k6 ramp test against the AWS ALB, reviewed the k6/CloudWatch summary and loadtest README, and delegated script execution and evidence capture to Antigravity; diff approval rests with teammates.
 
 ## Decisions made
 - none
