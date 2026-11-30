@@ -2,7 +2,7 @@
 issue: 10
 title: AWS cost audit since Week 1 and top 3 cost drivers (Lab 11 Part A)
 date: 2026-11-29
-pr: "(this PR)"
+pr: "#77"
 in_charge: Eugene Sewor
 reviewed_by: (whoever approves this PR)
 ---
@@ -32,7 +32,7 @@ python3 -m unittest discover scripts/tests -v
 - **Tool:** Antigravity
 - **What it did:** Wrote and ran the read-only Cost Explorer / `af-south-1` resource check script (`evidence/lab11/10-audit-spend.sh`), captured its output, and drafted `evidence/lab11/10-cost-audit.md`, `plans/10-l11-cost-audit.md`, and this change file.
 - **Prompts / session summary:** Eugene approved proceeding with the evening plan (PR #74, `#7`, `#10` read-only AWS cost audit while strictly excluding non-course workloads).
-- **What the person checked or changed:** _to be completed by Eugene before approval/merge_
+- **What the person checked or changed:** Eugene directed the read-only Cost Explorer audit on ashesi-dev, explicitly enforced excluding all non-course AWS workloads, reviewed the spend totals and top-3 drivers summary, and delegated script execution and write-up to Antigravity.
 
 ## Decisions made
 - none
