@@ -1,0 +1,17 @@
+$ python evidence/lab12/80-ws-check.py
+1. dashboard, wrong password, ws://localhost:9001 -> Not authorized
+2. dashboard, right password, ws://localhost:9001 -> Success
+   readings received in 20 s: 33 from 11 devices
+   e.g. ['accra/asylum-down/air_quality/aq-asylum-down-001', 'accra/asylum-down/flood/fl-asylum-down-001', 'accra/east-legon/air_quality/aq-east-legon-001']
+3. dashboard publishes a fake reading to accra/nima/flood/fl-nima-001
+   fake messages delivered to the bridge: 0 (the ACL drops it; MQTT doesn't tell the sender)
+4. dashboard, right password, mqtt://localhost:1883 -> Success (same user and ACL on both listeners)
+exit 0
+
+$ docker compose logs mosquitto | grep -E "listen socket|check-|not authori"
+   1 Client check-bridge-False closed its connection.
+   1 Client check-dashboard-False closed its connection.
+   2 Client check-dashboard-True closed its connection.
+   1 New client connected from 172.18.0.1:59052 as check-dashboard-False (p5, c1, k60, u'dashboard').
+   1 New client connected from 172.18.0.1:59854 as check-bridge-False (p5, c1, k60, u'bridge').
+   1 New client connected from 172.18.0.1:65214 as check-dashboard-True (p5, c1, k60, u'dashboard').

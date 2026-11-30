@@ -1,11 +1,12 @@
 """Per-device MQTT credentials and revocation (#21, Lab 12 Part E).
 
-  python3 ingest/devices.py init           # a new password for every device (simulator + OpenAQ feeder) and the bridge
+  python3 ingest/devices.py init           # a new password for every device (simulator + OpenAQ feeder), the bridge
+                                           # and the dashboard
   python3 ingest/devices.py revoke <id>    # remove one device and reload the broker; the rest carry on
 
 Files written (all gitignored, never commit them):
   ingest/mosquitto/passwd          hashed passwords, read by Mosquitto
-  ingest/mosquitto/acl             each device may write only its own topic; the bridge may only read
+  ingest/mosquitto/acl             each device may write only its own topic; the bridge and dashboard may only read
   ingest/device_credentials.csv    plain passwords for the simulator and bridge (local dev only;
                                    on AWS they belong in Secrets Manager)
 Hashing is done by Mosquitto's own mosquitto_passwd tool, run in the broker image.
@@ -27,13 +28,17 @@ CREDS = ROOT / "ingest" / "device_credentials.csv"
 IMAGE = "eclipse-mosquitto:2.0.20"
 COMPOSE = ["docker", "compose", "-f", str(ROOT / "ingest" / "compose.yaml")]
 BRIDGE = "bridge"
+# The dashboard's login (#80). Its password ships in the browser code, so treat it as public: it may only read,
+# and readings are open data anyway (docs/privacy.md). It keeps anonymous clients out and can be rotated with init.
+DASHBOARD = "dashboard"
+READERS = (BRIDGE, DASHBOARD)
 DEVICES = [(d, n, dom) for d, n, dom, _ in FLEET] + [OPENAQ]
 
 
 def acl_text(users):
     """Mosquitto ACL for the given usernames. Anyone not listed gets nothing (the ACL file denies by default)."""
     own = {d: f"accra/{n}/{dom}/{d}" for d, n, dom in DEVICES}
-    lines = [f"user {BRIDGE}", "topic read accra/#", ""] if BRIDGE in users else []
+    lines = [x for u in READERS if u in users for x in (f"user {u}", "topic read accra/#", "")]
     for u in users:
         if u in own:
             lines += [f"user {u}", f"topic write {own[u]}", ""]
@@ -66,7 +71,7 @@ def mosquitto_passwd(*args):
 
 
 def init():
-    creds = {u: secrets.token_urlsafe(24) for u in [BRIDGE, *(d for d, *_ in DEVICES)]}
+    creds = {u: secrets.token_urlsafe(24) for u in [*READERS, *(d for d, *_ in DEVICES)]}
     write_files(creds)
     PASSWD.write_text("".join(f"{u}:{p}\n" for u, p in creds.items()))
     private()
@@ -76,7 +81,7 @@ def init():
 
 def revoke(device_id):
     creds = read_creds()
-    if device_id not in creds or device_id == BRIDGE:
+    if device_id not in creds or device_id in READERS:
         sys.exit(f"no device {device_id}")
     del creds[device_id]
     write_files(creds)

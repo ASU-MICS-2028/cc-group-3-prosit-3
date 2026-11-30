@@ -164,7 +164,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #79 -->
 
-<!-- #80 -->
+- [#80: The dashboard gets live readings over MQTT WebSockets with a read-only login](80-dashboard-mqtt-websockets.md) — accepted
 
 <!-- #81 -->
 
