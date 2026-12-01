@@ -141,8 +141,8 @@ a { color: inherit; text-underline-offset: 3px; }
 
 /* ---------- Bottom navigation: dark pill, sand circle on the current item ---------- */
 .nav { display: flex; justify-content: space-around; gap: var(--space-1); background: var(--nav); color: var(--on-nav); border-radius: var(--radius-pill); padding: var(--space-2); }
-.nav a { flex: 1 1 0; min-width: var(--tap); min-height: var(--tap); display: grid; place-items: center; color: inherit; text-decoration: none; border-radius: var(--radius-pill); }
-.nav a[aria-current="page"] { background: var(--accent); color: var(--on-accent); flex: 0 0 56px; }
+.nav a, .nav button { font: inherit; background: none; border: 0; cursor: pointer; flex: 1 1 0; min-width: var(--tap); min-height: var(--tap); display: grid; place-items: center; color: inherit; text-decoration: none; border-radius: var(--radius-pill); }
+.nav a[aria-current="page"], .nav button[aria-current="page"] { background: var(--accent); color: var(--on-accent); flex: 0 0 56px; }
 
 /* ---------- Display title and small helpers ---------- */
 .display { font-size: var(--text-display); font-weight: 700; line-height: 1.15; }
