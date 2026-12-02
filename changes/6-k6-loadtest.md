@@ -13,7 +13,8 @@ reviewed_by: (whoever approves this PR)
   - [`evidence/lab10/6-k6-summary.txt`](../evidence/lab10/6-k6-summary.txt): 23,712 requests (87.7 req/s), 0.00% error rate, avg 609.6 ms, p95 903.5 ms, max 3.45 s.
   - [`evidence/lab10/6-scaleout-evidence.txt`](../evidence/lab10/6-scaleout-evidence.txt): `ALBRequestCountPerTarget` peaked at 3,051 req/min/target and scaled `smartcity-dev-api-asg` from **2 → 4 instances**.
   - [`evidence/lab10/6-cw-traffic-latency.png`](../evidence/lab10/6-cw-traffic-latency.png): CloudWatch traffic & latency chart.
-  - [`evidence/lab10/6-loadtest-report.md`](../evidence/lab10/6-loadtest-report.md): honest analysis (API CPU stayed <17% while TimescaleDB CPU hit 64.7%, exposing unpooled DB connections and scale-out lag).
+  - [`evidence/lab10/6-cpu-metrics.txt`](../evidence/lab10/6-cpu-metrics.txt): raw CloudWatch CPU datapoints behind the report's CPU figures.
+  - [`evidence/lab10/6-loadtest-report.md`](../evidence/lab10/6-loadtest-report.md): honest analysis (API CPU averaged 13% while TimescaleDB averaged 51% with samples up to 98%, exposing unpooled DB connections and scale-out lag).
 - Updated [`plans/6-l10-loadtest.md`](../plans/6-l10-loadtest.md), [`plans/README.md`](../plans/README.md), and [`changes/README.md`](./README.md).
 
 ## Why
