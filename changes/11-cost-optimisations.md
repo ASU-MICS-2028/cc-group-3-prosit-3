@@ -8,7 +8,7 @@ reviewed_by: (whoever approves this PR)
 ---
 
 ## What changed
-- Added [`evidence/lab11/11-cost-optimisations.md`](../evidence/lab11/11-cost-optimisations.md) documenting two applied cost optimisations with before/after evidence (HealthConnect post-demo teardown cutting $2.96/day → $0.00/day in Cost Explorer; `fck-nat` `t4g.nano` replacing Managed NAT Gateway to save $37.54/month / 81.9% in `af-south-1`), plus projected Graviton `t4g` right-sizing for SmartCity ($17.82/month / 20.0% compute savings).
+- Added [`evidence/lab11/11-cost-optimisations.md`](../evidence/lab11/11-cost-optimisations.md) documenting two applied cost optimisations: one measured before/after in Cost Explorer, one estimated from the price list (HealthConnect post-demo teardown cutting $2.96/day → $0.00/day in Cost Explorer; `fck-nat` `t4g.nano` replacing Managed NAT Gateway to save $37.40/month / 81.6% in `af-south-1`), plus projected Graviton `t4g` right-sizing for SmartCity ($17.82/month / 20.0% compute savings).
 - Filled [`plans/11-l11-optimisations.md`](../plans/11-l11-optimisations.md) and updated [`plans/README.md`](../plans/README.md) and [`changes/README.md`](./README.md).
 
 ## Why

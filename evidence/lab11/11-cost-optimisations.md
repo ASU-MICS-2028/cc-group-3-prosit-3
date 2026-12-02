@@ -9,7 +9,7 @@
 | # | Optimisation | Category | Before | After | Monthly saving | Status |
 |---:|---|---|---:|---:|---:|---|
 | **1** | Tear down Prosit 2 (HealthConnect) immediately after final presentation | Delete unused | $2.96/day ($88.70/mo) | $0.00/day ($0.00/mo) | **$88.70/mo (100%)** | **Applied & measured** (Cost Explorer, 1–29 Nov) |
-| **2** | Replace Managed AWS NAT Gateway with `fck-nat` on `t4g.nano` | Right-size / architecture | $45.83/mo | $8.29/mo | **$37.54/mo (81.9%)** | **Applied in Prosits 1–2 & carried into SmartCity** |
+| **2** | Replace Managed AWS NAT Gateway with `fck-nat` on `t4g.nano` | Right-size / architecture | $45.83/mo | $8.43/mo | **$37.40/mo (81.6%)** | **Applied** in Prosits 1–2 and SmartCity; **saving estimated** from the price list, not measured on a bill |
 | **3** | *(Planned for SmartCity)* Use ARM64 Graviton (`t4g`) instead of x86 (`t3`) for broker, API, and DB | Right-size | $89.06/mo compute | $71.24/mo compute | **$17.82/mo (20.0%)** | **Projected** (for `#28`, `#29`, `#35`) |
 
 ---
@@ -31,18 +31,18 @@
 
 - **Problem:** Private application subnets need outbound internet access to pull container images from ECR, install security updates, and query OpenAQ (`#19`). In `af-south-1`, a single Managed AWS NAT Gateway costs **$0.0570/hr** ($41.61/month at 730 h) plus **$0.0570/GB** processed plus **$0.005/hr** ($3.65/month) for its public IPv4 Elastic IP.
 - **Action applied:** Deployed a single `t4g.nano` EC2 instance running `fck-nat` (Terraform `modules/nat`, used in AgroConnect and HealthConnect and carried forward into SmartCity `infra/aws/`).
-- **Before / after (`af-south-1` AWS Price List API, 29 Nov 2026, 730 h/month, 10 GB/month egress):**
+- **Estimated before / after** (`af-south-1` AWS Price List API, checked again 2 Dec 2026, 730 h/month, 10 GB/month egress). We never ran a managed NAT Gateway, so there is no bill to compare: this is a price-list estimate, unlike Optimisation 1, which is measured in Cost Explorer.
 
 | Line item | Before: Managed NAT Gateway | After: `fck-nat` (`t4g.nano`) |
 |---|---:|---:|
 | Hourly compute / gateway | $41.61 ($0.0570/hr) | $3.94 ($0.0054/hr) |
 | Data processing (10 GB) | $0.57 ($0.0570/GB) | $0.00 (included) |
-| Root volume (8 GB gp3) | $0.00 | $0.70 |
+| Root volume (8 GB gp3, $0.1047/GB-month) | $0.00 | $0.84 |
 | Public IPv4 (1 EIP) | $3.65 ($0.0050/hr) | $3.65 ($0.0050/hr) |
-| **Monthly total** | **$45.83** | **$8.29** |
-| **Net saving** | | **$37.54/month (81.9%)** |
+| **Monthly total** | **$45.83** | **$8.43** |
+| **Net saving** | | **$37.40/month (81.6%)** |
 
-- **Trade-off (stated honestly):** A single `t4g.nano` NAT instance is a single point of failure with lower peak bandwidth than a managed NAT Gateway (also recorded in [`docs/architecture.md`](../../docs/architecture.md)). For a student/pilot deployment on a tight budget, saving $37.54/month is worthwhile; production AMA rollout should upgrade to redundant NAT across two AZs.
+- **Trade-off (stated honestly):** A single `t4g.nano` NAT instance is a single point of failure with lower peak bandwidth than a managed NAT Gateway (also recorded in [`docs/architecture.md`](../../docs/architecture.md)). For a student/pilot deployment on a tight budget, an estimated $37.40/month saving is worthwhile; production AMA rollout should upgrade to redundant NAT across two AZs.
 
 ---
 
