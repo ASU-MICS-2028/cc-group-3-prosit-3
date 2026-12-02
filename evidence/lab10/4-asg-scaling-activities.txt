@@ -1,0 +1,31 @@
+# aws autoscaling describe-scaling-activities --region af-south-1 --auto-scaling-group-name smartcity-dev-api-asg
+# Captured 1 Dec 2026, before the stack was destroyed. Oldest first. Account IDs removed.
+# k6 ramp (#6) ran 00:46:35Z-00:51:05Z on 30 Nov 2026.
+
+2026-11-30T00:32:34Z  Successful  Launching a new EC2 instance: i-0fa7d6173212fb7fa
+    Cause: At 2026-11-30T00:32:28Z a user request created an AutoScalingGroup changing the desired capacity from 0 to 2.  At 2026-11-30T00:32:32Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 0 to 2.
+    End: 2026-11-30T00:32:41Z
+
+2026-11-30T00:32:34Z  Successful  Launching a new EC2 instance: i-0aac2d0c8b698a11c
+    Cause: At 2026-11-30T00:32:28Z a user request created an AutoScalingGroup changing the desired capacity from 0 to 2.  At 2026-11-30T00:32:32Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 0 to 2.
+    End: 2026-11-30T00:32:39Z
+
+2026-11-30T00:53:09Z  Successful  Launching a new EC2 instance: i-0656394042468eeed
+    Cause: At 2026-11-30T00:52:58Z a monitor alarm TargetTracking-smartcity-dev-api-asg-AlarmHigh-7ff4a0e0-0289-4690-b99e-5cdb9764c80f in state ALARM triggered policy smartcity-dev-requests-per-target changing the desired capacity from 2 to 4.  At 2026-11-30T00:53:08Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 2 to 4.
+    End: 2026-11-30T00:58:14Z
+
+2026-11-30T00:53:10Z  Successful  Launching a new EC2 instance: i-0dca7064a40f4694c
+    Cause: At 2026-11-30T00:52:58Z a monitor alarm TargetTracking-smartcity-dev-api-asg-AlarmHigh-7ff4a0e0-0289-4690-b99e-5cdb9764c80f in state ALARM triggered policy smartcity-dev-requests-per-target changing the desired capacity from 2 to 4.  At 2026-11-30T00:53:08Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 2 to 4.
+    End: 2026-11-30T00:58:14Z
+
+2026-11-30T01:09:02Z  Successful  Terminating EC2 instance: i-0656394042468eeed
+    Cause: At 2026-11-30T01:08:51Z a monitor alarm TargetTracking-smartcity-dev-api-asg-AlarmLow-5f83ed27-1729-4218-a1cf-1d8998c1196e in state ALARM triggered policy smartcity-dev-requests-per-target changing the desired capacity from 4 to 3.  At 2026-11-30T01:09:02Z an instance was taken out of service in response to a difference between desired and actual capacity, shrinking the capacity from 4 to 3.  At 2026-11-30T01:09:02Z instance i-0656394042468eeed was selected for termination.
+    End: 2026-11-30T01:14:44Z
+
+2026-11-30T01:10:08Z  Successful  Terminating EC2 instance: i-0dca7064a40f4694c
+    Cause: At 2026-11-30T01:10:00Z a monitor alarm TargetTracking-smartcity-dev-api-asg-AlarmLow-5f83ed27-1729-4218-a1cf-1d8998c1196e in state ALARM triggered policy smartcity-dev-requests-per-target changing the desired capacity from 3 to 2.  At 2026-11-30T01:10:08Z an instance was taken out of service in response to a difference between desired and actual capacity, shrinking the capacity from 3 to 2.  At 2026-11-30T01:10:08Z instance i-0dca7064a40f4694c was selected for termination.
+    End: 2026-11-30T01:15:51Z
+
+2026-11-30T01:11:25Z  Successful  Terminating EC2 instance: i-0aac2d0c8b698a11c
+    Cause: At 2026-11-30T01:11:15Z a monitor alarm TargetTracking-smartcity-dev-api-asg-AlarmLow-34274a69-af3e-4a67-a5a0-6391cab0d525 in state ALARM triggered policy smartcity-dev-cpu-target changing the desired capacity from 2 to 1.  At 2026-11-30T01:11:24Z an instance was taken out of service in response to a difference between desired and actual capacity, shrinking the capacity from 2 to 1.  At 2026-11-30T01:11:25Z instance i-0aac2d0c8b698a11c was selected for termination.
+    End: 2026-11-30T01:17:07Z

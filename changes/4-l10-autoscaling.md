@@ -8,7 +8,7 @@ reviewed_by: (whoever approves this PR)
 ---
 
 ## What changed
-- Captured live AWS Auto Scaling Group configuration, target-tracking policies (`ALBRequestCountPerTarget = 500` and `ASGAverageCPUUtilization = 70%`), and verified 2 → 4 scale-out activity log in [`evidence/lab10/4-asg-policy.txt`](../evidence/lab10/4-asg-policy.txt).
+- Captured live AWS Auto Scaling Group configuration, target-tracking policies (`ALBRequestCountPerTarget = 500` and `ASGAverageCPUUtilization = 70%`), and the 2 → 4 scale-out (which came after the load test ended) plus the scale-in, from `describe-scaling-activities` in [`evidence/lab10/4-asg-scaling-activities.txt`](../evidence/lab10/4-asg-scaling-activities.txt); config and alarms in [`evidence/lab10/4-asg-policy.txt`](../evidence/lab10/4-asg-policy.txt).
 - Rendered live CloudWatch capacity & CPU saturation chart at [`evidence/lab10/4-cw-asg-scaleout.png`](../evidence/lab10/4-cw-asg-scaleout.png) and summarized findings in [`evidence/lab10/4-autoscaling-evidence.md`](../evidence/lab10/4-autoscaling-evidence.md).
 - Updated [`plans/4-l10-autoscaling.md`](../plans/4-l10-autoscaling.md), [`plans/README.md`](../plans/README.md), and [`changes/README.md`](./README.md).
 
