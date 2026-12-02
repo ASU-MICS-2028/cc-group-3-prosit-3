@@ -8,7 +8,7 @@ reviewed_by: (whoever approves this PR)
 ---
 
 ## What changed
-- Added [`docs/49-decommissioning-plan.md`](../docs/49-decommissioning-plan.md) listing all resources across AgroConnect (decommissioned), HealthConnect (decommissioned, `$0.00/day` verified), and SmartCity Accra (live `af-south-1` inventory), naming Eugene Sewor as teardown owner within 48 hours of final grades, detailing `terraform destroy` + DLM snapshot cleanup, and scheduling the 1-week Cost Explorer billing re-check.
+- Added [`docs/49-decommissioning-plan.md`](../docs/49-decommissioning-plan.md) listing all resources across AgroConnect (decommissioned), HealthConnect (decommissioned, `$0.00/day` verified), and SmartCity Accra (live `af-south-1` inventory), naming Eugene Sewor as teardown owner with a firm teardown date (Sat 12 Dec 2026), detailing `terraform destroy` + DLM snapshot cleanup, and scheduling the 1-week Cost Explorer billing re-check.
 - Updated [`plans/49-l14-decommission.md`](../plans/49-l14-decommission.md), [`plans/README.md`](../plans/README.md), and [`changes/README.md`](./README.md).
 
 ## Why
