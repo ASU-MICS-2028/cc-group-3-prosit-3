@@ -42,7 +42,8 @@ python3 -m unittest discover scripts/tests -v
 - **What the person checked or changed:** Eugene directed the AWS deployment, enforced excluding non-course workloads, inspected the Terraform and README files in the workspace, and delegated live apply and verification to Antigravity; final diff review rests with the approving teammate.
 
 ## Decisions made
-- none (implements `#7`, `#11`, `#13`, `#73`, `#80`, `#81`)
+- [Keep the stack as built (≈ $151/month) and keep Terraform state in S3](../decisions/29-smartcity-cost-and-shared-state.md) (proposed)
+- Implements `#7`, `#11`, `#13`, `#73`, `#80`, `#81`
 
 ## Review fixes (Joseph, 30 Nov)
 - Budget alert filter: the double-dollar form was a Terraform escape, so the filter was literal text and matched nothing. Now `format("user:Project$%s", var.project)`; `terraform plan` shows `user:Project$smartcity`.
