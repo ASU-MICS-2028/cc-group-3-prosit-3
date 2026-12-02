@@ -39,11 +39,11 @@
 | `hc-lab6` | $1.23 | Lab 6 experiment (`us-east-1`, Oct) |
 | `HealthConnect` | $0.08 | Case-sensitivity mismatch with `healthconnect` |
 
-**Action for SmartCity (`#28`, `#29`, `#35`):** Apply one consistent tag (`project=smartcity`) via Terraform `default_tags` on every resource and activate lowercase `project` as a cost-allocation tag before deploying so 100% of SmartCity spend is attributable.
+**Action for SmartCity (`#28`, `#29`, `#35`):** Apply one consistent tag, `Project=smartcity` (capital P, matching Prosits 1–2 and `default_tags` in #79), on every resource and activate `Project` as a cost-allocation tag. AWS tag keys are case-sensitive, so `project` and `Project` would split the bill before deploying so 100% of SmartCity spend is attributable.
 
 ## Resources still running but unneeded (checked 29 Nov 2026)
 
-A read-only inventory of `af-south-1` (plus `eu-west-1` Amplify and CloudFront) confirms **0 unneeded course resources remain running**:
+A read-only inventory of `af-south-1` (the live-resource section of [`10-audit-spend.sh`](./10-audit-spend.sh); other regions weren't checked by the script) confirms **0 unneeded course resources remain running**:
 - **0** EC2 instances, **0** RDS instances, **0** Load Balancers, **0** NAT Gateways, **0** Elastic IPs, **0** EBS volumes, **0** Auto Scaling Groups.
 - **0** orphaned manual RDS/EBS snapshots, **0** ECR repositories, **0** Secrets Manager secrets, **0** CloudWatch log groups/alarms, **0** non-default VPCs.
 - Daily `af-south-1` Cost Explorer data confirms HealthConnect burned **$2.92–$3.06/day** from 1–12 Nov (through final presentation), dropped to **$2.33** on 13 Nov and **$0.07** on 14 Nov during teardown, and has been **$0.00/day every day from 15 Nov through 29 Nov**.

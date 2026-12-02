@@ -39,4 +39,4 @@ python3 -m unittest discover scripts/tests -v
 
 ## Not done
 - Implementing and documenting two cost optimisations with before/after evidence (`#11`).
-- Activating the lowercase `project` cost-allocation tag in AWS Billing Console before SmartCity deployment.
+- Activating the `Project` cost-allocation tag in AWS Billing Console before SmartCity deployment.
