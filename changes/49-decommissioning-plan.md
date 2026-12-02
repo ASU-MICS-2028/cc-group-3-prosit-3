@@ -32,4 +32,4 @@ python3 -m unittest discover scripts/tests -v
 - none
 
 ## Not done
-- Executing `terraform destroy` and the 1-week billing re-check after final grades (scheduled within 48 h of grades; requires Eugene).
+- Executing `terraform destroy` and the 1-week billing re-check after final grades (teardown Sat 12 Dec 2026, billing re-check Sat 19 Dec 2026; anyone with account access can run it now that the state is in S3).
