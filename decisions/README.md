@@ -52,7 +52,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #23 -->
 
-<!-- #24 -->
+- [#24: The citizen app is a PWA in React + TypeScript + Vite](24-mobile-stack.md) — proposed
 
 <!-- #25 -->
 

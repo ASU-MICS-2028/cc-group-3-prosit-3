@@ -52,7 +52,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#23](23-l12-web-shell.md) — AMA web dashboard shell with live chart (L12-D) — Elise — stub
 
-- [#24](24-l12-mobile-shell.md) — Citizen mobile app shell with live readings (L12-D) — Perfect — stub
+- [#24](24-l12-mobile-shell.md) — Citizen mobile app shell with live readings (L12-D) — Perfect — in progress
 
 - [#25](25-flood-alerts.md) — Flood early-warning alerts (API + app) — Joseph — done
 
