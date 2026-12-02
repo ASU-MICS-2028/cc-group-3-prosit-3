@@ -94,3 +94,7 @@ We would **not** cut:
 The model projects **10× the sensors and 11× the users for about 4× the monthly cloud cost**. Egress becomes the largest line, and the cost per monthly active user falls from about **1.4 US cents to 0.5 US cents**. This scenario shows economies of scale because the modeled cost of keeping capacity online grows more slowly than the user count.
 
 The city-wide scenario keeps the load balancer and API auto-scaling to handle peaks and retain API failover. The four-instance average and the database, broker and load balancer allowances need validation with workload tests and fresh pricing. If data per visit doubles, egress alone rises to about USD 424 per month and the total reaches about USD 767 under the same effective rate and other assumptions. The pilot exclusions also apply here.
+
+## Deployed configuration (#79, added 2 Dec 2026)
+
+The stack as built in `infra/aws/` prices at about **USD 151 a month**, about USD 14 over this pilot budget. It adds a separate `t4g.micro` for the bridge and alert checker (USD 9.56) and three public IPv4 addresses (USD 10.95), and uses Graviton (`t4g`) instances, which are cheaper than the `t3` sizes above. Itemised in [`infra/aws/README.md`](../../infra/aws/README.md#cost-vs-the-budget-decision-12).

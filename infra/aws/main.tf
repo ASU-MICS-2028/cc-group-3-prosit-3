@@ -1,5 +1,16 @@
 terraform {
   required_version = ">= 1.10"
+
+  # Shared remote state so anyone on the team can plan, apply or destroy (not just one laptop).
+  # The bucket is created once by hand (see README "State"); use_lockfile is S3-native locking (Terraform >= 1.10).
+  backend "s3" {
+    bucket       = "smartcity-tfstate-315224414532"
+    key          = "smartcity/dev/terraform.tfstate"
+    region       = "af-south-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -208,5 +219,5 @@ module "observability" {
   error_rate_threshold_pct    = var.error_rate_threshold_pct
   monthly_budget_warn_usd     = var.monthly_budget_warn_usd
   monthly_budget_critical_usd = var.monthly_budget_critical_usd
-  budget_tag_filter_value     = "user:Project$${var.project}"
+  budget_tag_filter_value     = format("user:Project$%s", var.project) # Budgets tag filter: user:<key>$<value>
 }

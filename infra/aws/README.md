@@ -9,12 +9,45 @@
 
 | Module | What it provisions | Issue |
 | --- | --- | --- |
-| `modules/network` + `modules/nat` | 3-tier VPC (`10.40.0.0/16`, 2 AZs) + single `t4g.nano` `fck-nat` (~$8.29/mo vs $45.83/mo Managed NAT GW) | `#11`, `#29` |
+| `modules/network` + `modules/nat` | 3-tier VPC (`10.40.0.0/16`, 2 AZs) + single `t4g.nano` `fck-nat` (~$8.43/mo vs $45.83/mo managed NAT Gateway, estimated in #11) | `#11`, `#29` |
 | `modules/ecr` | `smartcity-dev-app` ECR repository (retains last 5 images) | `#28`, `#35` |
 | `modules/timescaledb` | Private `t4g.medium` running `timescale/timescaledb:2.17.2-pg16`, 20 GB encrypted gp3 volume, daily AWS DLM snapshots (7-day retention), boot schema from `ingest/dev-schema.sql` | `#29` |
 | `modules/ingest` | Private `t4g.micro` Mosquitto 2.0 (`persistence true`, `max_queued_messages 100000`) + private `t4g.micro` running `bridge.py` (with `/data` spool) and `alerts.py` | `#28` |
 | `modules/alb` + `modules/api_asg` | Public ALB (health check `GET /alerts`, optional ACM TLS) + API ASG (`t4g.small`, min 1 / desired 2 / max 4, target tracking on `ALBRequestCountPerTarget` = 500 and CPU = 70%) | `#4`, `#35` |
 | `modules/observability` | CloudWatch dashboard (`smartcity-dev-golden-signals`: latency avg+p95, traffic, 4xx/5xx error rate, ASG/DB/broker/NAT saturation), SNS alarm for >5% 5xx over 5 min, AWS Budgets guardrail | `#5` |
+
+## State
+
+Terraform state is in S3, not on anyone's laptop, so anyone with access to the account can `plan`, `apply` or `destroy` (including the teardown in #49):
+
+- Bucket `smartcity-tfstate-315224414532` (`af-south-1`), key `smartcity/dev/terraform.tfstate`.
+- Versioned (every state write can be rolled back), encrypted (SSE-S3), all public access blocked, HTTPS-only bucket policy.
+- Locking with S3's native lock file (`use_lockfile = true`, Terraform >= 1.10), so two people can't apply at once. No DynamoDB table needed.
+- The bucket itself was created once by hand on 2 Dec 2026 (a bucket can't hold the state that creates it). Never delete it while a stack exists.
+
+## Cost vs the budget (decision 12)
+
+Priced from the Terraform defaults with `af-south-1` on-demand rates (AWS Price List API, 2 Dec 2026; 730 h a month):
+
+| Item | What the stack runs | USD/month |
+|---|---|---:|
+| TimescaleDB | `t4g.medium` + 16 GB root + 20 GB data gp3 ($0.1047/GB) | 35.45 |
+| API | 2 × `t4g.small` (desired 2; min 1, max 4) + 2 × 16 GB root | 35.03 |
+| Load balancer | ALB (budget model figure) | 23.09 |
+| Egress | 125 GB to users (budget model figure) | 19.25 |
+| MQTT broker | `t4g.micro` + 12 GB root | 9.14 |
+| Bridge + alert checker | `t4g.micro` + 16 GB root (**not in the budget model**) | 9.56 |
+| NAT | `fck-nat` `t4g.nano` + 8 GB root | 4.78 |
+| Public IPv4 | NAT Elastic IP + 2 ALB addresses, $0.005/h each (**not in the budget model**) | 10.95 |
+| CloudWatch | dashboard ($3) + 4 alarms ($0.40) | 3.40 |
+| Secrets Manager | 2 secrets | 0.80 |
+| **Total** | | **≈ 151.45** |
+
+That is about **$14 over** the $137.39 pilot budget. The extra comes from the separate bridge/alert server and the public IPv4 addresses the budget left out (EBS snapshots, ECR storage and logs add well under $1 more).
+
+**What we chose:** keep the stack as built and update the budget, rather than cut it before the demo. The bridge needs its own server: putting it on the broker would make one machine a single point of failure for both receiving and storing readings, which is what the half-budget analysis in decision 12 refused to do. If the AMA wants to stay at $137, the cheapest cut is `api_desired_capacity = 1` (−$17.52, about $134 a month): the group still scales to 4 under load, at the cost of one server between bursts and a slower first reaction (see #4 and #6). The budget model and the architecture document now carry the deployed figure.
+
+The stack only costs this while it runs: it was destroyed on 1 Dec 2026 and is re-applied for the demo (#49).
 
 ## Deploy runbook (Eugene only)
 

@@ -44,8 +44,14 @@ python3 -m unittest discover scripts/tests -v
 ## Decisions made
 - none (implements `#7`, `#11`, `#13`, `#73`, `#80`, `#81`)
 
+## Review fixes (Joseph, 30 Nov)
+- Budget alert filter: the double-dollar form was a Terraform escape, so the filter was literal text and matched nothing. Now `format("user:Project$%s", var.project)`; `terraform plan` shows `user:Project$smartcity`.
+- Cost vs budget: itemised in `infra/aws/README.md` (≈ $151 vs $137.39). Chose to keep the stack and update the budget; the budget model and architecture doc now note the deployed figure. Cheapest cut if needed: `api_desired_capacity = 1`.
+- State: S3 backend with native locking (`smartcity-tfstate-315224414532`, versioned, encrypted, private, HTTPS-only). The local state was empty after the 1 Dec destroy, so nothing was lost in the move.
+
 ## Not done
 - Upgrading `ingest/dev-schema.sql` to Elise's production hypertables/rollups once `#22` merges.
 - Adding ACM HTTPS + `ADMIN_TOKEN` + hosting Elise's AMA web dashboard (`#35`, waiting on `#23`).
 - Adding TLS on MQTT `8883` and `wss://` on `9001` before external field/browser exposure (`#28`).
 - Subscribing a real email in local gitignored `terraform.tfvars` (`alarm_email_addresses`) to confirm SNS alert delivery.
+- Follow-ups from review: security group rule and `wss://` for dashboard WebSockets on 9001 (decision 80); TLS on 8883 (open in the SG but no certificate yet); use `ingest/mosquitto/mosquitto.conf` from the repo instead of the inline broker config; move TimescaleDB into the data subnets; pin the image tag instead of `latest`; an evidence file for the next apply (resource count and the devices).
