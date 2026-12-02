@@ -104,7 +104,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#49](49-l14-decommission.md) — Decommissioning plan with owner and date (L14-E) — Eugene — stub
 
-- [#50](50-report-research-proposal.md) — Research proposal on a cloud trend (1,500 words) — Joseph — stub
+- [#50](50-report-research-proposal.md) — Research proposal on a cloud trend (1,500 words) — Joseph — done
 
 <!-- #51 -->
 

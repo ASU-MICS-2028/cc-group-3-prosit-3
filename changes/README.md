@@ -104,7 +104,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #49 -->
 
-<!-- #50 -->
+- [#50](50-research-proposal-aiops.md) — Research proposal: can AIOps catch the failures fixed rules miss? — Joseph
 
 <!-- #51 -->
 
