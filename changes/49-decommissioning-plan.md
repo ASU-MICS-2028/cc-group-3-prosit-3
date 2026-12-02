@@ -29,7 +29,7 @@ python3 -m unittest discover scripts/tests -v
 - **What the person checked or changed:** Eugene set the Prosit 1-3 teardown scope (excluding all non-course AWS workloads), reviewed the plan file and decommissioning schedule, and delegated drafting the runbook to Antigravity; diff approval rests with teammates.
 
 ## Decisions made
-- none
+- [Destroy the stack between uses; final teardown Sat 12 Dec, billing re-check Sat 19 Dec](../decisions/49-teardown-schedule.md) (proposed)
 
 ## Not done
 - Executing `terraform destroy` and the 1-week billing re-check after final grades (teardown Sat 12 Dec 2026, billing re-check Sat 19 Dec 2026; anyone with account access can run it now that the state is in S3).
