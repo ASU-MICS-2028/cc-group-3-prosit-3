@@ -16,7 +16,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#5](5-l10-dashboard.md) — Dashboard with four golden signals and error-rate alert (L10-B) — Eugene — stub
 
-- [#6](6-l10-loadtest.md) — k6 ramp load test with scale-out evidence (L10-C) — Eugene — stub
+- [#6](6-l10-loadtest.md) — k6 ramp load test with scale-out evidence (L10-C) — Eugene — done
 
 - [#7](7-l10-ingestion-decision.md) — Decide message broker and time-series DB (L10-D) — Eugene — stub
 
