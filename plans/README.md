@@ -26,7 +26,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#10](10-l11-cost-audit.md) — Cost audit since Week 1, top 3 drivers (L11-A) — Eugene — done
 
-- [#11](11-l11-optimisations.md) — Two cost optimisations with before/after (L11-B) — Eugene — stub
+- [#11](11-l11-optimisations.md) — Two cost optimisations with before/after (L11-B) — Eugene — done
 
 - [#12](12-l11-budget-model.md) — SmartCity budget model at stated sensor volume (L11-C) — Elise — in progress
 
