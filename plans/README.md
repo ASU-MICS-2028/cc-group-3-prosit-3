@@ -14,7 +14,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#4](4-l10-autoscaling.md) — Auto Scaling Group with target-tracking policy (L10-A) — Eugene — done
 
-- [#5](5-l10-dashboard.md) — Dashboard with four golden signals and error-rate alert (L10-B) — Eugene — stub
+- [#5](5-l10-dashboard.md) — Dashboard with four golden signals and error-rate alert (L10-B) — Eugene — done
 
 - [#6](6-l10-loadtest.md) — k6 ramp load test with scale-out evidence (L10-C) — Eugene — done
 

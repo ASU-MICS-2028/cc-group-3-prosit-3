@@ -14,7 +14,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#4](4-l10-autoscaling.md) — Auto Scaling Group (1–4) with target-tracking policies and live 2→4 scale-out evidence (Lab 10 Part A) — Eugene
 
-<!-- #5 -->
+- [#5](5-l10-dashboard.md) — CloudWatch Four Golden Signals dashboard and >5% 5xx error-rate alert evidence (Lab 10 Part B) — Eugene
 
 - [#6](6-k6-loadtest.md) — k6 ramp load test (20→100→0 VUs) and live 2→4 ASG scale-out evidence (Lab 10 Part C) — Eugene
 
