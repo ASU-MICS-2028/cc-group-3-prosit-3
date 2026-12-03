@@ -102,7 +102,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #48 -->
 
-<!-- #49 -->
+- [#49](49-decommissioning-plan.md) — Decommissioning plan across Prosits 1–3 with owner, schedule, and billing re-check (Lab 14 Part E) — Eugene
 
 - [#50](50-research-proposal-aiops.md) — Research proposal: can AIOps catch the failures fixed rules miss? — Joseph
 
