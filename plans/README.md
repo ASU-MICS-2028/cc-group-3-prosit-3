@@ -22,7 +22,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#8](8-l10-report.md) — Lab 10 report (300 words) — Eugene — stub
 
-- [#9](9-report-performance.md) — Weekly report: performance optimisations (500 words) — Eugene — stub
+- [#9](9-report-performance.md) — Weekly report: performance optimisations (500 words) — Eugene — done
 
 - [#10](10-l11-cost-audit.md) — Cost audit since Week 1, top 3 drivers (L11-A) — Eugene — done
 
