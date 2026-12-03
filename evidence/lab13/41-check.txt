@@ -1,0 +1,41 @@
+# npm run check (types, lint, formatting, unit tests), 2026-12-03T15:33:53Z
+
+> smartcity-accra-citizen@0.1.0 check
+> npm run typecheck && npm run lint && npm run format:check && npm test
+
+
+> smartcity-accra-citizen@0.1.0 typecheck
+> tsc --noEmit
+
+
+> smartcity-accra-citizen@0.1.0 lint
+> eslint .
+
+
+> smartcity-accra-citizen@0.1.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> smartcity-accra-citizen@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/perfectelormavugla/Desktop/ICS/1st-Semester-Courses/Cloud-Computing-Essentials/cc-group-3-prosit-3/mobile
+
+ ✓ src/api/validate.test.ts (12 tests) 3ms
+ ✓ src/reports/checkReport.test.ts (5 tests) 2ms
+ ✓ src/lib/alertRules.test.ts (3 tests) 2ms
+ ✓ src/lib/lib.test.ts (6 tests) 1ms
+ ↓ src/reports/live.test.ts (4 tests | 4 skipped)
+ ✓ src/reports/sendFlag.test.ts (5 tests) 16ms
+ ✓ src/reports/outbox.test.ts (10 tests) 45ms
+ ✓ src/api/snapshot.test.ts (8 tests) 43ms
+
+ Test Files  7 passed | 1 skipped (8)
+      Tests  49 passed | 4 skipped (53)
+   Start at  15:33:56
+   Duration  352ms (transform 226ms, setup 0ms, collect 514ms, tests 113ms, environment 1ms, prepare 532ms)
+
+exit=0

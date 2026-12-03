@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Reading, Snapshot } from '../api/types';
 import { AlertCard } from '../components/AlertCard';
+import type { FlagOutbox } from '../components/AlertWhy';
 import { Dial } from '../components/Dial';
 import { DrainGauge } from '../components/DrainGauge';
 import { Freshness } from '../components/Freshness';
@@ -11,9 +12,10 @@ import { isStale, timeAgo } from '../lib/time';
 interface HomeScreenProps {
   snapshot: Snapshot;
   now: Date;
+  flags: FlagOutbox;
 }
 
-export function HomeScreen({ snapshot, now }: HomeScreenProps) {
+export function HomeScreen({ snapshot, now, flags }: HomeScreenProps) {
   if (snapshot.source === 'none') return null; // StatusBar already explains why
 
   const place = neighbourhoodName(snapshot.neighbourhood);
@@ -25,7 +27,7 @@ export function HomeScreen({ snapshot, now }: HomeScreenProps) {
   return (
     <>
       {alertsHere.map((alert) => (
-        <AlertCard key={alert.id} alert={alert} now={now} />
+        <AlertCard key={alert.id} alert={alert} now={now} flags={flags} />
       ))}
       <AirCard reading={air} place={place} now={now} />
       <DrainCard reading={drain} place={place} now={now} />

@@ -31,7 +31,7 @@ export function ReportList({ items, sending, now, onSendNow }: ReportListProps) 
               <strong>{categoryLabel(item)}</strong>
               <StatusBadge item={item} />
             </div>
-            <p className="report-text">{item.report.description}</p>
+            <p className="report-text">{item.payload.description}</p>
             <ReportDetail item={item} now={now} />
           </li>
         ))}
@@ -86,5 +86,5 @@ function ReportDetail({ item, now }: { item: OutboxItem; now: Date }) {
 }
 
 function categoryLabel(item: OutboxItem): string {
-  return CATEGORIES.find((c) => c.id === item.report.category)?.label ?? item.report.category;
+  return CATEGORIES.find((c) => c.id === item.payload.category)?.label ?? item.payload.category;
 }

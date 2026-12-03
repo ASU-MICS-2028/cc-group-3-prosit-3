@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { CitizenReport } from '../api/types';
 import { fakeFetch, memoryStore, networkDown, neverAnswers, NOW, respondJson } from '../test/fixtures';
-import { newItem, readOutbox, replaceItem, waiting, writeOutbox, type OutboxItem } from './outbox';
+import {
+  newItem,
+  readOutbox,
+  REPORTS_KEY,
+  replaceItem,
+  waiting,
+  writeOutbox,
+  type OutboxItem,
+} from './outbox';
 import { NO_SERVER, sendReport, type SendOptions } from './sendReport';
 
 const REPORT: CitizenReport = { category: 'waste', description: 'Bin overflowing', lat: 5.548, lon: -0.209 };
-const waitingItem = () => newItem(REPORT, NOW) as Extract<OutboxItem, { status: 'waiting' }>;
+const waitingItem = () => newItem(REPORT, NOW);
 
 const options = (change: Partial<SendOptions>): SendOptions => ({
   apiUrl: 'http://api.test',
@@ -19,23 +27,23 @@ describe('outbox storage', () => {
     const store = memoryStore();
     const item = waitingItem();
 
-    expect(writeOutbox(store, [item])).toBe(true);
-    expect(readOutbox(store)).toEqual([item]);
+    expect(writeOutbox(store, REPORTS_KEY, [item])).toBe(true);
+    expect(readOutbox(store, REPORTS_KEY)).toEqual([item]);
   });
 
   it('starts empty, and ignores a corrupted or foreign saved value', () => {
     const store = memoryStore();
-    expect(readOutbox(store)).toEqual([]);
+    expect(readOutbox(store, REPORTS_KEY)).toEqual([]);
 
     store.setItem('smartcity:outbox', '{oops');
-    expect(readOutbox(store)).toEqual([]);
+    expect(readOutbox(store, REPORTS_KEY)).toEqual([]);
 
     store.setItem('smartcity:outbox', JSON.stringify([{ hello: 1 }, waitingItem()]));
-    expect(readOutbox(store)).toHaveLength(1);
+    expect(readOutbox(store, REPORTS_KEY)).toHaveLength(1);
   });
 
   it('reports when the phone cannot save', () => {
-    expect(writeOutbox(null, [waitingItem()])).toBe(false);
+    expect(writeOutbox(null, REPORTS_KEY, [waitingItem()])).toBe(false);
   });
 
   it('replaces one item and lists the waiting ones', () => {

@@ -15,8 +15,18 @@ export const REQUEST_TIMEOUT_MS = 8_000;
  */
 export const STALE_AFTER_MIN = 10;
 
-/** Flood lines from api/alerts.py. Only used to draw the gauge; alerts themselves come from the API. */
+/**
+ * The alert rules from api/alerts.py, used to explain an alert in plain words and to draw the gauge.
+ * Alerts themselves always come from the API; if the rules change there, change these too.
+ */
 export const FLOOD_WARN_CM = 60;
+export const FLOOD_CLEAR_CM = 50;
+export const RISE_CM = 15;
+export const RISE_WINDOW_MIN = 15;
+export const RISE_SETTLED_CM = 5;
+
+/** Longest flag comment the API accepts (AlertFlag.comment maxLength, decision 41-alert-flags). */
+export const FLAG_MAX_CHARS = 500;
 
 /** Top of the drain gauge scale. */
 export const DRAIN_SCALE_CM = 100;
