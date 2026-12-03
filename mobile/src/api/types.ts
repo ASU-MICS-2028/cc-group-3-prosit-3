@@ -47,3 +47,13 @@ export interface Snapshot {
   /** A plain-words problem to show the resident, if any. */
   error?: string;
 }
+
+export type ReportCategory = 'flooding' | 'waste' | 'air' | 'other';
+
+/** What POST /reports accepts (contracts/api.openapi.yaml, CitizenReport). Nothing else is ever sent. */
+export interface CitizenReport {
+  category: ReportCategory;
+  description: string;
+  lat: number;
+  lon: number;
+}

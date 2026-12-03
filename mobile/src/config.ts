@@ -27,13 +27,23 @@ export const PM25_SCALE_MAX = 100;
 /** WHO 2021 air-quality guideline for PM2.5, 24-hour mean. A reference line, not a health verdict. */
 export const WHO_PM25_24H = 15;
 
-/** Neighbourhoods with sensors, from sensors/simulator.py (FLEET). `id` is what the API filters on. */
+/**
+ * Neighbourhoods with sensors, from sensors/simulator.py (FLEET). `id` is what the API filters on.
+ * `centre` is an approximate middle of the neighbourhood (to about 500 m), sent with a report only when the
+ * resident chooses it instead of their phone's location. Check on a map before a real pilot.
+ */
 export const NEIGHBOURHOODS = [
-  { id: 'asylum-down', name: 'Asylum Down' },
-  { id: 'east-legon', name: 'East Legon' },
-  { id: 'jamestown', name: 'Jamestown' },
-  { id: 'makola', name: 'Makola' },
-  { id: 'nima', name: 'Nima' },
+  { id: 'asylum-down', name: 'Asylum Down', centre: { lat: 5.566, lon: -0.206 } },
+  { id: 'east-legon', name: 'East Legon', centre: { lat: 5.636, lon: -0.161 } },
+  { id: 'jamestown', name: 'Jamestown', centre: { lat: 5.534, lon: -0.213 } },
+  { id: 'makola', name: 'Makola', centre: { lat: 5.548, lon: -0.209 } },
+  { id: 'nima', name: 'Nima', centre: { lat: 5.582, lon: -0.199 } },
 ] as const;
 
 export const DEFAULT_NEIGHBOURHOOD = NEIGHBOURHOODS[0].id;
+
+/** Longest report description the API accepts (CitizenReport.description maxLength). */
+export const REPORT_MAX_CHARS = 1000;
+
+/** How often waiting reports are retried while the app is open, on top of "back online" and app start. */
+export const OUTBOX_RETRY_MS = 60_000;
