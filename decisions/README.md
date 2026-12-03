@@ -86,7 +86,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #40 -->
 
-<!-- #41 -->
+- [#41: Residents flag an alert as wrong; officials read flags with the admin token](41-alert-flags.md) — proposed
 
 <!-- #42 -->
 
