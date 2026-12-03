@@ -12,7 +12,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#3](3-seed-knowledge.md) — Seed knowledge and learnings as one-idea notes — Joseph
 
-<!-- #4 -->
+- [#4](4-l10-autoscaling.md) — Auto Scaling Group (1–4) with target-tracking policies and live 2→4 scale-out evidence (Lab 10 Part A) — Eugene
 
 <!-- #5 -->
 

@@ -12,7 +12,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#3](3-seed-knowledge.md) — Seed knowledge notes from lectures, labs, Prosits 1–2, brief — Joseph — stub
 
-- [#4](4-l10-autoscaling.md) — Auto Scaling Group with target-tracking policy (L10-A) — Eugene — stub
+- [#4](4-l10-autoscaling.md) — Auto Scaling Group with target-tracking policy (L10-A) — Eugene — done
 
 - [#5](5-l10-dashboard.md) — Dashboard with four golden signals and error-rate alert (L10-B) — Eugene — stub
 
