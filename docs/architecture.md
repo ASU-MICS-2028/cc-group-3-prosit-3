@@ -166,6 +166,8 @@ These come from the costed pilot design in [`evidence/lab11/12-budget-model.md`]
 | MQTT broker | EC2 `t3.micro`, Mosquitto (it used 2.6 MiB RAM with all 11 devices) | 10.77 |
 | **Total** | Not yet included: NAT, public IPs and monitoring | **137.39** |
 
+As built in `infra/aws/` (#79) the stack prices at about **$151 a month**: it adds a separate bridge/alert server and three public IPv4 addresses, and includes NAT and monitoring. See [`infra/aws/README.md`](../infra/aws/README.md#cost-vs-the-budget-decision-12).
+
 **Region:** [decision 13](../decisions/13-region-choice-carbon.md) keeps it in `af-south-1`. That costs more and emits about twice the CO₂ of `us-east-1` (14.5 kg a month against 7.0). In return it halves latency, which matters for flood warnings, and keeps the data in Africa.
 
 **Before going live:**

@@ -62,7 +62,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #28 -->
 
-<!-- #29 -->
+- [#29](29-aws-terraform-stack.md) — SmartCity AWS Terraform stack (VPC, TimescaleDB, ingest, API ASG, CloudWatch golden signals) — Eugene
 
 <!-- #30 -->
 

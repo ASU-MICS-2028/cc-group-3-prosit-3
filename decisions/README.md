@@ -62,7 +62,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #28 -->
 
-<!-- #29 -->
+- [#29: Keep the SmartCity stack as built (≈ $151/month) and keep Terraform state in S3](29-smartcity-cost-and-shared-state.md) — proposed
 
 <!-- #30 -->
 
