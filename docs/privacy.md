@@ -12,10 +12,12 @@ Issue #40. Written for residents, assembly members and AMA staff, and used in th
 | Real air-quality readings from OpenAQ | The station's operator, which publishes them through OpenAQ. | Everyone. We tag them `source: openaq` so they stay credited. |
 | Forecasts and flood alerts | AMA (the platform makes them from the readings) | Everyone, through the API, the dashboard and the app |
 | Citizen reports | The resident who sends a report gives it to AMA so AMA can act on it | AMA staff only. No API endpoint returns reports. |
+| Alert flags (a resident saying an alert looks wrong, with an optional comment) | The resident gives it to AMA, the same as a report | AMA staff only: `GET /alert-flags` needs the admin token ([decision 41](../decisions/41-alert-flags.md)). |
 
 ## What we never collect
 
 - **Who sent a report.** A report holds a category, a description of up to 1,000 characters, a location, and optionally a photo link. That's all the API accepts: a report with a name, phone number or any other extra field is refused ([`contracts/api.openapi.yaml`](../contracts/api.openapi.yaml), `CitizenReport`). The test for this is `api/tests/test_app.py`.
+- **Who flagged an alert.** A flag holds the alert it's about and an optional comment of up to 500 characters. Anything else is refused, including a name, phone number or location: the alert already says where.
 - **IP addresses.** The API's request log keeps the time, the request and the status, but not the caller's address (`log_message` in [`api/app.py`](../api/app.py)).
 - **Where people go.** A report carries one location, which the person chooses to send with it. Nothing receives a location history.
 - **Images or sound of people.** We have no cameras and no computer vision ([decision 54](../decisions/54-not-built.md)).
@@ -42,5 +44,5 @@ A resident who wants a report deleted gives AMA the report id that `POST /report
 
 - **Ghana's Data Protection Act, 2012 (Act 843).** A report's location and description could identify the person who sent it (for example, "outside my house"), so reports count as personal data. AMA would need to register with the Data Protection Commission as the organisation responsible for that data before running the system for real.
 - **Where the data is stored.** The database runs in AWS `af-south-1`, in Cape Town, outside Ghana ([decision 13](../decisions/13-region-choice-carbon.md)). That's fine for sensor readings, which aren't personal. For reports, AMA should check with the Data Protection Commission that storing them abroad is allowed, or keep reports in Ghana.
-- **How long reports are kept** isn't set yet. Our proposal is to delete each report 12 months after it arrives.
+- **How long reports and flags are kept** isn't set yet. Our proposal is to delete each report and each flag 12 months after it arrives. A flag's comment is free text and could name someone, so it counts as personal data like a report.
 - **Photos.** We store only a link to a photo, and a photo can still show faces or number plates. Before showing the photo option, the app should ask people not to photograph anyone.

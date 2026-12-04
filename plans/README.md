@@ -196,7 +196,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #95 -->
 
-<!-- #96 -->
+- [#96](96-alert-flags-api.md) — Alert flags in the API: POST /alerts/{id}/flags and GET /alert-flags — Joseph — done
 
 <!-- #97 -->
 
