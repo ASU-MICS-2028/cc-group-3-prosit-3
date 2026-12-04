@@ -28,3 +28,11 @@ CREATE TABLE IF NOT EXISTS settings (
   name text PRIMARY KEY,
   value text NOT NULL,
   updated_at timestamptz NOT NULL DEFAULT now());
+
+-- A resident saying an alert looks wrong (#96, decision 41-alert-flags). No name, phone number or location:
+-- the alert already says where. Officials read these with the admin token; a flag never changes the alert.
+CREATE TABLE IF NOT EXISTS alert_flags (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  alert_id uuid NOT NULL REFERENCES alerts (id) ON DELETE CASCADE,
+  comment text,
+  created_at timestamptz NOT NULL DEFAULT now());

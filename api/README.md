@@ -16,7 +16,7 @@ curl 'http://localhost:8000/readings/latest?domain=air_quality'
 
 For data, run the bridge and simulator (ingest/README.md). `--speed 0` fills two days in under a minute.
 
-`app.py` serves every path in [`contracts/api.openapi.yaml`](../contracts/api.openapi.yaml), using Python's standard HTTP server plus psycopg. It reads the bridge's tables and creates its own (`schema.sql`: `alerts`, `citizen_reports`, `predictions`) at start-up.
+`app.py` serves every path in [`contracts/api.openapi.yaml`](../contracts/api.openapi.yaml), using Python's standard HTTP server plus psycopg. It reads the bridge's tables and creates its own (`schema.sql`: `alerts`, `alert_flags`, `citizen_reports`, `predictions`, `settings`) at start-up.
 
 | Path | Notes |
 |---|---|
@@ -25,9 +25,12 @@ For data, run the bridge and simulator (ingest/README.md). `--speed 0` fills two
 | `GET /alerts` | opened and closed by `alerts.py` (below); `status=closed` for history |
 | `GET /predictions/pm25` | `station` = an `aq-` device, `horizon_h` 24 or 48 |
 | `POST /reports` | checked against `CitizenReport`; unknown fields such as a phone number are refused |
+| `POST /alerts/{id}/flags` | a resident says an alert looks wrong; optional `comment` (500 chars), nothing else; 404 for an unknown alert. The alert itself is unchanged (#96) |
+| `GET /alert-flags` | **admin token**; flags newest first with the alert's kind and neighbourhood; `alert_id` filter (#96) |
+| `GET /settings/season`, `PUT` | the season every dashboard follows; `PUT` needs the **admin token** (#81) |
 | `GET /open-data/{domain}` | hourly per neighbourhood, no device ids; default last 7 days |
 
-Errors are JSON `{"error": "..."}`: 400 bad input, 404 unknown device or path, 503 database down.
+Errors are JSON `{"error": "..."}`: 400 bad input, 401 missing or wrong admin token (`Authorization: Bearer <ADMIN_TOKEN>`), 404 unknown device, alert or path, 503 database down.
 
 **Forecast.** Until Elise's model is registered (#30), `/predictions/pm25` serves a naive baseline. Each future hour gets the hourly mean from the same hour a day earlier, or two days earlier for the second day of a 48 h forecast. With no history that far back it uses the latest hour. `model_version` says `naive-seasonal-24h`. To switch to the real model, change `forecast()` and `MODEL_VERSION`. The response shape stays the same. Every point served goes into `predictions`, so the drift log (#32) can compare it with what was measured.
 
@@ -40,7 +43,7 @@ Each alert's `reason` is the sentence residents see, with the numbers, e.g. "Dra
 
 Evidence: `PY=python3 bash evidence/lab12/25-alerts-run.sh` runs 24 simulated hours at 600×. Four storms each opened a rising-fast alert and then a warning, and all eight closed after the water drained. The rising-fast alert came 7 to 23 minutes before the warning.
 
-**Before AWS (#35):** sign-in and a rate limit on `POST /reports` (auth is still open in the contract), CORS narrowed to the dashboard's domain, a connection pool if the load test asks for one.
+**Before AWS (#35):** sign-in and a rate limit on `POST /reports` and `POST /alerts/{id}/flags` (auth is still open in the contract), CORS narrowed to the dashboard's domain, a connection pool if the load test asks for one.
 
 Evidence: `PY=python3 bash evidence/lab13/31-api-run.sh` loads ~50 h of simulated readings, calls every endpoint plus the error cases, and stops the DB for the last call. Output in `evidence/lab13/31-*.txt`.
 
