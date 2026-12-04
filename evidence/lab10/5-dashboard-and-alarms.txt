@@ -1,0 +1,18 @@
+=== CloudWatch Dashboard ===
+DashboardName: smartcity-dev-golden-signals (widgets: 6)
+  - Golden Signal 1: Latency (avg & p95, seconds)
+  - Golden Signal 2: Traffic (requests/min & req/s)
+  - Golden Signal 3: Errors (4xx, 5xx & 5xx rate %)
+  - Golden Signal 4: Saturation — API ASG CPU & Instance Count
+  - Saturation — TimescaleDB, Broker, Bridge & fck-nat CPU (%)
+  - ALB Target Health (GET /alerts)
+
+=== CloudWatch Alarms ===
+- smartcity-dev-alb-latency-p95-high | State=OK | Threshold=2.0 | ALB p95 latency exceeded 2s for 10 minutes.
+    Reason: Threshold Crossed: no datapoints were received for 2 periods and 2 missing datapoints were treated as [NonBreaching].
+- smartcity-dev-alb-unhealthy-hosts | State=OK | Threshold=1.0 | At least one SmartCity API target failed GET /alerts health checks.
+    Reason: Threshold Crossed: no datapoints were received for 2 periods and 2 missing datapoints were treated as [NonBreaching].
+- smartcity-dev-error-rate-over-5pct | State=OK | Threshold=5.0 | SmartCity API 5xx error rate exceeded 5% over a 5-minute window (Lab 10-B).
+    Reason: Threshold Crossed: 1 datapoint [0.0 (30/11/26 00:35:00)] was not greater than the threshold (5.0).
+- smartcity-dev-nat-status-check-failed | State=OK | Threshold=1.0 | fck-nat instance failed status checks; private-subnet egress is impacted.
+    Reason: Threshold Crossed: no datapoints were received for 2 periods and 2 missing datapoints were treated as [NonBreaching].

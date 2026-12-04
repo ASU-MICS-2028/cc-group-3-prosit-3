@@ -1,0 +1,327 @@
+=== Start UTC: 2026-11-30T00:46:34Z ===
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: loadtest/ramp.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 100 max VUs, 5m0s max duration (incl. graceful stop):
+              * default: Up to 100 looping VUs for 4m30s over 4 stages (gracefulRampDown: 30s, gracefulStop: 30s)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  █ THRESHOLDS 
+
+    http_req_duration
+    ✓ 'p(95)<2000' p(95)=903.5ms
+
+    http_req_failed
+    ✓ 'rate<0.05' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 47424   175.428436/s
+    checks_succeeded...: 100.00% 47424 out of 47424
+    checks_failed......: 0.00%   0 out of 47424
+
+    ✓ status is 200
+    ✓ body is json
+
+    HTTP
+    http_req_duration..............: avg=609.59ms min=90.64ms  med=658.52ms max=3.45s p(90)=838.52ms p(95)=903.5ms
+      { expected_response:true }...: avg=609.59ms min=90.64ms  med=658.52ms max=3.45s p(90)=838.52ms p(95)=903.5ms
+    http_req_failed................: 0.00%  0 out of 23712
+    http_reqs......................: 23712  87.714218/s
+
+    EXECUTION
+    iteration_duration.............: avg=861.1ms  min=341.11ms med=909.75ms max=3.7s  p(90)=1.08s    p(95)=1.15s  
+    iterations.....................: 23712  87.714218/s
+    vus............................: 1      min=1          max=100
+    vus_max........................: 100    min=100        max=100
+
+    NETWORK
+    data_received..................: 19 MB  72 kB/s
+    data_sent......................: 3.1 MB 12 kB/s
+
+
+
+
+default ✓ [ 100% ] 000/100 VUs  4m30s
+=== End UTC: 2026-11-30T00:51:05Z (k6 exit=0) ===

@@ -1,11 +1,12 @@
 import json
+import os
 import sys
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app import HttpError, check_report, forecast  # noqa: E402
+from app import SEASON, HttpError, check_admin, check_body, check_report, forecast  # noqa: E402
 
 T0 = datetime(2026, 11, 23, tzinfo=timezone.utc)
 
@@ -38,6 +39,31 @@ class ReportTest(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(HttpError) as e:
                 check_report(bad if isinstance(bad, str) else json.dumps(bad))
             self.assertEqual(e.exception.status, 400)
+
+
+class SeasonTest(unittest.TestCase):
+    def test_accepts_the_four_seasons_only(self):
+        for ok in ["auto", "rainy", "harmattan", "dry"]:
+            self.assertEqual(check_body(json.dumps({"season": ok}), SEASON), {"season": ok})
+        for bad in ['{"season": "winter"}', '{}', '{"season": "dry", "by": "me"}', "dry"]:
+            with self.subTest(bad=bad), self.assertRaises(HttpError) as e:
+                check_body(bad, SEASON)
+            self.assertEqual(e.exception.status, 400)
+
+    def test_put_needs_the_admin_token(self):
+        os.environ["ADMIN_TOKEN"] = "t0ken"
+        self.addCleanup(os.environ.pop, "ADMIN_TOKEN")
+        check_admin("Bearer t0ken")  # no exception
+        for bad in [None, "", "t0ken", "Bearer wrong", "Bearer t0ken "]:
+            with self.subTest(bad=bad), self.assertRaises(HttpError) as e:
+                check_admin(bad)
+            self.assertEqual(e.exception.status, 401)
+
+    def test_no_token_configured_means_nobody_is_admin(self):
+        os.environ.pop("ADMIN_TOKEN", None)
+        for header in ["Bearer ", "Bearer None", None]:
+            with self.subTest(header=header), self.assertRaises(HttpError):
+                check_admin(header)
 
 
 if __name__ == "__main__":

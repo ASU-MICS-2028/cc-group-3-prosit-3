@@ -1,0 +1,30 @@
+=== SmartCity Auto Scaling Group (af-south-1) ===
+AutoScalingGroupName: smartcity-dev-api-asg
+MinSize: 1 | DesiredCapacity: 4 | MaxSize: 4
+HealthCheckType: ELB | GracePeriod: 300s
+
+=== Active Instances ===
+- i-0656394042468eeed | af-south-1b | InService | Healthy
+- i-0aac2d0c8b698a11c | af-south-1b | InService | Healthy
+- i-0dca7064a40f4694c | af-south-1a | InService | Healthy
+- i-0fa7d6173212fb7fa | af-south-1a | InService | Healthy
+
+=== Target-Tracking Scaling Policies ===
+- smartcity-dev-cpu-target: ASGAverageCPUUtilization target=70.0
+- smartcity-dev-requests-per-target: ALBRequestCountPerTarget target=500.0
+
+=== Target-Tracking CloudWatch Alarms ===
+- TargetTracking-smartcity-dev-api-asg-AlarmHigh-7ff4a0e0-0289-4690-b99e-5cdb9764c80f | ALARM | Threshold Crossed: 3 datapoints [3044.0 (30/11/26 00:49:00), 3051.0 (30/11/26 00:48:00), 2570.0 (30/11/26 00:47:00)] were greater than the threshold (500.0).
+- TargetTracking-smartcity-dev-api-asg-AlarmHigh-bbbcd895-b54c-4278-84d4-bc584cbe547f | OK | Threshold Crossed: 1 datapoint [0.0011173976020560999 (30/11/26 00:30:00)] was not greater than the threshold (70.0).
+- TargetTracking-smartcity-dev-api-asg-AlarmLow-34274a69-af3e-4a67-a5a0-6391cab0d525 | ALARM | Threshold Crossed: 3 datapoints [0.3849932871993303 (30/11/26 00:40:00), 0.5239978622876795 (30/11/26 00:35:00), 23.045063956176726 (30/11/26 00:30:00)] were less than the threshold (63.0).
+- TargetTracking-smartcity-dev-api-asg-AlarmLow-5f83ed27-1729-4218-a1cf-1d8998c1196e | OK | Threshold Crossed: 1 datapoint [2570.0 (30/11/26 00:47:00)] was not less than the threshold (450.0).
+
+=== Scaling Activities (Real Scale-Out Proof) ===
+- 2026-11-30T00:53:10Z [WaitingForInstanceWarmup] Launching a new EC2 instance: i-0dca7064a40f4694c
+    Cause: At 2026-11-30T00:52:58Z a monitor alarm TargetTracking-smartcity-dev-api-asg-AlarmHigh-7ff4a0e0-0289-4690-b99e-5cdb9764c80f in state ALARM triggered policy smartcity-dev-requests-per-target changing the desired capacity from 2 to 4.  At 2026-11-30T00:53:08Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 2 to 4.
+- 2026-11-30T00:53:09Z [WaitingForInstanceWarmup] Launching a new EC2 instance: i-0656394042468eeed
+    Cause: At 2026-11-30T00:52:58Z a monitor alarm TargetTracking-smartcity-dev-api-asg-AlarmHigh-7ff4a0e0-0289-4690-b99e-5cdb9764c80f in state ALARM triggered policy smartcity-dev-requests-per-target changing the desired capacity from 2 to 4.  At 2026-11-30T00:53:08Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 2 to 4.
+- 2026-11-30T00:32:34Z [Successful] Launching a new EC2 instance: i-0aac2d0c8b698a11c
+    Cause: At 2026-11-30T00:32:28Z a user request created an AutoScalingGroup changing the desired capacity from 0 to 2.  At 2026-11-30T00:32:32Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 0 to 2.
+- 2026-11-30T00:32:34Z [Successful] Launching a new EC2 instance: i-0fa7d6173212fb7fa
+    Cause: At 2026-11-30T00:32:28Z a user request created an AutoScalingGroup changing the desired capacity from 0 to 2.  At 2026-11-30T00:32:32Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 0 to 2.

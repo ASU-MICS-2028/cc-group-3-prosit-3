@@ -3,13 +3,17 @@
 - **Issue:** #50
 - **Owner:** Joseph (`josetseph`)
 - **Milestone:** Lab 14 / final
-- **Status:** stub (owner fills in "What gets built" before starting)
+- **Status:** done
 
 ## Goal
 Course-description report due Week 15.
 
 ## What gets built
-- _to fill in_
+- `docs/50-research-proposal-aiops.md`: a 1,500-word proposal on AI-enabled cloud operations (AIOps), the trend the team chose by vote.
+- It starts from our own evidence:
+  - HealthConnect stored 68.9% of records with 0 load balancer errors.
+  - SmartCity's broker silently dropped 649 of 2,214 readings.
+- It asks whether learned detection and scaling beat tuned fixed rules at city-pilot scale.
 
 ## Depends on
 - nothing
@@ -19,7 +23,7 @@ Course-description report due Week 15.
 - Submitted by the Week 15 deadline
 
 ## Evidence to capture
-- _to fill in_
+- none (a written report; every figure links to its source in the repo)
 
 ## Not doing
-- _to fill in_
+- Running the proposed experiments.

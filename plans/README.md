@@ -12,21 +12,21 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#3](3-seed-knowledge.md) — Seed knowledge notes from lectures, labs, Prosits 1–2, brief — Joseph — stub
 
-- [#4](4-l10-autoscaling.md) — Auto Scaling Group with target-tracking policy (L10-A) — Eugene — stub
+- [#4](4-l10-autoscaling.md) — Auto Scaling Group with target-tracking policy (L10-A) — Eugene — done
 
-- [#5](5-l10-dashboard.md) — Dashboard with four golden signals and error-rate alert (L10-B) — Eugene — stub
+- [#5](5-l10-dashboard.md) — Dashboard with four golden signals and error-rate alert (L10-B) — Eugene — done
 
-- [#6](6-l10-loadtest.md) — k6 ramp load test with scale-out evidence (L10-C) — Eugene — stub
+- [#6](6-l10-loadtest.md) — k6 ramp load test with scale-out evidence (L10-C) — Eugene — done
 
 - [#7](7-l10-ingestion-decision.md) — Decide message broker and time-series DB (L10-D) — Eugene — stub
 
 - [#8](8-l10-report.md) — Lab 10 report (300 words) — Eugene — stub
 
-- [#9](9-report-performance.md) — Weekly report: performance optimisations (500 words) — Eugene — stub
+- [#9](9-report-performance.md) — Weekly report: performance optimisations (500 words) — Eugene — done
 
-- [#10](10-l11-cost-audit.md) — Cost audit since Week 1, top 3 drivers (L11-A) — Eugene — stub
+- [#10](10-l11-cost-audit.md) — Cost audit since Week 1, top 3 drivers (L11-A) — Eugene — done
 
-- [#11](11-l11-optimisations.md) — Two cost optimisations with before/after (L11-B) — Eugene — stub
+- [#11](11-l11-optimisations.md) — Two cost optimisations with before/after (L11-B) — Eugene — done
 
 - [#12](12-l11-budget-model.md) — SmartCity budget model at stated sensor volume (L11-C) — Elise — in progress
 
@@ -52,7 +52,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#23](23-l12-web-shell.md) — AMA web dashboard shell with live chart (L12-D) — Elise — in progress
 
-- [#24](24-l12-mobile-shell.md) — Citizen mobile app shell with live readings (L12-D) — Perfect — stub
+- [#24](24-l12-mobile-shell.md) — Citizen mobile app shell with live readings (L12-D) — Perfect — in progress
 
 - [#25](25-flood-alerts.md) — Flood early-warning alerts (API + app) — Joseph — done
 
@@ -62,7 +62,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#28](28-deploy-ingest.md) — Deploy broker and bridge to AWS — Eugene — stub
 
-- [#29](29-deploy-db.md) — Deploy time-series DB to AWS — Eugene — stub
+- [#29](29-deploy-db.md) — Deploy time-series DB to AWS — Eugene — done
 
 - [#30](30-l13-pm25-model.md) — PM2.5 forecast: data, baseline, model, MLflow (L13-A/B/C) — Elise — stub
 
@@ -102,9 +102,9 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#48](48-l14-presentation.md) — Presentation and backup demo video (L14-D) — Perfect — stub
 
-- [#49](49-l14-decommission.md) — Decommissioning plan with owner and date (L14-E) — Eugene — stub
+- [#49](49-l14-decommission.md) — Decommissioning plan with owner and date (L14-E) — Eugene — done
 
-- [#50](50-report-research-proposal.md) — Research proposal on a cloud trend (1,500 words) — Joseph — stub
+- [#50](50-report-research-proposal.md) — Research proposal on a cloud trend (1,500 words) — Joseph — done
 
 <!-- #51 -->
 
@@ -150,7 +150,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #72 -->
 
-<!-- #73 -->
+- [#73](73-containers.md) — Package the bridge, API, alert checker and simulator as one container image — Joseph — done
 
 <!-- #74 -->
 
@@ -164,9 +164,9 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #79 -->
 
-<!-- #80 -->
+- [#80](80-dashboard-websockets.md) — Dashboard live updates over MQTT WebSockets — Joseph — done
 
-<!-- #81 -->
+- [#81](81-season-setting.md) — Shared season setting: GET /settings/season and admin-only PUT — Joseph — done
 
 <!-- #82 -->
 

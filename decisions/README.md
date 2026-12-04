@@ -52,7 +52,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 - [#23 — Use React, TypeScript, and Vite for the AMA dashboard](23-dashboard-web-stack.md) · [#23 — Live chart: flood first, seasonal default tab, polling then WebSockets](23-live-chart-seasonal-default.md) · [#23 — Shared admin season override and weather signals (proposed)](23-season-override-and-weather-signals.md)
 
-<!-- #24 -->
+- [#24: The citizen app is a PWA in React + TypeScript + Vite](24-mobile-stack.md) — proposed
 
 <!-- #25 -->
 
@@ -62,7 +62,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #28 -->
 
-<!-- #29 -->
+- [#29: Keep the SmartCity stack as built (≈ $151/month) and keep Terraform state in S3](29-smartcity-cost-and-shared-state.md) — proposed
 
 <!-- #30 -->
 
@@ -102,7 +102,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #48 -->
 
-<!-- #49 -->
+- [#49: Destroy the SmartCity stack between uses; final teardown 12 Dec, billing re-check 19 Dec](49-teardown-schedule.md) — proposed
 
 <!-- #50 -->
 
@@ -164,9 +164,9 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #79 -->
 
-<!-- #80 -->
+- [#80: The dashboard gets live readings over MQTT WebSockets with a read-only login](80-dashboard-mqtt-websockets.md) — accepted
 
-<!-- #81 -->
+- [#81: One shared season setting, changed with an admin token until the API has sign-in](81-season-setting-admin-token.md) — accepted
 
 <!-- #82 -->
 

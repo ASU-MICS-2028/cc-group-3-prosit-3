@@ -3,23 +3,26 @@
 - **Issue:** #49
 - **Owner:** Eugene (`eugene-sew`)
 - **Milestone:** Lab 14 / final
-- **Status:** stub (owner fills in "What gets built" before starting)
+- **Status:** done
 
 ## Goal
-Lab 14 Part E (5%): clean up and stop paying.
+Document a complete decommissioning plan across all three Prosits with named owner, exact teardown schedule, orphan-snapshot cleanup, and a 1-week billing verification step (Lab 14 Part E, 5%).
 
 ## What gets built
-- _to fill in_
+- Decommissioning plan at [`docs/49-decommissioning-plan.md`](../docs/49-decommissioning-plan.md) listing:
+  - Prosit 1 (AgroConnect) and Prosit 2 (HealthConnect) — already torn down and verified `$0.00/day`.
+  - Prosit 3 (SmartCity Accra) — complete live `af-south-1` resource inventory, `terraform destroy` runbook, DLM snapshot cleanup commands, immediate `0`-resource check, and 1-week Cost Explorer re-check.
+  - Named owner (`Eugene Sewor`, plus `Joseph Etse` for personal GCP if provisioned) and teardown date (Sat 12 Dec 2026).
 
 ## Depends on
 - nothing
 
 ## Done when
 - Every live resource across all three Prosits listed
-- Named owner tears down within 48 h of grades; billing re-checked a week later
+- Named owner tears down on Sat 12 Dec 2026; billing re-checked on Sat 19 Dec 2026
 
 ## Evidence to capture
-- _to fill in_
+- `docs/49-decommissioning-plan.md` (and post-teardown `$0.00/day` check appended after grades).
 
 ## Not doing
-- _to fill in_
+- Destroying the live SmartCity stack before the final presentation and grading (11 Dec 2026).

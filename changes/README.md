@@ -12,21 +12,21 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#3](3-seed-knowledge.md) — Seed knowledge and learnings as one-idea notes — Joseph
 
-<!-- #4 -->
+- [#4](4-l10-autoscaling.md) — Auto Scaling Group (1–4) with target-tracking policies and live 2→4 scale-out evidence (Lab 10 Part A) — Eugene
 
-<!-- #5 -->
+- [#5](5-l10-dashboard.md) — CloudWatch Four Golden Signals dashboard and >5% 5xx error-rate alert evidence (Lab 10 Part B) — Eugene
 
-<!-- #6 -->
+- [#6](6-k6-loadtest.md) — k6 ramp load test (20→100→0 VUs) and live 2→4 ASG scale-out evidence (Lab 10 Part C) — Eugene
 
 <!-- #7 -->
 
 <!-- #8 -->
 
-<!-- #9 -->
+- [#9](9-report-performance.md) — Weekly report: performance optimisations grounded in Lab 10 data (~500 words) — Eugene
 
-<!-- #10 -->
+- [#10](10-cost-audit.md) — AWS cost audit since Week 1, top 3 drivers, and unused-resource check (Lab 11 Part A) — Eugene
 
-<!-- #11 -->
+- [#11](11-cost-optimisations.md) — Two AWS cost optimisations with before/after evidence (Lab 11 Part B) — Eugene
 
 - [#12 — Model the Makola pilot and project city-wide costs](12-budget-model.md)
 
@@ -52,7 +52,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#23 — Scaffold the AMA dashboard](23-dashboard-shell.md)
 
-<!-- #24 -->
+- [#24](24-mobile-shell.md) — Citizen app shell with live readings — Perfect
 
 - [#25](25-flood-alerts.md) — Flood alerts: warning line and rising-fast rule behind GET /alerts — Joseph
 
@@ -62,7 +62,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #28 -->
 
-<!-- #29 -->
+- [#29](29-aws-terraform-stack.md) — SmartCity AWS Terraform stack (VPC, TimescaleDB, ingest, API ASG, CloudWatch golden signals) — Eugene
 
 <!-- #30 -->
 
@@ -102,9 +102,9 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #48 -->
 
-<!-- #49 -->
+- [#49](49-decommissioning-plan.md) — Decommissioning plan across Prosits 1–3 with owner, schedule, and billing re-check (Lab 14 Part E) — Eugene
 
-<!-- #50 -->
+- [#50](50-research-proposal-aiops.md) — Research proposal: can AIOps catch the failures fixed rules miss? — Joseph
 
 <!-- #51 -->
 
@@ -150,7 +150,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #72 -->
 
-<!-- #73 -->
+- [#73](73-containers.md) — One container image for the API, bridge, alert checker and simulator; broker queue limit raised — Joseph
 
 <!-- #74 -->
 
@@ -164,9 +164,9 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #79 -->
 
-<!-- #80 -->
+- [#80](80-dashboard-websockets.md) — Mosquitto WebSocket listener and a read-only dashboard login — Joseph
 
-<!-- #81 -->
+- [#81](81-season-setting.md) — Shared season setting, GET /settings/season and admin-only PUT — Joseph
 
 <!-- #82 -->
 

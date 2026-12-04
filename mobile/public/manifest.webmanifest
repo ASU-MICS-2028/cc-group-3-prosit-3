@@ -1,0 +1,11 @@
+{
+  "name": "SmartCity Accra",
+  "short_name": "SmartCity",
+  "description": "Air, drain and bin readings for your Accra neighbourhood.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#302f2c",
+  "theme_color": "#302f2c",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
