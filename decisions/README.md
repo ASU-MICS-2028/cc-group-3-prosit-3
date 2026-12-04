@@ -18,7 +18,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #6 -->
 
-<!-- #7 -->
+- [#7: Use Eclipse Mosquitto on EC2 as the MQTT broker and TimescaleDB on EC2 as the time-series database](7-broker-and-tsdb.md) — proposed
 
 <!-- #8 -->
 

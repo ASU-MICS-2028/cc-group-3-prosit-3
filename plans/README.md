@@ -18,7 +18,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#6](6-l10-loadtest.md) — k6 ramp load test with scale-out evidence (L10-C) — Eugene — done
 
-- [#7](7-l10-ingestion-decision.md) — Decide message broker and time-series DB (L10-D) — Eugene — stub
+- [#7](7-l10-ingestion-decision.md) — Decide message broker and time-series DB (L10-D) — Eugene — done
 
 - [#8](8-l10-report.md) — Lab 10 report (300 words) — Eugene — stub
 
