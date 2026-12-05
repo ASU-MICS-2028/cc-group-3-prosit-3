@@ -18,6 +18,9 @@ import jsonschema
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "ml"))
+import pm25  # noqa: E402  the PM2.5 model's features, shared with training (#104)
+
 API = yaml.safe_load((ROOT / "contracts" / "api.openapi.yaml").read_text())
 SCHEMAS = API["components"]["schemas"]
 REPORT = jsonschema.Draft202012Validator(SCHEMAS["CitizenReport"], format_checker=jsonschema.FormatChecker())
@@ -25,8 +28,9 @@ SEASON = jsonschema.Draft202012Validator(SCHEMAS["SeasonUpdate"])
 # contracts/storage.md: one table per domain, value column named after the metric
 DOMAINS = {"air_quality": ("pm25", "ug/m3"), "waste": ("fill_pct", "%"), "flood": ("water_level_cm", "cm")}
 PREFIX = {"aq": "air_quality", "wb": "waste", "fl": "flood"}
-# ponytail: naive baseline; the registered model (ml/, #30) is 25% better. Serve it by swapping forecast() and this name.
-MODEL_VERSION = "naive-seasonal-24h"
+# The PM2.5 model (ml/, #30); None without ml/models or scikit-learn, and then the naive baseline answers.
+FORECASTER = pm25.Forecaster.load()
+NAIVE_VERSION = "naive-seasonal-24h"
 MAX_BODY = 10_000
 
 
@@ -163,15 +167,19 @@ def predict(cur, q):
         raise HttpError(400, "station must be an air-quality device (aq-...)")
     horizon = int(choice(q, "horizon_h", ["24", "48"], "24"))
     cur.execute("""SELECT hour, avg AS v FROM air_quality_hourly WHERE device_id = %(s)s
-                   AND hour > (SELECT max(hour) FROM air_quality_hourly WHERE device_id = %(s)s) - interval '49 hours'""",
-                {"s": station})
+                   AND hour >= (SELECT max(hour) FROM air_quality_hourly WHERE device_id = %(s)s) - %(h)s * interval '1 hour'""",
+                {"s": station, "h": pm25.HISTORY_H})
     hourly = {r["hour"]: r["v"] for r in cur.fetchall()}
     if not hourly:
         raise HttpError(404, f"no readings for {station}")
-    points = forecast(hourly, horizon)
+    # ponytail: trained on Madina only (aq-madina-001); other stations get the same model. Per-station models if they drift.
+    if FORECASTER:
+        points, version = FORECASTER.forecast(hourly, horizon), FORECASTER.version
+    else:
+        points, version = forecast(hourly, horizon), NAIVE_VERSION
     cur.executemany("INSERT INTO predictions (station, model_version, target_ts, pm25) VALUES (%s, %s, %s, %s)",
-                    [(station, MODEL_VERSION, t, v) for t, v in points])
-    return 200, {"station": station, "horizon_h": horizon, "model_version": MODEL_VERSION,
+                    [(station, version, t, v) for t, v in points])
+    return 200, {"station": station, "horizon_h": horizon, "model_version": version,
                  "points": [{"ts": iso(t), "pm25": v} for t, v in points]}
 
 
@@ -293,7 +301,7 @@ def main():
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         conn.execute((Path(__file__).parent / "schema.sql").read_text())
     port = int(os.environ.get("PORT", 8000))
-    print(f"API on http://localhost:{port}", flush=True)
+    print(f"API on http://localhost:{port}, PM2.5 forecast: {FORECASTER.version if FORECASTER else NAIVE_VERSION}", flush=True)
     ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()
 
 

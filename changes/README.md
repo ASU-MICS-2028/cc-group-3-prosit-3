@@ -212,7 +212,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #103 -->
 
-<!-- #104 -->
+- [#104](104-serve-pm25-model.md) — /predictions/pm25 serves the PM2.5 model, with the naive baseline as fallback — Joseph
 
 <!-- #105 -->
 
