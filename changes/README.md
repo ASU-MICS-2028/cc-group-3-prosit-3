@@ -50,7 +50,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#22](22-storage-rollups.md) — Readings schema in db/, hourly rollups as continuous aggregates, 90-day retention; API reads the rollups — Joseph
 
-<!-- #23 -->
+- [#23 — AMA dashboard with a live chart that explains itself](23-dashboard-shell.md)
 
 - [#24](24-mobile-shell.md) — Citizen app shell with live readings — Perfect
 
