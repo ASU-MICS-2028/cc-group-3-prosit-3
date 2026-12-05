@@ -19,11 +19,13 @@ The hourly views are continuous aggregates, refreshed every 30 minutes for the l
 docker compose -f ingest/compose.yaml --env-file ingest/.env exec -T timescaledb psql -U smartcity -f - < db/schema.sql
 ```
 
-**After a backfill older than 3 days** (for example a training set), store those hours yourself:
+**After a backfill older than 3 days** (for example a training set), store those hours yourself, for the backfilled window only:
 
 ```sql
-CALL refresh_continuous_aggregate('air_quality_hourly', NULL, NULL);
+CALL refresh_continuous_aggregate('air_quality_hourly', '2025-10-01', '2026-12-06');
 ```
+
+Never refresh with `NULL, NULL` or over hours older than 90 days that weren't just backfilled: their raw readings are gone, so the refresh would empty the stored hours.
 
 The API makes its own tables (`alerts`, `predictions`, reports, flags, settings) in [`api/schema.sql`](../api/schema.sql).
 

@@ -40,7 +40,8 @@ CREATE MATERIALIZED VIEW IF NOT EXISTS flood_hourly
 
 -- Every 30 minutes, store the hours from 3 days ago up to the last hour.
 -- ponytail: readings that arrive more than 3 days late (a long backfill) are only in a rollup after a manual
---   CALL refresh_continuous_aggregate('air_quality_hourly', NULL, NULL);
+--   CALL refresh_continuous_aggregate('air_quality_hourly', '<first backfilled hour>', '<last + 1 h>');
+-- Only ever refresh the backfilled window: refreshing hours whose raw readings were already deleted empties them.
 -- The window stays far inside the 90 days, so dropping old raw readings never empties a stored hour.
 SELECT add_continuous_aggregate_policy(v, start_offset => INTERVAL '3 days', end_offset => INTERVAL '1 hour',
                                        schedule_interval => INTERVAL '30 minutes', if_not_exists => TRUE)
