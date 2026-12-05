@@ -25,7 +25,7 @@ SEASON = jsonschema.Draft202012Validator(SCHEMAS["SeasonUpdate"])
 # contracts/storage.md: one table per domain, value column named after the metric
 DOMAINS = {"air_quality": ("pm25", "ug/m3"), "waste": ("fill_pct", "%"), "flood": ("water_level_cm", "cm")}
 PREFIX = {"aq": "air_quality", "wb": "waste", "fl": "flood"}
-# ponytail: naive baseline until Elise's registered model lands (#30); swap forecast() and this name then.
+# ponytail: naive baseline; the registered model (ml/, #30) is 25% better. Serve it by swapping forecast() and this name.
 MODEL_VERSION = "naive-seasonal-24h"
 MAX_BODY = 10_000
 

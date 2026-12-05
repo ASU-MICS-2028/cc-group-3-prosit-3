@@ -2,6 +2,7 @@
 
 Run:   python3 sensors/openaq.py              # publish as aq-madina-001 (needs its password: ingest/devices.py init)
 Try:   python3 sensors/openaq.py --dry-run    # print the readings instead
+Backfill: python3 sensors/openaq.py --days 400   # history for the PM2.5 model (#30), ~50 readings a day
 Reads OpenAQ's public S3 archive, which needs no API key. The archive runs a few days behind, so
 "last 24 h" means the 24 h before the station's newest archived reading. Timestamps are kept as measured.
 """
@@ -30,11 +31,12 @@ def get(url):
 
 
 def latest_files(location, now, n=2):
-    """Archive keys of the station's last n daily files, looking in this month and last month."""
-    keys = []
-    for t in (now.replace(day=1) - timedelta(days=1), now):
+    """Archive keys of the station's last n daily files, looking back far enough to find them."""
+    keys, t = [], now
+    while t > now - timedelta(days=n + 31):  # one extra month: the archive runs a few days behind
         prefix = f"records/csv.gz/locationid={location}/year={t.year}/month={t.month:02d}/"
         keys += re.findall(r"<Key>([^<]+)</Key>", get(f"{ARCHIVE}/?list-type=2&prefix={prefix}").decode())
+        t = t.replace(day=1) - timedelta(days=1)
     return sorted(keys)[-n:]
 
 
@@ -56,14 +58,15 @@ def main():
     ap.add_argument("--host", default="localhost")
     ap.add_argument("--port", type=int, default=1883)
     ap.add_argument("--location", type=int, default=LOCATION)
+    ap.add_argument("--days", type=int, default=1, help="how many days of history (default 1)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--creds", default=os.path.join(os.path.dirname(__file__), "..", "ingest", "device_credentials.csv"))
     a = ap.parse_args()
 
     rows = []
-    for key in latest_files(a.location, datetime.now(timezone.utc)):
+    for key in latest_files(a.location, datetime.now(timezone.utc), a.days + 1):
         rows += csv.DictReader(io.StringIO(gzip.decompress(get(f"{ARCHIVE}/{key}")).decode("utf-8")))
-    out = readings(rows)
+    out = readings(rows, 24 * a.days)
     if not out:
         sys.exit(f"no PM2.5 readings in the archive for location {a.location}")
     print(f"{len(out)} readings {out[0]['ts']} .. {out[-1]['ts']}", file=sys.stderr)
