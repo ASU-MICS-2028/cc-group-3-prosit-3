@@ -39,3 +39,5 @@ mlruns/
 # bridge buffer (local readings in transit)
 ingest/spool.jsonl
 ingest/spool.tmp
+ml/mlflow.db
+ml/mlruns/

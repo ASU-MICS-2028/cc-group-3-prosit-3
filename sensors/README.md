@@ -38,6 +38,7 @@ Publishes the last 24 h of **real** PM2.5 from Madina Zongo Junction (OpenAQ loc
 ```bash
 python3 sensors/openaq.py --dry-run    # print them
 python3 sensors/openaq.py              # publish (broker and bridge running)
+python3 sensors/openaq.py --days 400   # backfill history for the PM2.5 model (#30)
 ```
 
 It reads OpenAQ's public S3 archive, which needs no API key. The v3 API needs one, and we don't have one. The archive runs a few days behind, so "last 24 h" means the 24 h before the station's newest archived reading, with the timestamps as measured. `--location` picks another station.

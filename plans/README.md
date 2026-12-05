@@ -64,7 +64,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#29](29-deploy-db.md) — Deploy time-series DB to AWS — Eugene — done
 
-- [#30](30-l13-pm25-model.md) — PM2.5 forecast: data, baseline, model, MLflow (L13-A/B/C) — Elise — stub
+- [#30](30-l13-pm25-model.md) — PM2.5 forecast: data, baseline, model, MLflow — Joseph — done
 
 - [#31](31-l13-prediction-api.md) — Prediction API endpoint (L13-D) — Joseph — done
 

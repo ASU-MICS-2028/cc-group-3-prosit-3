@@ -64,7 +64,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#29](29-aws-terraform-stack.md) — SmartCity AWS Terraform stack (VPC, TimescaleDB, ingest, API ASG, CloudWatch golden signals) — Eugene
 
-<!-- #30 -->
+- [#30](30-pm25-forecast.md) — PM2.5 forecast on 13 months of real Madina data: model beats the best naive baseline by 25%, registered in MLflow — Joseph
 
 - [#31](31-prediction-api.md) — SmartCity API, every contract endpoint, PM2.5 forecast on a naive baseline (Lab 13 Part D) — Joseph
 
