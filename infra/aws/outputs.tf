@@ -44,6 +44,19 @@ output "mqtt_bridge_password_secret_arn" {
   value = aws_secretsmanager_secret.mqtt_bridge_password.arn
 }
 
+output "mqtt_dashboard_password_secret_arn" {
+  value = aws_secretsmanager_secret.mqtt_dashboard_password.arn
+}
+
+output "mqtt_tls_cert_secret_arn" {
+  value = aws_secretsmanager_secret.mqtt_tls_cert.arn
+}
+
+output "mqtt_wss_url" {
+  description = "Browser WebSocket URL for the AMA dashboard once api_hostname (HTTPS/ACM) is set (#91)"
+  value       = var.api_hostname != "" ? "wss://${var.api_hostname}/mqtt" : ""
+}
+
 output "cloudwatch_dashboard_name" {
   value = module.observability.dashboard_name
 }

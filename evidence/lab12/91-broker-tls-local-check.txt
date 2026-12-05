@@ -1,0 +1,18 @@
+=== 1. ALB HTTP health-check probe against Mosquitto WebSocket port (9001) ===
+GET http://127.0.0.1:19001/ -> HTTP 200
+
+=== 2. TLS handshake check on port 8883 ===
+New, TLSv1/SSLv3, Cipher is AEAD-AES256-GCM-SHA384
+    Protocol  : TLSv1.3
+    Cipher    : AEAD-AES256-GCM-SHA384
+    Verify return code: 0 (ok)
+
+=== 3. End-to-end TLS 8883 publish + WebSocket 9001 /mqtt dashboard read-only ACL check ===
+3a. sensor wrong password on mqtts://:8883 -> Not authorized
+3b. dashboard right password on ws://:9001/mqtt -> Success
+3c. sensor right password on mqtts://:8883 -> Success
+3d. readings delivered to dashboard over ws://:9001/mqtt: 1 (accra/nima/flood/fl-nima-001)
+3e. fake publishes from dashboard delivered to bridge: 0 (ACL drops write)
+
+=== 4. Mosquitto startup & listener log ===
+Client check-bad-tls disconnected, not authorised.
