@@ -59,6 +59,7 @@ resource "aws_iam_instance_profile" "ingest" {
 
 locals {
   awscli_arch = var.cpu_arch == "arm64" ? "aarch64" : "x86_64"
+  image_ref   = startswith(var.image_tag, "sha256:") ? "${var.ecr_repository_url}@${var.image_tag}" : "${var.ecr_repository_url}:${var.image_tag}"
 
   broker_user_data = <<-EOT
     #!/bin/bash
@@ -158,7 +159,7 @@ ACL
     chown 10001:10001 /var/lib/smartcity-spool
 
     REPO="${var.ecr_repository_url}"
-    IMAGE="$REPO:${var.image_tag}"
+    IMAGE="${local.image_ref}"
     aws ecr get-login-password --region "${var.region}" | docker login --username AWS --password-stdin "$REPO"
     for i in 1 2 3 4 5 6; do
       docker pull "$IMAGE" && break || sleep 15

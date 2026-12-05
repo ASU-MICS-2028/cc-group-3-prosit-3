@@ -129,14 +129,14 @@ module "alb" {
   api_hostname      = var.api_hostname
 }
 
-# ---------- TimescaleDB on private EC2 with daily EBS snapshots (#29, #7) ----------
+# ---------- TimescaleDB in data subnet with daily EBS snapshots (#29, #7, #92) ----------
 module "timescaledb" {
   source = "./modules/timescaledb"
 
   name_prefix            = local.name
   region                 = var.region
   vpc_id                 = module.network.vpc_id
-  subnet_id              = module.network.private_subnet_ids[0]
+  subnet_id              = module.network.data_subnet_ids[0]
   availability_zone      = var.azs[0]
   ami_id                 = data.aws_ssm_parameter.ubuntu.value
   cpu_arch               = var.cpu_arch

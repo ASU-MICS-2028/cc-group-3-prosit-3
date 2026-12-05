@@ -10,8 +10,8 @@
 | Module | What it provisions | Issue |
 | --- | --- | --- |
 | `modules/network` + `modules/nat` | 3-tier VPC (`10.40.0.0/16`, 2 AZs) + single `t4g.nano` `fck-nat` (~$8.43/mo vs $45.83/mo managed NAT Gateway, estimated in #11) | `#11`, `#29` |
-| `modules/ecr` | `smartcity-dev-app` ECR repository (retains last 5 images) | `#28`, `#35` |
-| `modules/timescaledb` | Private `t4g.medium` running `timescale/timescaledb:2.17.2-pg16`, 20 GB encrypted gp3 volume, daily AWS DLM snapshots (7-day retention), boot schema from `ingest/dev-schema.sql` | `#29` |
+| `modules/ecr` | `smartcity-dev-app` immutable ECR repository (retains last 5 images; pinned tags/digests only, `#92`) | `#28`, `#35`, `#92` |
+| `modules/timescaledb` | `t4g.medium` in dedicated data subnet (`10.40.21.0/24`, NACL + SG restricted to TCP 5432 from app tier, `#92`), `timescale/timescaledb:2.17.2-pg16`, 20 GB encrypted gp3 volume, daily AWS DLM snapshots (7-day retention), boot schema from `ingest/dev-schema.sql` | `#29`, `#92` |
 | `modules/ingest` | Private `t4g.micro` Mosquitto 2.0 (`persistence true`, `max_queued_messages 100000`) + private `t4g.micro` running `bridge.py` (with `/data` spool) and `alerts.py` | `#28` |
 | `modules/alb` + `modules/api_asg` | Public ALB (health check `GET /alerts`, optional ACM TLS) + API ASG (`t4g.small`, min 1 / desired 2 / max 4, target tracking on `ALBRequestCountPerTarget` = 500 and CPU = 70%) | `#4`, `#35` |
 | `modules/observability` | CloudWatch dashboard (`smartcity-dev-golden-signals`: latency avg+p95, traffic, 4xx/5xx error rate, ASG/DB/broker/NAT saturation), SNS alarm for >5% 5xx over 5 min, AWS Budgets guardrail | `#5` |
@@ -72,14 +72,15 @@ The stack only costs this while it runs: it was destroyed on 1 Dec 2026 and is r
    aws secretsmanager put-secret-value --region af-south-1 --secret-id smartcity-dev-db-password --secret-string '<strong-db-password>'
    aws secretsmanager put-secret-value --region af-south-1 --secret-id smartcity-dev-mqtt-bridge-password --secret-string '<strong-mqtt-bridge-password>'
 
-   # Build and push the arm64 image from repo root
+   # Build and push a pinned arm64 image from repo root (never 'latest'; #92)
+   TAG=$(git rev-parse --short HEAD)
    REPO=$(terraform output -raw ecr_repository_url)
    aws ecr get-login-password --region af-south-1 | docker login --username AWS --password-stdin "$REPO"
-   docker buildx build --platform linux/arm64 -t "$REPO:latest" --push ../..
+   docker buildx build --platform linux/arm64 -t "${REPO}:${TAG}" --push ../..
    ```
-4. **Apply the full stack:**
+4. **Apply the full stack with the pinned tag (or digest):**
    ```bash
-   terraform apply
+   terraform apply -var="image_tag=${TAG}"
    ```
 5. **Confirm & verify:**
    - Click the SNS confirmation link in your email so `#5` alerts deliver.

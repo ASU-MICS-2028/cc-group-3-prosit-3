@@ -188,7 +188,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #91 -->
 
-<!-- #92 -->
+- [#92](92-terraform-hardening.md) — Terraform hardening: TimescaleDB in data subnets, pinned image tag — Eugene — done
 
 <!-- #93 -->
 

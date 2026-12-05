@@ -116,9 +116,14 @@ variable "api_hostname" {
 }
 
 variable "image_tag" {
-  description = "SmartCity container image tag in ECR"
+  description = "Pinned SmartCity container image tag (e.g. git SHA or v1.0.0) or digest (sha256:...). Never 'latest' (#92)."
   type        = string
-  default     = "latest"
+  default     = "f05adda"
+
+  validation {
+    condition     = length(trimspace(var.image_tag)) > 0 && lower(trimspace(var.image_tag)) != "latest"
+    error_message = "image_tag must be pinned to a specific version tag, git SHA, or sha256:... digest — never 'latest' (#92)."
+  }
 }
 
 variable "api_min_size" {
