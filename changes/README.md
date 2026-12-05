@@ -60,7 +60,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #27 -->
 
-<!-- #28 -->
+- [#28](28-deploy-ingest.md) — Live AWS ingest tier deployment evidence (broker, bridge, alerts, per-device ACLs) — Eugene
 
 - [#29](29-aws-terraform-stack.md) — SmartCity AWS Terraform stack (VPC, TimescaleDB, ingest, API ASG, CloudWatch golden signals) — Eugene
 
