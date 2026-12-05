@@ -11,7 +11,7 @@
 | --- | --- | --- |
 | `modules/network` + `modules/nat` | 3-tier VPC (`10.40.0.0/16`, 2 AZs) + single `t4g.nano` `fck-nat` (~$8.43/mo vs $45.83/mo managed NAT Gateway, estimated in #11) | `#11`, `#29` |
 | `modules/ecr` | `smartcity-dev-app` immutable ECR repository (retains last 5 images; pinned tags/digests only, `#92`) | `#28`, `#35`, `#92` |
-| `modules/timescaledb` | `t4g.medium` in dedicated data subnet (`10.40.21.0/24`, NACL + SG restricted to TCP 5432 from app tier, `#92`), `timescale/timescaledb:2.17.2-pg16`, 20 GB encrypted gp3 volume, daily AWS DLM snapshots (7-day retention), boot schema from `ingest/dev-schema.sql` | `#29`, `#92` |
+| `modules/timescaledb` | `t4g.medium` in dedicated data subnet (`10.40.21.0/24`, NACL + SG restricted to TCP 5432 from app tier, `#92`), `timescale/timescaledb:2.17.2-pg16`, 20 GB encrypted gp3 volume, daily AWS DLM snapshots (7-day retention), boot schema from `db/schema.sql` | `#29`, `#92` |
 | `modules/ingest` | Private `t4g.micro` Mosquitto 2.0 (`persistence true`, `max_queued_messages 100000`) + private `t4g.micro` running `bridge.py` (with `/data` spool) and `alerts.py` | `#28` |
 | `modules/alb` + `modules/api_asg` | Public ALB (health check `GET /alerts`, optional ACM TLS) + API ASG (`t4g.small`, min 1 / desired 2 / max 4, target tracking on `ALBRequestCountPerTarget` = 500 and CPU = 70%) | `#4`, `#35` |
 | `modules/observability` | CloudWatch dashboard (`smartcity-dev-golden-signals`: latency avg+p95, traffic, 4xx/5xx error rate, ASG/DB/broker/NAT saturation), SNS alarm for >5% 5xx over 5 min, AWS Budgets guardrail | `#5` |

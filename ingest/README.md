@@ -36,7 +36,7 @@ python3 sensors/simulator.py --speed 30            # in another terminal
 
 Buffering test (Lab 12 Part C): `PY=python3 bash evidence/lab12/20-outage-run.sh` stops the DB for ~12 s mid-run, then checks every published reading was stored with no `seq` gaps. Result in `evidence/lab12/20-*.txt`: 289 published, 289 stored, 0 missing.
 
-`dev-schema.sql` is a stand-in shaped by `contracts/storage.md`; the real schema is Elise's (#22). Tests: `python3 -m unittest discover ingest/tests -v`.
+The readings tables, hourly rollups and 90-day retention come from [`db/schema.sql`](../db/schema.sql) (#22). Tests: `python3 -m unittest discover ingest/tests -v`.
 
 ## Containers (#73)
 
@@ -67,7 +67,7 @@ Evidence: `PY=python3 bash evidence/lab12/73-container-run.sh`. In `evidence/lab
 | Broker | image `eclipse-mosquitto:2.0.20`, see "Broker" above | | 1883 now, 8883 with TLS; 9001 WebSockets for the dashboard, served as `wss://` (TLS) |
 
 - **Secrets:** `MQTT_PASSWORD` and the password in `DATABASE_URL` come from Secrets Manager, never from the image or Terraform state.
-- **Schema:** the API and the alert checker create their own tables at start-up. The bridge needs the readings tables to exist: `dev-schema.sql` for now, #22 once it lands.
+- **Schema:** the API and the alert checker create their own tables at start-up. The bridge needs the readings tables to exist: [`db/schema.sql`](../db/schema.sql) (#22).
 - **ALB health check:** there is no `/health` endpoint yet. Use `GET /alerts`. It returns 200 while the database is up and 503 when it is down, so the ALB also takes an instance out when it loses the DB. A separate `/health` is a contract change, if we want one.
 - **Broker queue:** keep `max_queued_messages 100000` from `mosquitto/mosquitto.conf`. The default of 1000 silently dropped 649 of 2,214 readings in our first container run ([learning](../learnings/mosquitto-drops-queued-messages-past-1000.md)). On AWS, also turn on `persistence true` with a volume, so a broker restart keeps the queue.
 

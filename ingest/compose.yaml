@@ -24,7 +24,7 @@ services:
       POSTGRES_USER: smartcity
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in ingest/.env}
     volumes:
-      - ./dev-schema.sql:/docker-entrypoint-initdb.d/10-dev-schema.sql:ro
+      - ../db/schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
     healthcheck:   # the app services wait for this, so they don't crash on a DB that is still starting
       test: ["CMD", "pg_isready", "-U", "smartcity", "-d", "smartcity"]
       interval: 2s
