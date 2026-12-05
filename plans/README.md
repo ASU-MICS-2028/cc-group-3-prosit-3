@@ -18,7 +18,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#6](6-l10-loadtest.md) — k6 ramp load test with scale-out evidence (L10-C) — Eugene — done
 
-- [#7](7-l10-ingestion-decision.md) — Decide message broker and time-series DB (L10-D) — Eugene — stub
+- [#7](7-l10-ingestion-decision.md) — Decide message broker and time-series DB (L10-D) — Eugene — done
 
 - [#8](8-l10-report.md) — Lab 10 report (300 words) — Eugene — stub
 
@@ -48,7 +48,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#21](21-l12-device-creds.md) — Per-device credentials and revocation drill (L12-E) — Joseph — done
 
-- [#22](22-l12-storage.md) — Time-series storage and hourly rollup (L12-C) — Elise — stub
+- [#22](22-l12-storage.md) — Time-series storage and hourly rollup — Joseph — done
 
 - [#23](23-l12-web-shell.md) — AMA web dashboard shell with live chart (L12-D) — Elise — done
 
@@ -64,7 +64,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#29](29-deploy-db.md) — Deploy time-series DB to AWS — Eugene — done
 
-- [#30](30-l13-pm25-model.md) — PM2.5 forecast: data, baseline, model, MLflow (L13-A/B/C) — Elise — stub
+- [#30](30-l13-pm25-model.md) — PM2.5 forecast: data, baseline, model, MLflow — Joseph — done
 
 - [#31](31-l13-prediction-api.md) — Prediction API endpoint (L13-D) — Joseph — done
 
@@ -186,9 +186,9 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #90 -->
 
-<!-- #91 -->
+- [#91](91-broker-tls-wss.md) — Broker on AWS: repo config, TLS on 8883, wss:// on 9001 — Eugene — in progress
 
-<!-- #92 -->
+- [#92](92-terraform-hardening.md) — Terraform hardening: TimescaleDB in data subnets, pinned image tag — Eugene — done
 
 <!-- #93 -->
 

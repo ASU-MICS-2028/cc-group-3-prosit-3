@@ -2,7 +2,7 @@
 
 Run:   DATABASE_URL=postgresql://smartcity:<password>@localhost:5432/smartcity python3 api/app.py
 Env:   PORT (8000); ADMIN_TOKEN (needed for PUT /settings/season; without it every PUT is refused)
-Reads the tables the bridge writes (ingest/dev-schema.sql, later Elise's #22) and creates its own
+Reads the tables the bridge writes and their hourly rollups (db/schema.sql, #22) and creates its own
 (api/schema.sql). Standard library HTTP server plus psycopg; no framework.
 """
 import hmac
@@ -25,7 +25,7 @@ SEASON = jsonschema.Draft202012Validator(SCHEMAS["SeasonUpdate"])
 # contracts/storage.md: one table per domain, value column named after the metric
 DOMAINS = {"air_quality": ("pm25", "ug/m3"), "waste": ("fill_pct", "%"), "flood": ("water_level_cm", "cm")}
 PREFIX = {"aq": "air_quality", "wb": "waste", "fl": "flood"}
-# ponytail: naive baseline until Elise's registered model lands (#30); swap forecast() and this name then.
+# ponytail: naive baseline; the registered model (ml/, #30) is 25% better. Serve it by swapping forecast() and this name.
 MODEL_VERSION = "naive-seasonal-24h"
 MAX_BODY = 10_000
 
@@ -142,11 +142,8 @@ def history(cur, q):
         cur.execute(f"""SELECT device_id, ts, seq, {col} AS value, battery_pct, source FROM {d}
                         WHERE device_id = %(dev)s AND ts >= %(from)s AND ts < %(to)s ORDER BY ts""", args)
         return 200, [reading(d, r) for r in cur.fetchall()]
-    # ponytail: rolled up from raw on each call; read the *_hourly tables once #22 adds them.
-    cur.execute(f"""SELECT device_id, neighbourhood, time_bucket('1 hour', ts) AS hour, avg({col}) AS avg,
-                           min({col}) AS min, max({col}) AS max, count(*) AS count FROM {d}
-                    WHERE device_id = %(dev)s AND ts >= %(from)s AND ts < %(to)s
-                    GROUP BY device_id, neighbourhood, hour ORDER BY hour""", args)
+    cur.execute(f"""SELECT device_id, neighbourhood, hour, avg, min, max, count FROM {d}_hourly
+                    WHERE device_id = %(dev)s AND hour >= %(from)s AND hour < %(to)s ORDER BY hour""", args)
     return 200, [aggregate(d, r) for r in cur.fetchall()]
 
 
@@ -165,9 +162,9 @@ def predict(cur, q):
     if domain_of(station) != "air_quality":
         raise HttpError(400, "station must be an air-quality device (aq-...)")
     horizon = int(choice(q, "horizon_h", ["24", "48"], "24"))
-    cur.execute("""SELECT time_bucket('1 hour', ts) AS hour, avg(pm25) AS v FROM air_quality
-                   WHERE device_id = %(s)s AND ts > (SELECT max(ts) FROM air_quality WHERE device_id = %(s)s) - interval '49 hours'
-                   GROUP BY hour""", {"s": station})
+    cur.execute("""SELECT hour, avg AS v FROM air_quality_hourly WHERE device_id = %(s)s
+                   AND hour > (SELECT max(hour) FROM air_quality_hourly WHERE device_id = %(s)s) - interval '49 hours'""",
+                {"s": station})
     hourly = {r["hour"]: r["v"] for r in cur.fetchall()}
     if not hourly:
         raise HttpError(404, f"no readings for {station}")
@@ -190,13 +187,13 @@ def report(cur, body):
 def open_data(cur, q, domain):
     if domain not in DOMAINS:
         raise HttpError(404, f"no domain {domain}")
-    col = DOMAINS[domain][0]
     args = {"from": when(q, "from", datetime.now(timezone.utc) - timedelta(days=7)),
             "to": when(q, "to", datetime.max.replace(tzinfo=timezone.utc))}
     # Per neighbourhood only: no device ids or finer location (#42).
-    cur.execute(f"""SELECT neighbourhood, time_bucket('1 hour', ts) AS hour, avg({col}) AS avg, min({col}) AS min,
-                           max({col}) AS max, count(*) AS count FROM {domain}
-                    WHERE ts >= %(from)s AND ts < %(to)s GROUP BY neighbourhood, hour ORDER BY hour, neighbourhood""", args)
+    # The per-device rollups combined: the average weighted by each device's reading count.
+    cur.execute(f"""SELECT neighbourhood, hour, sum(avg * count) / sum(count) AS avg, min(min) AS min, max(max) AS max,
+                           sum(count)::bigint AS count FROM {domain}_hourly
+                    WHERE hour >= %(from)s AND hour < %(to)s GROUP BY neighbourhood, hour ORDER BY hour, neighbourhood""", args)
     return 200, [aggregate(domain, r) for r in cur.fetchall()]
 
 

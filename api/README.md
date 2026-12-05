@@ -21,15 +21,15 @@ For data, run the bridge and simulator (ingest/README.md). `--speed 0` fills two
 | Path | Notes |
 |---|---|
 | `GET /readings/latest` | one reading per device; `domain`, `neighbourhood` filters |
-| `GET /readings` | `device_id`, `from`, `to` required; `interval=1h` for hourly aggregates |
+| `GET /readings` | `device_id`, `from`, `to` required; `interval=1h` for hourly aggregates, read from `<domain>_hourly` (#22) |
 | `GET /alerts` | opened and closed by `alerts.py` (below); `status=closed` for history |
 | `GET /predictions/pm25` | `station` = an `aq-` device, `horizon_h` 24 or 48 |
 | `POST /reports` | checked against `CitizenReport`; unknown fields such as a phone number are refused |
-| `GET /open-data/{domain}` | hourly per neighbourhood, no device ids; default last 7 days |
+| `GET /open-data/{domain}` | hourly per neighbourhood (the device rollups combined, weighted by reading count), no device ids; default last 7 days |
 
 Errors are JSON `{"error": "..."}`: 400 bad input, 404 unknown device or path, 503 database down.
 
-**Forecast.** Until Elise's model is registered (#30), `/predictions/pm25` serves a naive baseline. Each future hour gets the hourly mean from the same hour a day earlier, or two days earlier for the second day of a 48 h forecast. With no history that far back it uses the latest hour. `model_version` says `naive-seasonal-24h`. To switch to the real model, change `forecast()` and `MODEL_VERSION`. The response shape stays the same. Every point served goes into `predictions`, so the drift log (#32) can compare it with what was measured.
+**Forecast.** `/predictions/pm25` serves a naive baseline. The model in [`ml/`](../ml/README.md) (#30) beats it, with a 7.2 against 10.8 µg/m³ error, but isn't served yet. Each future hour gets the hourly mean from the same hour a day earlier, or two days earlier for the second day of a 48 h forecast. With no history that far back it uses the latest hour. `model_version` says `naive-seasonal-24h`. To switch to the real model, change `forecast()` and `MODEL_VERSION`. The response shape stays the same. Every point served goes into `predictions`, so the drift log (#32) can compare it with what was measured.
 
 **Flood alerts (#25).** `alerts.py` runs next to the API (`python3 api/alerts.py`, every 30 s; `--once` for cron). It checks each drain gauge's latest reading:
 

@@ -40,3 +40,5 @@ mlruns/
 ingest/spool.jsonl
 ingest/spool.tmp
 .vscode/
+ml/mlflow.db
+ml/mlruns/

@@ -18,7 +18,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#6](6-k6-loadtest.md) — k6 ramp load test (20→100→0 VUs) and live 2→4 ASG scale-out evidence (Lab 10 Part C) — Eugene
 
-<!-- #7 -->
+- [#7](7-broker-and-tsdb.md) — Decide message broker (Mosquitto on EC2) and time-series DB (TimescaleDB on EC2) — Eugene
 
 <!-- #8 -->
 
@@ -48,7 +48,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#21](21-device-creds.md) — Per-device MQTT credentials and revocation drill (Lab 12 Part E) — Joseph
 
-<!-- #22 -->
+- [#22](22-storage-rollups.md) — Readings schema in db/, hourly rollups as continuous aggregates, 90-day retention; API reads the rollups — Joseph
 
 - [#23 — AMA dashboard with a live chart that explains itself](23-dashboard-shell.md)
 
@@ -64,7 +64,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#29](29-aws-terraform-stack.md) — SmartCity AWS Terraform stack (VPC, TimescaleDB, ingest, API ASG, CloudWatch golden signals) — Eugene
 
-<!-- #30 -->
+- [#30](30-pm25-forecast.md) — PM2.5 forecast on 13 months of real Madina data: model beats the best naive baseline by 25%, registered in MLflow — Joseph
 
 - [#31](31-prediction-api.md) — SmartCity API, every contract endpoint, PM2.5 forecast on a naive baseline (Lab 13 Part D) — Joseph
 
@@ -186,9 +186,9 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #90 -->
 
-<!-- #91 -->
+- [#91](91-broker-tls-wss.md) — Broker on AWS: repo Mosquitto config, gated TLS 8883, and ALB wss:// on 9001 — Eugene
 
-<!-- #92 -->
+- [#92](92-terraform-hardening.md) — Terraform hardening: TimescaleDB in data subnets (with NACL), immutable ECR, and pinned image tag — Eugene
 
 <!-- #93 -->
 

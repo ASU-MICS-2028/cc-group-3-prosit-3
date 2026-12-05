@@ -10,10 +10,10 @@
 | Module | What it provisions | Issue |
 | --- | --- | --- |
 | `modules/network` + `modules/nat` | 3-tier VPC (`10.40.0.0/16`, 2 AZs) + single `t4g.nano` `fck-nat` (~$8.43/mo vs $45.83/mo managed NAT Gateway, estimated in #11) | `#11`, `#29` |
-| `modules/ecr` | `smartcity-dev-app` ECR repository (retains last 5 images) | `#28`, `#35` |
-| `modules/timescaledb` | Private `t4g.medium` running `timescale/timescaledb:2.17.2-pg16`, 20 GB encrypted gp3 volume, daily AWS DLM snapshots (7-day retention), boot schema from `ingest/dev-schema.sql` | `#29` |
-| `modules/ingest` | Private `t4g.micro` Mosquitto 2.0 (`persistence true`, `max_queued_messages 100000`) + private `t4g.micro` running `bridge.py` (with `/data` spool) and `alerts.py` | `#28` |
-| `modules/alb` + `modules/api_asg` | Public ALB (health check `GET /alerts`, optional ACM TLS) + API ASG (`t4g.small`, min 1 / desired 2 / max 4, target tracking on `ALBRequestCountPerTarget` = 500 and CPU = 70%) | `#4`, `#35` |
+| `modules/ecr` | `smartcity-dev-app` immutable ECR repository (retains last 5 images; pinned tags/digests only, `#92`) | `#28`, `#35`, `#92` |
+| `modules/timescaledb` | `t4g.medium` in dedicated data subnet (`10.40.21.0/24`, NACL + SG restricted to TCP 5432 from app tier, `#92`), `timescale/timescaledb:2.17.2-pg16`, 20 GB encrypted gp3 volume, daily AWS DLM snapshots (7-day retention), boot schema from `db/schema.sql` | `#29`, `#92` |
+| `modules/ingest` | Private `t4g.micro` Mosquitto 2.0 driven from `ingest/mosquitto/mosquitto.conf` (`persistence true`, `max_queued_messages 100000`, optional TLS `8883`, read-only `dashboard` user on `9001` behind ALB `wss://`) + private `t4g.micro` running `bridge.py` (with `/data` spool) and `alerts.py` | `#28`, `#91` |
+| `modules/alb` + `modules/api_asg` | Public ALB (health check `GET /alerts`, optional ACM TLS, `/mqtt` HTTPS-only WebSocket forwarding to Mosquitto `9001`) + API ASG (`t4g.small`, min 1 / desired 2 / max 4, target tracking on `ALBRequestCountPerTarget` = 500 and CPU = 70%) | `#4`, `#35`, `#91` |
 | `modules/observability` | CloudWatch dashboard (`smartcity-dev-golden-signals`: latency avg+p95, traffic, 4xx/5xx error rate, ASG/DB/broker/NAT saturation), SNS alarm for >5% 5xx over 5 min, AWS Budgets guardrail | `#5` |
 
 ## State
@@ -40,8 +40,8 @@ Priced from the Terraform defaults with `af-south-1` on-demand rates (AWS Price 
 | NAT | `fck-nat` `t4g.nano` + 8 GB root | 4.78 |
 | Public IPv4 | NAT Elastic IP + 2 ALB addresses, $0.005/h each (**not in the budget model**) | 10.95 |
 | CloudWatch | dashboard ($3) + 4 alarms ($0.40) | 3.40 |
-| Secrets Manager | 2 secrets | 0.80 |
-| **Total** | | **≈ 151.45** |
+| Secrets Manager | 4 secrets (DB, bridge, dashboard, broker TLS cert) | 1.60 |
+| **Total** | | **≈ 152.25** |
 
 That is about **$14 over** the $137.39 pilot budget. The extra comes from the separate bridge/alert server and the public IPv4 addresses the budget left out (EBS snapshots, ECR storage and logs add well under $1 more).
 
@@ -66,20 +66,31 @@ The stack only costs this while it runs: it was destroyed on 1 Dec 2026 and is r
    ```
 3. **Create ECR & Secrets Manager first, push the image, and set secret values out-of-band:**
    ```bash
-   terraform apply -target=module.ecr -target=aws_secretsmanager_secret.db_password -target=aws_secretsmanager_secret.mqtt_bridge_password
+   terraform apply \
+     -target=module.ecr \
+     -target=aws_secretsmanager_secret.db_password \
+     -target=aws_secretsmanager_secret.mqtt_bridge_password \
+     -target=aws_secretsmanager_secret.mqtt_dashboard_password \
+     -target=aws_secretsmanager_secret.mqtt_tls_cert
 
    # Populate secrets (replace with strong generated passwords; never commit)
    aws secretsmanager put-secret-value --region af-south-1 --secret-id smartcity-dev-db-password --secret-string '<strong-db-password>'
    aws secretsmanager put-secret-value --region af-south-1 --secret-id smartcity-dev-mqtt-bridge-password --secret-string '<strong-mqtt-bridge-password>'
+   aws secretsmanager put-secret-value --region af-south-1 --secret-id smartcity-dev-mqtt-dashboard-password --secret-string '<strong-mqtt-dashboard-password>'
 
-   # Build and push the arm64 image from repo root
+   # Optional (#91): populate broker TLS cert/key JSON before setting mqtt_tls_enabled = true
+   # aws secretsmanager put-secret-value --region af-south-1 --secret-id smartcity-dev-mqtt-tls-cert \
+   #   --secret-string "$(jq -n --rawfile fc fullchain.pem --rawfile pk privkey.pem '{fullchain_pem:$fc,privkey_pem:$pk}')"
+
+   # Build and push a pinned arm64 image from repo root (never 'latest'; #92)
+   TAG=$(git rev-parse --short HEAD)
    REPO=$(terraform output -raw ecr_repository_url)
    aws ecr get-login-password --region af-south-1 | docker login --username AWS --password-stdin "$REPO"
-   docker buildx build --platform linux/arm64 -t "$REPO:latest" --push ../..
+   docker buildx build --platform linux/arm64 -t "${REPO}:${TAG}" --push ../..
    ```
-4. **Apply the full stack:**
+4. **Apply the full stack with the pinned tag (or digest):**
    ```bash
-   terraform apply
+   terraform apply -var="image_tag=${TAG}"
    ```
 5. **Confirm & verify:**
    - Click the SNS confirmation link in your email so `#5` alerts deliver.
@@ -92,5 +103,5 @@ The stack only costs this while it runs: it was destroyed on 1 Dec 2026 and is r
 
 ## Known pilot shortcuts (documented honestly)
 - Single-AZ TimescaleDB, single Mosquitto instance, and single `fck-nat` instance (each is a single point of failure to keep pilot spend inside student/AMA budget).
-- MQTT runs on plain port `1883` inside the VPC; enable TLS on `8883` before exposing the broker to external field sensors.
-- API runs behind HTTP on port `80` until `api_hostname` is set and DNS CNAME validated for ACM HTTPS.
+- MQTT port `8883` stays closed in the security group by default (`mqtt_tls_enabled = false`) until a real certificate JSON is stored in `smartcity-dev-mqtt-tls-cert` and `mqtt_tls_enabled = true` is set (`#91`).
+- Dashboard WebSockets (`9001`) are exposed only as `wss://<api_hostname>/mqtt` on the ALB HTTPS `:443` listener once `api_hostname` is set and ACM DNS validation completes (`#91`, `#35`); plain HTTP `:80` never proxies `/mqtt`.

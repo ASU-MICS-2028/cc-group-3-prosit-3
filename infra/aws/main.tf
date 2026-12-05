@@ -85,6 +85,18 @@ resource "aws_secretsmanager_secret" "mqtt_bridge_password" {
   recovery_window_in_days = 0
 }
 
+resource "aws_secretsmanager_secret" "mqtt_dashboard_password" {
+  name                    = "${local.name}-mqtt-dashboard-password"
+  description             = "Mosquitto read-only dashboard login password for wss:// (#80, #91)"
+  recovery_window_in_days = 0
+}
+
+resource "aws_secretsmanager_secret" "mqtt_tls_cert" {
+  name                    = "${local.name}-mqtt-tls-cert"
+  description             = "Real TLS cert/key JSON {fullchain_pem, privkey_pem} for Mosquitto listener 8883 (#91)"
+  recovery_window_in_days = 0
+}
+
 # ---------- Security Groups shared across tiers ----------
 resource "aws_security_group" "ingest" {
   name        = "${local.name}-ingest-sg"
@@ -99,12 +111,23 @@ resource "aws_security_group" "ingest" {
     cidr_blocks = [var.vpc_cidr]
   }
 
-  # MQTT over TLS (for external sensors once TLS certs are mounted; #28)
+  # MQTT over TLS on 8883 — only opened when a real certificate is configured (mqtt_tls_enabled = true; #91)
+  dynamic "ingress" {
+    for_each = var.mqtt_tls_enabled ? [1] : []
+    content {
+      from_port   = 8883
+      to_port     = 8883
+      protocol    = "tcp"
+      cidr_blocks = var.mqtt_tls_ingress_cidrs
+    }
+  }
+
+  # MQTT over WebSockets on 9001 — reachable ONLY from the ALB (which terminates wss:// TLS on :443; #91)
   ingress {
-    from_port   = 8883
-    to_port     = 8883
-    protocol    = "tcp"
-    cidr_blocks = var.mqtt_tls_ingress_cidrs
+    from_port       = 9001
+    to_port         = 9001
+    protocol        = "tcp"
+    security_groups = [module.alb.alb_security_group_id]
   }
 
   egress {
@@ -129,14 +152,14 @@ module "alb" {
   api_hostname      = var.api_hostname
 }
 
-# ---------- TimescaleDB on private EC2 with daily EBS snapshots (#29, #7) ----------
+# ---------- TimescaleDB in data subnet with daily EBS snapshots (#29, #7, #92) ----------
 module "timescaledb" {
   source = "./modules/timescaledb"
 
   name_prefix            = local.name
   region                 = var.region
   vpc_id                 = module.network.vpc_id
-  subnet_id              = module.network.private_subnet_ids[0]
+  subnet_id              = module.network.data_subnet_ids[0]
   availability_zone      = var.azs[0]
   ami_id                 = data.aws_ssm_parameter.ubuntu.value
   cpu_arch               = var.cpu_arch
@@ -149,28 +172,38 @@ module "timescaledb" {
   log_retention_days     = var.log_retention_days
 }
 
-# ---------- MQTT Broker + Bridge + Alert Checker (#28) ----------
+# ---------- MQTT Broker + Bridge + Alert Checker (#28, #91) ----------
 module "ingest" {
   source = "./modules/ingest"
 
-  name_prefix                     = local.name
-  region                          = var.region
-  subnet_id                       = module.network.private_subnet_ids[0]
-  availability_zone               = var.azs[0]
-  ami_id                          = data.aws_ssm_parameter.ubuntu.value
-  cpu_arch                        = var.cpu_arch
-  broker_instance_type            = var.broker_instance_type
-  bridge_instance_type            = var.bridge_instance_type
-  security_group_id               = aws_security_group.ingest.id
-  ecr_repository_url              = module.ecr.repository_url
-  ecr_repository_arn              = module.ecr.repository_arn
-  image_tag                       = var.image_tag
-  db_host                         = module.timescaledb.private_ip
-  db_name                         = var.db_name
-  db_user                         = var.db_user
-  db_password_secret_arn          = aws_secretsmanager_secret.db_password.arn
-  mqtt_bridge_password_secret_arn = aws_secretsmanager_secret.mqtt_bridge_password.arn
-  log_retention_days              = var.log_retention_days
+  name_prefix                        = local.name
+  region                             = var.region
+  subnet_id                          = module.network.private_subnet_ids[0]
+  availability_zone                  = var.azs[0]
+  ami_id                             = data.aws_ssm_parameter.ubuntu.value
+  cpu_arch                           = var.cpu_arch
+  broker_instance_type               = var.broker_instance_type
+  bridge_instance_type               = var.bridge_instance_type
+  security_group_id                  = aws_security_group.ingest.id
+  ecr_repository_url                 = module.ecr.repository_url
+  ecr_repository_arn                 = module.ecr.repository_arn
+  image_tag                          = var.image_tag
+  db_host                            = module.timescaledb.private_ip
+  db_name                            = var.db_name
+  db_user                            = var.db_user
+  db_password_secret_arn             = aws_secretsmanager_secret.db_password.arn
+  mqtt_bridge_password_secret_arn    = aws_secretsmanager_secret.mqtt_bridge_password.arn
+  mqtt_dashboard_password_secret_arn = aws_secretsmanager_secret.mqtt_dashboard_password.arn
+  mqtt_tls_cert_secret_arn           = aws_secretsmanager_secret.mqtt_tls_cert.arn
+  mqtt_tls_enabled                   = var.mqtt_tls_enabled
+  log_retention_days                 = var.log_retention_days
+}
+
+# Attach Mosquitto WebSocket listener (9001) to ALB target group for wss://<api_hostname>/mqtt (#91)
+resource "aws_lb_target_group_attachment" "broker_ws" {
+  target_group_arn = module.alb.mqtt_ws_target_group_arn
+  target_id        = module.ingest.broker_instance_id
+  port             = 9001
 }
 
 # ---------- API Auto Scaling Group with target-tracking policy (#4, #35) ----------
