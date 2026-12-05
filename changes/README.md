@@ -58,7 +58,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #26 -->
 
-<!-- #27 -->
+- [#27](27-edge-paper-review.md) — Review of "Edge Computing: Vision and Challenges", tied to our pipeline — Perfect
 
 <!-- #28 -->
 
