@@ -88,7 +88,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#41](41-community-question-ai.md) — Community: citizens can see and question an AI alert or route — Perfect — stub
 
-- [#42](42-community-open-data-rule.md) — Community: open data "non-sensitive only" rule — Elise — stub
+- [#42](42-community-open-data-rule.md) — Community: open data "non-sensitive only" rule — Elise — done
 
 - [#43](43-community-inclusion.md) — Community: inclusion for informal settlements and low-end phones — Perfect — stub
 

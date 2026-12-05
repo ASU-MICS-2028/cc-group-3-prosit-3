@@ -88,7 +88,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #41 -->
 
-<!-- #42 -->
+- [#42 — The open data portal publishes completed hourly neighbourhood figures only, under CC BY 4.0](42-open-data-rule.md)
 
 <!-- #43 -->
 

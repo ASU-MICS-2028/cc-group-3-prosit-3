@@ -88,7 +88,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #41 -->
 
-<!-- #42 -->
+- [#42 — Rule for what the open data portal may publish](42-open-data-rule.md)
 
 <!-- #43 -->
 
