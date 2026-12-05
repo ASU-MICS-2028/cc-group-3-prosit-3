@@ -48,7 +48,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#21](21-l12-device-creds.md) — Per-device credentials and revocation drill (L12-E) — Joseph — done
 
-- [#22](22-l12-storage.md) — Time-series storage and hourly rollup (L12-C) — Elise — stub
+- [#22](22-l12-storage.md) — Time-series storage and hourly rollup — Joseph — done
 
 - [#23](23-l12-web-shell.md) — AMA web dashboard shell with live chart (L12-D) — Elise — stub
 

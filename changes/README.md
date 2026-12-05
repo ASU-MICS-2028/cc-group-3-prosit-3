@@ -48,7 +48,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#21](21-device-creds.md) — Per-device MQTT credentials and revocation drill (Lab 12 Part E) — Joseph
 
-<!-- #22 -->
+- [#22](22-storage-rollups.md) — Readings schema in db/, hourly rollups as continuous aggregates, 90-day retention; API reads the rollups — Joseph
 
 <!-- #23 -->
 

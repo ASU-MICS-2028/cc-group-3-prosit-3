@@ -21,11 +21,11 @@ For data, run the bridge and simulator (ingest/README.md). `--speed 0` fills two
 | Path | Notes |
 |---|---|
 | `GET /readings/latest` | one reading per device; `domain`, `neighbourhood` filters |
-| `GET /readings` | `device_id`, `from`, `to` required; `interval=1h` for hourly aggregates |
+| `GET /readings` | `device_id`, `from`, `to` required; `interval=1h` for hourly aggregates, read from `<domain>_hourly` (#22) |
 | `GET /alerts` | opened and closed by `alerts.py` (below); `status=closed` for history |
 | `GET /predictions/pm25` | `station` = an `aq-` device, `horizon_h` 24 or 48 |
 | `POST /reports` | checked against `CitizenReport`; unknown fields such as a phone number are refused |
-| `GET /open-data/{domain}` | hourly per neighbourhood, no device ids; default last 7 days |
+| `GET /open-data/{domain}` | hourly per neighbourhood (the device rollups combined, weighted by reading count), no device ids; default last 7 days |
 
 Errors are JSON `{"error": "..."}`: 400 bad input, 404 unknown device or path, 503 database down.
 

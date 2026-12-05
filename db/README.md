@@ -1,7 +1,30 @@
 # Database
 
-- **Owner:** Elise
+- **Owner:** Joseph (took over from Elise for #22)
 - **Purpose:** Time-series schema per domain, retention, hourly rollups.
-- **Builds against:** contracts/storage
+- **Builds against:** [contracts/storage](../contracts/storage.md)
 
-No code yet. It arrives through issues labelled `area:data`; see [`plans/`](../plans/README.md).
+[`schema.sql`](schema.sql) makes, in TimescaleDB:
+
+| What | Kept |
+| --- | --- |
+| `air_quality`, `waste`, `flood`: raw readings, `(device_id, ts)` unique | 90 days (a retention job drops whole 7-day chunks daily) |
+| `air_quality_hourly`, `waste_hourly`, `flood_hourly`: per device per hour `avg`, `min`, `max`, `count` | For good |
+
+The hourly views are continuous aggregates, refreshed every 30 minutes for the last 3 days. The newest hour is added from raw at query time, so a rollup is never behind.
+
+**Loaded by** `ingest/compose.yaml` on a fresh local database and by `infra/aws/modules/timescaledb` on AWS. To add it to a database that already exists (safe to re-run):
+
+```bash
+docker compose -f ingest/compose.yaml --env-file ingest/.env exec -T timescaledb psql -U smartcity -f - < db/schema.sql
+```
+
+**After a backfill older than 3 days** (for example a training set), store those hours yourself:
+
+```sql
+CALL refresh_continuous_aggregate('air_quality_hourly', NULL, NULL);
+```
+
+The API makes its own tables (`alerts`, `predictions`, reports, flags, settings) in [`api/schema.sql`](../api/schema.sql).
+
+Evidence: [`evidence/lab12/22-storage-run.txt`](../evidence/lab12/22-storage-run.txt).
