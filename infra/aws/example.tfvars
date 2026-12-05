@@ -12,6 +12,9 @@ broker_instance_type = "t4g.micro"
 bridge_instance_type = "t4g.micro"
 api_instance_type    = "t4g.small"
 
+# Pinned container image tag (e.g. short git SHA) or digest (sha256:...). Never 'latest' (#92).
+image_tag = "f05adda"
+
 # Optional custom domain for HTTPS (leave empty for HTTP on ALB DNS name)
 api_hostname = ""
 

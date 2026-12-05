@@ -188,7 +188,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #91 -->
 
-<!-- #92 -->
+- [#92](92-terraform-hardening.md) — Terraform hardening: TimescaleDB in data subnets (with NACL), immutable ECR, and pinned image tag — Eugene
 
 <!-- #93 -->
 

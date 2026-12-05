@@ -19,8 +19,7 @@ variable "security_group_id" { type = string }
 variable "ecr_repository_url" { type = string }
 variable "ecr_repository_arn" { type = string }
 variable "image_tag" {
-  type    = string
-  default = "latest"
+  type = string
 }
 variable "db_host" { type = string }
 variable "db_name" { type = string }
