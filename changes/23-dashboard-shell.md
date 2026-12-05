@@ -20,7 +20,7 @@ Reviewed each phase in the browser; tested API down, broker port blocked, silent
 - **Honest failure states:** API down (amber note if live data still arrives, red banner if nothing can), silent sensors (last value greyed with "30 h ago"), no data in the last hour (when the last reading was).
 - **Weather corner:** Makola's weather from Open-Meteo as a small animated sky, with when rain is likely.
 - Light and dark themes (sunrise/sunset toggle), Perfect's design system (#17), Accra time throughout.
-- 35 unit tests (Vitest) for the rules: levels, trend, smoothing, merging, stale data, tab choice, weather, token clean-up.
+- 36 unit tests (Vitest) for the rules: levels, trend, smoothing, merging, stale data, tab choice, weather, token clean-up.
 
 ## Why
 
@@ -45,7 +45,7 @@ cd web && npm ci && npx vitest run && npm run build && npm run dev
 - `docker stop ingest-api-1`: amber note, page keeps working. `docker stop sim` for 3 min: sensors go grey with a clock.
 - `?sky=storm` (or rain, clear, cloudy, fog, `&night`) previews the weather animations.
 
-Evidence in `evidence/lab12/`: `23-live-chart.png`, `23-live-chart-air.png`, `23-api-down.png`, `23-stale.png`, `23-flood-banner.png` (planted alert, labelled TEST).
+Evidence in `evidence/lab12/`: `23-live-chart.png`, `23-live-chart-air.png`, `23-api-down.png`, `23-stale.png`, `23-flood-banner.png` (planted alert, labelled TEST), `23-season-admin.png` (token field empty), `23-dark.png`.
 
 ## AI use
 
@@ -68,4 +68,3 @@ Evidence in `evidence/lab12/`: `23-live-chart.png`, `23-live-chart-air.png`, `23
 - PM2.5-forecast rule (Phase F): waits for the model (#30).
 - Weather is fetched by each browser; fetching it once in the API would hide officials' IP addresses from Open-Meteo and cache for everyone.
 - Officials' sign-in; deploying to AWS (#35).
-- Screenshots of the admin season panel and dark theme are to be added.

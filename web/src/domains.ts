@@ -108,7 +108,8 @@ export function summarise(info: DomainInfo, byDevice: Record<string, Reading[]>)
   const watch = values.filter((v) => levelOf(info, v) === 'watch').length;
   if (watch > 0) return { level: 'watch', text: say(watch, info.phrases.watch) };
   const all = values.length === 1 ? `The ${info.sensor[0]} is` : `All ${values.length} ${info.sensor[1]} are`;
-  return { level: 'normal', text: `${all} ${info.levelWords.normal.toLowerCase()}.` };
+  const word = info.levelWords.normal;
+  return { level: 'normal', text: `${all} ${word === word.toUpperCase() ? word : word.toLowerCase()}.` }; // "OK" stays "OK"
 }
 
 // "fl-asylum-down-001" → "Asylum Down": officials see places, not codes.

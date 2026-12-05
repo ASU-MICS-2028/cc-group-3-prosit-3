@@ -47,7 +47,7 @@ Rule order (agreed with Joseph on PR #75): open flood alert → admin season →
 - `npm run build` passes (type-check and build).
 
 ## Evidence to capture
-- `evidence/lab12/23-live-chart.png` (Flood) and `23-live-chart-air.png`: live chart; `23-stale.png`, `23-flood-banner.png` (planted TEST alert); season panel and dark theme to add.
+- `evidence/lab12/23-live-chart.png` (Flood) and `23-live-chart-air.png`: live chart; `23-stale.png`, `23-flood-banner.png` (planted TEST alert); `23-season-admin.png`, `23-dark.png`.
 - `evidence/lab12/23-api-down.png`: the "unreachable" state when the API is stopped.
 - The commands used to start the pipeline, in the change file.
 

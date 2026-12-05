@@ -52,6 +52,10 @@ describe('summarise', () => {
     const s = summarise(flood, { 'fl-nima-001': [r('2026-12-04T10:00:00Z', 64)], 'fl-asylum-down-001': [r('2026-12-04T10:00:00Z', 55, 'fl-asylum-down-001')] });
     expect(s).toEqual({ level: 'danger', text: '1 drain is over the warning line. See the list.' });
   });
+  it('keeps "OK" in capitals for bins', () => {
+    const bin = (v: number): Reading => ({ ...r('2026-12-04T10:00:00Z', v, 'wb-nima-001'), domain: 'waste' });
+    expect(summarise(DOMAINS.waste, { 'wb-nima-001': [bin(30)] })?.text).toBe('The bin is OK.');
+  });
   it('returns nothing when there is no data yet', () => {
     expect(summarise(flood, {})).toBeNull();
   });
