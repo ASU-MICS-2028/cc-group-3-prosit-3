@@ -1,0 +1,21 @@
+# #34 report sending against the real API, 2026-12-01T18:31:52Z
+
+## 1. API up: send a report
+sent: {"localId":"1796149913383-bx80i7","report":{"category":"flooding","description":"Live test: drain blocked (sent)","lat":5.566,"lon":-0.206},"createdAt":"2026-12-01T18:31:53.383Z","status":"sent","id":"ba0e21ef-e7ef-4dc3-ae78-bf2d218f03e6","sentAt":"2026-12-01T18:31:53.383Z"}
+      Tests  1 passed | 3 skipped (4)
+
+## 2. API stopped: make a report
+while API down: {"localId":"1796149924847-eydr9n","report":{"category":"flooding","description":"Live test: made while offline","lat":5.566,"lon":-0.206},"createdAt":"2026-12-01T18:32:04.847Z","status":"waiting","lastError":"Can't reach the city server. Check your connection."}
+      Tests  1 passed | 3 skipped (4)
+
+## 3. API started again: send the waiting one
+after API back: {"localId":"1796149924847-eydr9n","report":{"category":"flooding","description":"Live test: made while offline","lat":5.566,"lon":-0.206},"createdAt":"2026-12-01T18:32:04.847Z","status":"sent","id":"81b52098-8c85-4004-a792-aee70e6348ea","sentAt":"2026-12-01T18:32:09.929Z"}
+      Tests  1 passed | 3 skipped (4)
+
+## 4. A report the API refuses
+refused: {"localId":"1796149930635-ko5yc8","report":{"category":"earthquake","description":"Live test: bad category","lat":5.566,"lon":-0.206},"createdAt":"2026-12-01T18:32:10.635Z","status":"refused","reason":"The city server did not accept this. ('earthquake' is not one of ['flooding', 'waste', 'air', 'other'])"}
+      Tests  1 passed | 3 skipped (4)
+
+## Rows stored in citizen_reports (id | category | description | lat | lon | no photo)
+81b52098-8c85-4004-a792-aee70e6348ea|flooding|Live test: made while offline|5.566|-0.206|t
+ba0e21ef-e7ef-4dc3-ae78-bf2d218f03e6|flooding|Live test: drain blocked (sent)|5.566|-0.206|t
