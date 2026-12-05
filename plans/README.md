@@ -50,7 +50,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#22](22-l12-storage.md) — Time-series storage and hourly rollup (L12-C) — Elise — stub
 
-- [#23](23-l12-web-shell.md) — AMA web dashboard shell with live chart (L12-D) — Elise — stub
+- [#23](23-l12-web-shell.md) — AMA web dashboard shell with live chart (L12-D) — Elise — in progress
 
 - [#24](24-l12-mobile-shell.md) — Citizen mobile app shell with live readings (L12-D) — Perfect — in progress
 
