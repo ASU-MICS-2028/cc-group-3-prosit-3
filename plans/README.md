@@ -186,7 +186,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #90 -->
 
-<!-- #91 -->
+- [#91](91-broker-tls-wss.md) — Broker on AWS: repo config, TLS on 8883, wss:// on 9001 — Eugene — in progress
 
 - [#92](92-terraform-hardening.md) — Terraform hardening: TimescaleDB in data subnets, pinned image tag — Eugene — done
 

@@ -26,6 +26,12 @@ variable "db_name" { type = string }
 variable "db_user" { type = string }
 variable "db_password_secret_arn" { type = string }
 variable "mqtt_bridge_password_secret_arn" { type = string }
+variable "mqtt_dashboard_password_secret_arn" { type = string }
+variable "mqtt_tls_cert_secret_arn" { type = string }
+variable "mqtt_tls_enabled" {
+  type    = bool
+  default = false
+}
 variable "log_retention_days" {
   type    = number
   default = 14

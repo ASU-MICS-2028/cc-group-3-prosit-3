@@ -87,8 +87,14 @@ variable "bridge_instance_type" {
   default = "t4g.micro"
 }
 
+variable "mqtt_tls_enabled" {
+  description = "Enable Mosquitto TLS listener on port 8883 and open its SG rule (requires smartcity-dev-mqtt-tls-cert populated in Secrets Manager; #91)"
+  type        = bool
+  default     = false
+}
+
 variable "mqtt_tls_ingress_cidrs" {
-  description = "CIDRs allowed to reach MQTT TLS port 8883 (VPC-only by default until TLS certs are configured)"
+  description = "CIDRs allowed to reach MQTT TLS port 8883 when mqtt_tls_enabled = true (#91)"
   type        = list(string)
   default     = ["10.40.0.0/16"]
 }

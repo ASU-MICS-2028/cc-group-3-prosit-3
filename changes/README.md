@@ -186,7 +186,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #90 -->
 
-<!-- #91 -->
+- [#91](91-broker-tls-wss.md) — Broker on AWS: repo Mosquitto config, gated TLS 8883, and ALB wss:// on 9001 — Eugene
 
 - [#92](92-terraform-hardening.md) — Terraform hardening: TimescaleDB in data subnets (with NACL), immutable ECR, and pinned image tag — Eugene
 
