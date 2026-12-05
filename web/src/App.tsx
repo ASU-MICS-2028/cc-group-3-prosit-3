@@ -1,11 +1,13 @@
 // The AMA dashboard: theme toggle, Flood | Air | Bins tabs, the live chart, and an honest status line.
-import { useEffect, useState, type CSSProperties } from 'react';
-import { fetchOpenAlerts, type Domain, type Reading } from './api';
-import { LiveChart, lineColour } from './LiveChart';
+import { useEffect, useState } from 'react';
+import { fetchOpenAlerts, fetchSeason, type Domain, type Reading, type Season } from './api';
+import { LiveChart } from './LiveChart';
 import { SkyToggle } from './SkyToggle';
-import { DOMAINS, TAB_ORDER, accraTime, deviceLabel, type DomainInfo } from './domains';
-import { defaultTab } from './season';
+import { DOMAINS, TAB_ORDER, TREND_TONE, accraTime, levelOf, sensorLabels, summarise, trendOf, type DomainInfo, type Trend } from './domains';
+import { SEASON_NAMES, chooseTab } from './season';
+import { SeasonControl } from './SeasonControl';
 import { POLL_MS, useLiveReadings, type Mode } from './useLiveReadings';
+import { ago, isStale } from './readings';
 
 type Theme = 'light' | 'dark';
 
@@ -23,6 +25,7 @@ export function App() {
   const [theme, setTheme] = useState<Theme>(initialTheme);
   const [tab, setTab] = useState<Domain | null>(null); // null until the default is chosen
   const [why, setWhy] = useState('');
+  const [season, setSeason] = useState<Season>('auto');
 
   // Theme on <html>, so the whole page (not just one card) follows it.
   useEffect(() => {
@@ -34,22 +37,24 @@ export function App() {
     }
   }, [theme]);
 
-  // Choose the opening tab once: an open flood alert wins, otherwise the season (decision 23-live-chart-seasonal-default).
-  useEffect(() => {
+  // Choose the opening tab: open flood alert → admin's season → month (see season.ts). Runs at start and after an admin saves.
+  function chooseOpeningTab(season?: Season) {
     const now = new Date();
-    fetchOpenAlerts()
-      .then((alerts) => {
-        const chosen = defaultTab(now, alerts);
-        const floodAlert = alerts.some((a) => a.domain === 'flood' && a.status === 'open');
-        setTab(chosen);
-        setWhy(floodAlert ? 'Opened on Flood because a flood alert is open.' : `Opened on ${DOMAINS[chosen].tab} for this time of year.`);
-      })
-      .catch(() => {
-        const chosen = defaultTab(now, []);
-        setTab(chosen);
-        setWhy(`Opened on ${DOMAINS[chosen].tab} for this time of year (alerts could not be checked).`);
-      });
-  }, []);
+    Promise.allSettled([fetchOpenAlerts(), season ? Promise.resolve(season) : fetchSeason()]).then(([alerts, setting]) => {
+      const openAlerts = alerts.status === 'fulfilled' ? alerts.value : [];
+      const current = setting.status === 'fulfilled' ? setting.value : 'auto';
+      const { tab: chosen, reason } = chooseTab(now, openAlerts, current);
+      setSeason(current);
+      setTab(chosen);
+      setWhy(
+        reason === 'flood-alert' ? 'Opened on Flood: a flood alert is open'
+          : reason === 'admin' ? `Opened on ${DOMAINS[chosen].tab}: season set to ${SEASON_NAMES[current]}`
+            : `Opened on ${DOMAINS[chosen].tab} for the season`,
+      );
+    });
+  }
+
+  useEffect(() => chooseOpeningTab(), []);
 
   return (
     <main className="dashboard">
@@ -58,7 +63,10 @@ export function App() {
           <h1 className="page-title">Accra live readings</h1>
           <p className="page-sub">AMA officials · Makola pilot</p>
         </div>
-        <SkyToggle dark={theme === 'dark'} onToggle={() => setTheme(theme === 'light' ? 'dark' : 'light')} />
+        <div className="header-tools">
+          <SeasonControl season={season} onSaved={(s) => chooseOpeningTab(s)} />
+          <SkyToggle dark={theme === 'dark'} onToggle={() => setTheme(theme === 'light' ? 'dark' : 'light')} />
+        </div>
       </header>
 
       <nav className="tabs" role="tablist" aria-label="Sensor type">
@@ -78,37 +86,116 @@ export function App() {
         ))}
       </nav>
 
-      {tab ? <DomainPanel domain={tab} why={why} /> : <p className="muted">Loading…</p>}
+      {tab ? <DomainPanel key={tab} domain={tab} why={why} /> : <p className="muted">Loading…</p>}
     </main>
   );
 }
 
-// The newest value from each sensor, large, so officials can read the situation before the chart.
-function LatestValues({ info, byDevice }: { info: DomainInfo; byDevice: Record<string, Reading[]> }) {
-  const devices = Object.keys(byDevice).sort().filter((id) => byDevice[id].length > 0);
-  if (devices.length === 0) return null;
+// The sensors as a quiet list, worst first, one line each: place, latest value, level icon, trend arrow.
+// The words for the icon and arrow are in the hover text and read out by screen readers.
+// Clicking a row makes it the bold line in the chart.
+interface Row {
+  id: string;
+  readings: Reading[]; // last hour
+  newest: Reading; // newest reading, however old
+  stale: boolean; // no reading for more than 3 minutes
+}
+
+// Every sensor we know about: reporting ones worst first, then the silent (stale) ones.
+function buildRows(byDevice: Record<string, Reading[]>, lastSeen: Record<string, Reading>, now: number): Row[] {
+  const ids = [...new Set([...Object.keys(lastSeen), ...Object.keys(byDevice)])];
+  const rows: Row[] = [];
+  for (const id of ids) {
+    const readings = byDevice[id] ?? [];
+    const newest = readings[readings.length - 1] ?? lastSeen[id];
+    if (newest) rows.push({ id, readings, newest, stale: isStale(newest, now) });
+  }
+  const byValue = (a: Row, b: Row) => b.newest.value - a.newest.value;
+  return [...rows.filter((r) => !r.stale).sort(byValue), ...rows.filter((r) => r.stale).sort(byValue)];
+}
+
+function SensorList({ info, rows, selected, onSelect, now }: {
+  info: DomainInfo; rows: Row[]; selected: string | null; onSelect: (id: string) => void; now: number;
+}) {
+  if (rows.length === 0) return null;
+  const labels = sensorLabels(info, rows.map((r) => r.id));
   return (
-    <div className="latest">
-      {devices.map((id, i) => {
-        const newest = byDevice[id][byDevice[id].length - 1];
-        const over = info.warningLine !== undefined && newest.value >= info.warningLine.value;
+    <div className="sensor-box">
+    <p className="list-head" aria-hidden="true"><span>Latest</span><span>{info.unit}</span></p>
+    <ul className="sensor-list" aria-label={`${info.sensor[1]}, worst first, in ${info.unit}. Pick one to show it in the chart.`}>
+      {rows.map(({ id, readings, newest, stale }) => {
+        const level = levelOf(info, newest.value);
+        const trend = stale ? null : trendOf(info, readings);
+        const words = stale
+          ? `Last reading ${ago(newest.ts, now)} ago: ${newest.value} ${info.unit}. No new data: the sensor or its connection may be down.`
+          : `${newest.value} ${info.unit}, ${info.levelWords[level]}${trend ? `, ${info.trendWords[trend].toLowerCase()}` : ''}`;
         return (
-          <div key={id} className={`latest-item${over ? ' over' : ''}`} style={{ '--line': lineColour(i) } as CSSProperties}>
-            <div className="latest-name">{deviceLabel(id)}</div>
-            <div>
-              <span className="latest-value">{newest.value}</span>
-              <span className="latest-unit">{info.unit}</span>
-            </div>
-          </div>
+          <li key={id}>
+            <button type="button" className={`sensor-row${id === selected ? ' selected' : ''}${stale ? ' stale' : ''}`} aria-pressed={id === selected}
+              onClick={() => onSelect(id)} title={words}>
+              <span className="sensor-name">
+                {labels[id]}
+                {stale && <span className="stale-note">{ago(newest.ts, now)} ago</span>}
+              </span>
+              <span className={`sensor-value level-${stale ? 'stale' : level}`}>{newest.value}</span>
+              <i className={`ico ${stale ? 'i-clock level-stale' : `level-${level} ${level === 'normal' ? 'i-check' : 'i-alert'}`}`} aria-hidden="true" />
+              <span className={`trend tone-${trend ? TREND_TONE[trend] : 'neutral'}`} aria-hidden="true">{trend ? TREND_ARROW[trend] : ''}</span>
+              <span className="sr-only">{words}</span>
+            </button>
+          </li>
         );
       })}
+    </ul>
     </div>
   );
 }
 
+const TREND_ARROW: Record<Trend, string> = { rising: '↑', steady: '→', falling: '↓' };
+
+// The plain-words answer to "is everything OK?". Silent sensors are said out loud, never hidden.
+function Summary({ info, rows, now }: { info: DomainInfo; rows: Row[]; now: number }) {
+  if (rows.length === 0) return null;
+  const fresh = rows.filter((r) => !r.stale);
+  const silent = rows.length - fresh.length;
+  if (fresh.length === 0) {
+    const newest = rows.reduce((a, b) => (Date.parse(b.newest.ts) > Date.parse(a.newest.ts) ? b : a)).newest;
+    return (
+      <p className="headline level-watch">
+        <i className="ico i-clock" aria-hidden="true" />
+        <span>No new readings for {ago(newest.ts, now)}. The values below are the last ones received; the {info.sensor[1]} or their connection may be down.</span>
+      </p>
+    );
+  }
+  const summary = summarise(info, Object.fromEntries(fresh.map((r) => [r.id, [r.newest]])));
+  if (!summary) return null;
+  const silentNote = silent > 0 ? ` ${silent} ${silent === 1 ? `${info.sensor[0]} is` : `${info.sensor[1]} are`} not reporting.` : '';
+  return (
+    <p className={`headline level-${summary.level}`}>
+      <i className={`ico ${summary.level === 'normal' ? 'i-check' : 'i-alert'}`} aria-hidden="true" />
+      <span>{summary.text}{silentNote}</span>
+    </p>
+  );
+}
+
+// Re-render every 30 s so "stale" and "4 min ago" stay true even when no new data arrives.
+function useNow(everyMs = 30000): number {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), everyMs);
+    return () => clearInterval(timer);
+  }, [everyMs]);
+  return now;
+}
+
 function DomainPanel({ domain, why }: { domain: Domain; why: string }) {
   const info = DOMAINS[domain];
-  const { byDevice, updatedAt, mode, error } = useLiveReadings(domain);
+  const { byDevice, lastSeen, updatedAt, mode, error } = useLiveReadings(domain);
+  const now = useNow();
+  const rows = buildRows(byDevice, lastSeen, now);
+  const [picked, setPicked] = useState<string | null>(null);
+  // Until someone picks a sensor, show the worst one that has data in the last hour.
+  const selected = picked && byDevice[picked]?.length ? picked : (rows.find((r) => r.readings.length > 0)?.id ?? null);
+  const nothingRecent = rows.length > 0 && rows.every((r) => r.readings.length === 0);
   const offline = error !== null && mode !== 'push'; // nothing new can reach the page
 
   return (
@@ -140,14 +227,39 @@ function DomainPanel({ domain, why }: { domain: Domain; why: string }) {
         </div>
       )}
 
-      <LatestValues info={info} byDevice={byDevice} />
-      <LiveChart info={info} byDevice={byDevice} />
+      <Summary info={info} rows={rows} now={now} />
+      <div className="panel-body">
+        <SensorList info={info} rows={rows} selected={selected} onSelect={setPicked} now={now} />
+        {nothingRecent ? <StalePlot rows={rows} now={now} /> : <LiveChart info={info} byDevice={byDevice} selected={selected} />}
+      </div>
 
-      <p className="summary">
-        {why && `${why} `}
-        {updatedAt && !offline && `Updated ${accraTime(updatedAt)} (Accra).`}
-      </p>
+      <footer className="panel-foot">
+        <span>
+          {updatedAt && !offline && `Updated ${accraTime(updatedAt).slice(0, 5)}`}
+          {why && ` · ${why}`}
+        </span>
+        <details className="how">
+          <summary>How to read</summary>
+          <p>
+            The list shows each {info.sensor[0]}, worst first; click one to show it as the bold line. Grey lines are the
+            other {info.sensor[1]}. Lines are 5-minute averages. ↑ getting worse, ↓ getting better. {info.howToRead}
+          </p>
+        </details>
+      </footer>
     </section>
+  );
+}
+
+// When no sensor has reported for an hour: say so, and when the last reading was, instead of an empty chart.
+function StalePlot({ rows, now }: { rows: Row[]; now: number }) {
+  const newest = rows.reduce((a, b) => (Date.parse(b.newest.ts) > Date.parse(a.newest.ts) ? b : a)).newest;
+  const when = new Date(newest.ts).toLocaleString('en-GB', { timeZone: 'Africa/Accra', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return (
+    <div className="plot empty-plot stale-plot">
+      <i className="ico lg i-clock" aria-hidden="true" />
+      <p><strong>No readings in the last hour.</strong></p>
+      <p>Last reading {when} (Accra), {ago(newest.ts, now)} ago.</p>
+    </div>
   );
 }
 

@@ -5,7 +5,7 @@
 // If everything is down, the last good data stays on screen and the error is reported.
 import mqtt from 'mqtt';
 import { useEffect, useState } from 'react';
-import { fetchHistory, fetchLatest, type Domain } from './api';
+import { fetchHistory, fetchLatest, type Domain, type Reading } from './api';
 import { mergeReading, parseReading, WINDOW_MS, type ByDevice } from './readings';
 
 export const POLL_MS = 5000;
@@ -17,30 +17,33 @@ const MQTT_PASSWORD = import.meta.env.VITE_MQTT_PASSWORD as string | undefined;
 export type Mode = 'connecting' | 'push' | 'polling';
 
 export interface LiveReadings {
-  byDevice: ByDevice;
+  byDevice: ByDevice; // last hour, per device
+  lastSeen: Record<string, Reading>; // newest reading per device, however old (to show stale sensors honestly)
   updatedAt: Date | null; // last time new data arrived
   mode: Mode; // how new readings are arriving right now
   error: string | null; // set while the API is unreachable
 }
 
 export function useLiveReadings(domain: Domain): LiveReadings {
-  const [state, setState] = useState<LiveReadings>({ byDevice: {}, updatedAt: null, mode: 'connecting', error: null });
+  const [state, setState] = useState<LiveReadings>({ byDevice: {}, lastSeen: {}, updatedAt: null, mode: 'connecting', error: null });
 
   useEffect(() => {
     let cancelled = false; // the tab changed or the page closed: ignore late answers
     let pollTimer: ReturnType<typeof setInterval> | null = null;
-    setState({ byDevice: {}, updatedAt: null, mode: 'connecting', error: null });
+    setState({ byDevice: {}, lastSeen: {}, updatedAt: null, mode: 'connecting', error: null });
 
     // Whole last hour from the API: used at start, while polling, and to fill any gap after a reconnect.
     async function loadFromApi() {
       try {
         const now = new Date();
         const from = new Date(now.getTime() - WINDOW_MS);
-        const devices = (await fetchLatest(domain)).map((reading) => reading.device_id);
+        const latest = await fetchLatest(domain);
+        const devices = latest.map((reading) => reading.device_id);
+        const lastSeen = Object.fromEntries(latest.map((reading) => [reading.device_id, reading]));
         const histories = await Promise.all(devices.map((id) => fetchHistory(id, from, now)));
         if (cancelled) return;
         const byDevice = Object.fromEntries(devices.map((id, i) => [id, histories[i]]));
-        setState((s) => ({ ...s, byDevice, updatedAt: now, error: null }));
+        setState((s) => ({ ...s, byDevice, lastSeen, updatedAt: now, error: null }));
       } catch (err) {
         if (cancelled) return;
         const message = err instanceof Error ? err.message : String(err);
@@ -87,7 +90,12 @@ export function useLiveReadings(domain: Domain): LiveReadings {
     client.on('message', (_topic, payload) => {
       const reading = parseReading(payload.toString(), domain);
       if (!reading || cancelled) return;
-      setState((s) => ({ ...s, byDevice: mergeReading(s.byDevice, reading, Date.now()), updatedAt: new Date() }));
+      setState((s) => ({
+        ...s,
+        byDevice: mergeReading(s.byDevice, reading, Date.now()),
+        lastSeen: { ...s.lastSeen, [reading.device_id]: reading },
+        updatedAt: new Date(),
+      }));
     });
 
     // Socket lost, refused or never reached: fall back to polling until it reconnects.

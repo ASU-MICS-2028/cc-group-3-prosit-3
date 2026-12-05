@@ -1,16 +1,35 @@
-// Which tab the dashboard opens on (decisions/23-live-chart-seasonal-default.md).
-// Rule 1: an open flood alert always wins. Rule 2: otherwise, the season in southern Ghana.
-import type { Alert, Domain } from './api';
+// Which tab the dashboard opens on (decisions 23-live-chart-seasonal-default and 23-season-override-and-weather-signals).
+// The first rule that applies wins:
+//   1. an open flood alert                → Flood
+//   2. the season an admin has set        → that season's tab
+//   (3. rain forecast, Phase D; 4. PM2.5 forecast, Phase F: they slot in here)
+//   5. otherwise, the season by month     → that season's tab
+import type { Alert, Domain, Season } from './api';
 
-// Month (1 = January … 12 = December) → what matters most that season.
-export function seasonTab(month: number): Domain {
-  if (month === 12 || month <= 2) return 'air_quality'; // harmattan: dry, dusty (Dec–Feb)
-  if ((month >= 4 && month <= 7) || (month >= 9 && month <= 11)) return 'flood'; // major and minor rains
-  return 'waste'; // drier gaps (Mar, Aug)
+export type Reason = 'flood-alert' | 'admin' | 'month';
+
+const SEASON_TAB: Record<Exclude<Season, 'auto'>, Domain> = { rainy: 'flood', harmattan: 'air_quality', dry: 'waste' };
+
+export const SEASON_NAMES: Record<Season, string> = { auto: 'Auto (by month)', rainy: 'Rainy', harmattan: 'Harmattan', dry: 'Dry' };
+
+// Month (1 = January … 12 = December) → season in southern Ghana.
+export function seasonOfMonth(month: number): Exclude<Season, 'auto'> {
+  if (month === 12 || month <= 2) return 'harmattan'; // dry, dusty (Dec–Feb)
+  if ((month >= 4 && month <= 7) || (month >= 9 && month <= 11)) return 'rainy'; // major and minor rains
+  return 'dry'; // drier gaps (Mar, Aug)
 }
 
-export function defaultTab(now: Date, openAlerts: Alert[]): Domain {
-  if (openAlerts.some((alert) => alert.domain === 'flood' && alert.status === 'open')) return 'flood';
+export function seasonTab(month: number): Domain {
+  return SEASON_TAB[seasonOfMonth(month)];
+}
+
+export function chooseTab(now: Date, openAlerts: Alert[], season: Season = 'auto'): { tab: Domain; reason: Reason } {
+  if (openAlerts.some((alert) => alert.domain === 'flood' && alert.status === 'open')) return { tab: 'flood', reason: 'flood-alert' };
+  if (season !== 'auto') return { tab: SEASON_TAB[season], reason: 'admin' };
   // Ghana is on GMT all year, so the UTC month is Accra's month.
-  return seasonTab(now.getUTCMonth() + 1);
+  return { tab: seasonTab(now.getUTCMonth() + 1), reason: 'month' };
+}
+
+export function defaultTab(now: Date, openAlerts: Alert[], season: Season = 'auto'): Domain {
+  return chooseTab(now, openAlerts, season).tab;
 }

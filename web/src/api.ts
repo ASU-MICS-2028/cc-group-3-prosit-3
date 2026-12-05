@@ -58,3 +58,32 @@ export function fetchHistory(deviceId: string, from: Date, to: Date): Promise<Re
 export function fetchOpenAlerts(): Promise<Alert[]> {
   return get<Alert[]>('/alerts?status=open');
 }
+
+// The season every dashboard follows (decision 81). "auto" = pick by month.
+export type Season = 'auto' | 'rainy' | 'harmattan' | 'dry';
+
+export async function fetchSeason(): Promise<Season> {
+  return (await get<{ season: Season }>('/settings/season')).season;
+}
+
+// Set the season for everyone. The admin token is typed in by the admin and passed straight through:
+// it is never stored or built into the dashboard (decision 81).
+export async function saveSeason(season: Season, adminToken: string): Promise<void> {
+  const token = cleanToken(adminToken);
+  const response = await fetch(`${API_URL}/settings/season`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ season }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (response.status === 401) throw new Error('That admin token was not accepted.');
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.error ?? `API returned ${response.status}`);
+  }
+}
+
+// Admins often paste the whole line from the env file ("ADMIN_TOKEN=abc…") or a trailing space: accept both.
+export function cleanToken(pasted: string): string {
+  return pasted.trim().replace(/^ADMIN_TOKEN=/, '').replace(/^["']|["']$/g, '').trim();
+}

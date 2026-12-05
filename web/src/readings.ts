@@ -17,6 +17,22 @@ export function mergeReading(byDevice: ByDevice, reading: Reading, now: number):
   return { ...byDevice, [reading.device_id]: updated };
 }
 
+// Average of the readings in the 5 minutes up to each reading, so one-minute noise doesn't hide the trend.
+export const SMOOTH_MS = 5 * 60 * 1000;
+
+export function smooth(readings: Reading[]): { t: number; value: number }[] {
+  return readings.map((reading, i) => {
+    const t = Date.parse(reading.ts);
+    let sum = 0;
+    let n = 0;
+    for (let j = i; j >= 0 && t - Date.parse(readings[j].ts) < SMOOTH_MS; j--) {
+      sum += readings[j].value;
+      n++;
+    }
+    return { t, value: Math.round((sum / n) * 10) / 10 };
+  });
+}
+
 // A message from the broker is only trusted if it looks like a reading for the tab being shown.
 export function parseReading(payload: string, domain: Domain): Reading | null {
   try {
@@ -27,4 +43,20 @@ export function parseReading(payload: string, domain: Domain): Reading | null {
   } catch {
     return null;
   }
+}
+
+// A sensor that hasn't reported for this long is shown as stale. Sensors report every 60 s (flood every 10 s when rising).
+export const STALE_MS = 3 * 60 * 1000;
+
+export function isStale(reading: Reading, now: number): boolean {
+  return now - Date.parse(reading.ts) > STALE_MS;
+}
+
+// "4 min", "3 h", "2 days": how long ago, in words an official reads at a glance.
+export function ago(ts: string, now: number): string {
+  const minutes = Math.max(0, Math.round((now - Date.parse(ts)) / 60000));
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 48) return `${hours} h`;
+  return `${Math.round(hours / 24)} days`;
 }
