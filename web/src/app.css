@@ -43,6 +43,62 @@ body { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antiali
 .season-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
 .btn.small { min-height: 36px; padding: 0 var(--space-4); font-size: 0.8125rem; }
 
+/* Weather corner: a small pill with a 26 px animated sky */
+.weather { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 6px; border-radius: var(--radius-pill);
+  color: var(--ink); text-decoration: none; font-size: 0.8125rem; border: 1px solid transparent; }
+.weather:hover { border-color: color-mix(in srgb, var(--border) 50%, transparent); }
+.wx-text { display: inline-flex; align-items: baseline; gap: 6px; }
+.wx-temp { font-weight: 500; }
+.wx-chance { color: var(--focus); font-size: 0.75rem; font-weight: 500; }
+.wx { position: relative; width: 26px; height: 26px; border-radius: 50%; overflow: hidden; flex: none; }
+.wx.day { background: linear-gradient(to bottom, #8cc4ec, #d6ecf7); }
+.wx.night { background: linear-gradient(to bottom, #12162e, #2b2f5a); }
+.wx-cloudy.day, .wx-fog.day { background: linear-gradient(to bottom, #b9c6d2, #e3e8ec); }
+.wx-rain.day, .wx-drizzle.day { background: linear-gradient(to bottom, #8d9aa8, #c7d0d8); }
+.wx-storm { background: linear-gradient(to bottom, #3c4150, #6b7180) !important; }
+.wx > span { position: absolute; }
+.wx-sun { left: 7px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: #ffc94a; box-shadow: 0 0 6px 2px rgba(255, 201, 74, 0.7);
+  animation: wx-pulse 3s ease-in-out infinite; }
+.wx-sun::before { content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255, 201, 74, 0.85) 0 10deg, transparent 10deg 45deg);
+  -webkit-mask: radial-gradient(circle, transparent 7px, #000 7.5px); mask: radial-gradient(circle, transparent 7px, #000 7.5px);
+  animation: wx-spin 12s linear infinite; }
+.wx-moon { left: 8px; top: 6px; width: 11px; height: 11px; border-radius: 50%; box-shadow: inset -3px -1px 0 0 #f4f1e8; }
+.wx-sun.behind { left: 4px; top: 3px; width: 10px; height: 10px; animation: none; }
+.wx-sun.behind::before { display: none; }
+.wx-moon.behind { left: 4px; top: 3px; }
+.wx-star { width: 2px; height: 2px; border-radius: 50%; background: #fff; animation: wx-twinkle 2.4s ease-in-out infinite; }
+.wx-star.a { left: 5px; top: 16px; } .wx-star.b { left: 20px; top: 9px; animation-delay: 1.2s; }
+.wx-cloud { left: 5px; top: 10px; width: 16px; height: 7px; border-radius: 6px; background: #f4f6f8;
+  box-shadow: 4px -4px 0 1px #f4f6f8, -1px -2px 0 0 #f4f6f8; animation: wx-drift 6s ease-in-out infinite alternate; }
+.wx-storm .wx-cloud, .wx-rain .wx-cloud { background: #d7dce2; box-shadow: 4px -4px 0 1px #d7dce2, -1px -2px 0 0 #d7dce2; }
+.wx-drop { top: 16px; width: 1.5px; height: 5px; border-radius: 1px; background: #6fb3ff; animation: wx-fall 0.9s linear infinite; }
+.wx-drop.a { left: 8px; } .wx-drop.b { left: 12px; animation-delay: 0.3s; } .wx-drop.c { left: 16px; animation-delay: 0.6s; } .wx-drop.d { left: 20px; animation-delay: 0.15s; }
+.wx-drizzle .wx-drop { animation-duration: 1.4s; height: 3px; }
+.wx-bolt { left: 9px; top: 11px; width: 9px; height: 14px; z-index: 2; background: #ffe36e; filter: drop-shadow(0 0 2px #fff6c0);
+  clip-path: polygon(55% 0, 0 60%, 45% 60%, 30% 100%, 100% 35%, 55% 35%); opacity: 0; animation: wx-flash 2.6s linear infinite; }
+.wx-storm::after { content: ""; position: absolute; inset: 0; background: #fffbe0; opacity: 0; animation: wx-sky-flash 2.6s linear infinite; }
+.wx-fog { left: 4px; width: 18px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.85); animation: wx-drift 4s ease-in-out infinite alternate; }
+.wx-fog.a { top: 9px; } .wx-fog.b { top: 13px; animation-delay: 1s; } .wx-fog.c { top: 17px; animation-delay: 2s; }
+@keyframes wx-spin { to { transform: rotate(360deg); } }
+@keyframes wx-pulse { 50% { box-shadow: 0 0 9px 4px rgba(255, 201, 74, 0.55); } }
+@keyframes wx-twinkle { 50% { opacity: 0.2; } }
+@keyframes wx-drift { from { transform: translateX(-2px); } to { transform: translateX(2px); } }
+@keyframes wx-fall { from { transform: translateY(-4px); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(9px); opacity: 0; } }
+@keyframes wx-flash { 0%, 70%, 100% { opacity: 0; } 72%, 77%, 86% { opacity: 1; } 74.5% { opacity: 0.15; } 82% { opacity: 0.4; } }
+@keyframes wx-sky-flash { 0%, 70%, 80%, 100% { opacity: 0; } 72% { opacity: 0.55; } 76% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .wx *, .wx *::before, .wx::after { animation: none !important; } .wx-bolt { opacity: 1; } }
+
+/* Flood alert while on another tab */
+.flood-banner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: var(--space-3); align-items: center;
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--danger-bg); color: var(--danger);
+  font-size: 0.875rem; animation: banner-in 300ms ease; }
+.flood-banner strong { font-weight: 600; }
+.flood-banner .btn.small { background: var(--danger); border-color: var(--danger); color: var(--danger-bg); }
+.flood-banner .small-x { width: 32px; height: 32px; border: 0; color: var(--danger); font-size: 0.875rem; }
+@keyframes banner-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .flood-banner { animation: none; } }
+
 /* Tabs: only the selected one is semi-bold */
 .dashboard .tabs { gap: var(--space-5); border-bottom: 1px solid color-mix(in srgb, var(--border) 40%, transparent); }
 .dashboard .tabs [role="tab"] { font-size: 0.9375rem; font-weight: 400; min-height: 40px; color: var(--ink-muted); }

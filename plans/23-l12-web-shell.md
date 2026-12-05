@@ -3,7 +3,7 @@
 - **Issue:** #23
 - **Owner:** Elise (`Elise-Oyi`)
 - **Milestone:** Lab 12
-- **Status:** in progress
+- **Status:** done (Phases A–E); Phase F waits for #30
 
 ## Goal
 Give AMA officials a dashboard with a live chart of sensor readings (Lab 12 Part D, 20%), built on the team's real pipeline rather than fake data.
@@ -41,13 +41,13 @@ Rule order (agreed with Joseph on PR #75): open flood alert → admin season →
 
 ## Done when
 - With the pipeline running locally (simulator → broker → bridge → TimescaleDB → API), the Flood chart adds new points every few seconds without a page reload.
-- The warning line shows, and a storm in the simulator visibly crosses it.
+- The warning line shows. Crossing it is covered by tests and by #25's storm evidence; a live screenshot is added if a storm happens during the demo (storms are about every 7 h per drain, and a crossing is never faked).
 - Tabs switch domains; the default tab follows the season rule and the flood-alert override.
 - API down: the chart keeps the last data and shows "API unreachable, retrying" instead of crashing.
 - `npm run build` passes (type-check and build).
 
 ## Evidence to capture
-- `evidence/lab12/23-live-chart.png`: screenshot of the Flood chart with a drain crossing the warning line.
+- `evidence/lab12/23-live-chart.png` (Flood) and `23-live-chart-air.png`: live chart; `23-stale.png`, `23-flood-banner.png` (planted TEST alert); season panel and dark theme to add.
 - `evidence/lab12/23-api-down.png`: the "unreachable" state when the API is stopped.
 - The commands used to start the pipeline, in the change file.
 

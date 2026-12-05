@@ -40,6 +40,10 @@ describe('defaultTab', () => {
     expect(chooseTab(january, [floodAlert], 'dry')).toEqual({ tab: 'flood', reason: 'flood-alert' });
     expect(chooseTab(january, [], 'dry')).toEqual({ tab: 'waste', reason: 'admin' });
   });
+  it('opens Flood when rain is expected, unless an admin has set the season', () => {
+    expect(chooseTab(january, [], 'auto', true)).toEqual({ tab: 'flood', reason: 'rain' });
+    expect(chooseTab(january, [], 'dry', true)).toEqual({ tab: 'waste', reason: 'admin' });
+  });
   it('uses Accra time at the turn of the month (GMT, no daylight saving)', () => {
     expect(defaultTab(new Date('2026-03-31T23:59:00Z'), [])).toBe('waste'); // still March
     expect(defaultTab(new Date('2026-04-01T00:00:00Z'), [])).toBe('flood'); // April: rains

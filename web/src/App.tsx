@@ -6,6 +6,9 @@ import { SkyToggle } from './SkyToggle';
 import { DOMAINS, TAB_ORDER, TREND_TONE, accraTime, levelOf, sensorLabels, summarise, trendOf, type DomainInfo, type Trend } from './domains';
 import { SEASON_NAMES, chooseTab } from './season';
 import { SeasonControl } from './SeasonControl';
+import { FloodAlertBanner, useOpenFloodAlerts } from './FloodAlertBanner';
+import { WeatherCorner, useWeather } from './WeatherCorner';
+import { fetchWeather, rainExpected } from './weather';
 import { POLL_MS, useLiveReadings, type Mode } from './useLiveReadings';
 import { ago, isStale } from './readings';
 
@@ -24,6 +27,8 @@ function initialTheme(): Theme {
 export function App() {
   const [theme, setTheme] = useState<Theme>(initialTheme);
   const [tab, setTab] = useState<Domain | null>(null); // null until the default is chosen
+  const floodAlerts = useOpenFloodAlerts();
+  const weather = useWeather();
   const [why, setWhy] = useState('');
   const [season, setSeason] = useState<Season>('auto');
 
@@ -40,15 +45,17 @@ export function App() {
   // Choose the opening tab: open flood alert → admin's season → month (see season.ts). Runs at start and after an admin saves.
   function chooseOpeningTab(season?: Season) {
     const now = new Date();
-    Promise.allSettled([fetchOpenAlerts(), season ? Promise.resolve(season) : fetchSeason()]).then(([alerts, setting]) => {
+    Promise.allSettled([fetchOpenAlerts(), season ? Promise.resolve(season) : fetchSeason(), fetchWeather()]).then(([alerts, setting, forecast]) => {
       const openAlerts = alerts.status === 'fulfilled' ? alerts.value : [];
       const current = setting.status === 'fulfilled' ? setting.value : 'auto';
-      const { tab: chosen, reason } = chooseTab(now, openAlerts, current);
+      const w = forecast.status === 'fulfilled' ? forecast.value : null;
+      const { tab: chosen, reason } = chooseTab(now, openAlerts, current, w !== null && rainExpected(w));
       setSeason(current);
       setTab(chosen);
       setWhy(
         reason === 'flood-alert' ? 'Opened on Flood: a flood alert is open'
           : reason === 'admin' ? `Opened on ${DOMAINS[chosen].tab}: season set to ${SEASON_NAMES[current]}`
+          : reason === 'rain' ? 'Opened on Flood: rain expected in the next 24 h'
             : `Opened on ${DOMAINS[chosen].tab} for the season`,
       );
     });
@@ -64,6 +71,7 @@ export function App() {
           <p className="page-sub">AMA officials · Makola pilot</p>
         </div>
         <div className="header-tools">
+          <WeatherCorner weather={weather} />
           <SeasonControl season={season} onSaved={(s) => chooseOpeningTab(s)} />
           <SkyToggle dark={theme === 'dark'} onToggle={() => setTheme(theme === 'light' ? 'dark' : 'light')} />
         </div>
@@ -85,6 +93,16 @@ export function App() {
           </button>
         ))}
       </nav>
+
+      {tab && tab !== 'flood' && (
+        <FloodAlertBanner
+          alerts={floodAlerts}
+          onView={() => {
+            setTab('flood');
+            setWhy('Opened on Flood: a flood alert is open');
+          }}
+        />
+      )}
 
       {tab ? <DomainPanel key={tab} domain={tab} why={why} /> : <p className="muted">Loading…</p>}
     </main>
@@ -234,10 +252,7 @@ function DomainPanel({ domain, why }: { domain: Domain; why: string }) {
       </div>
 
       <footer className="panel-foot">
-        <span>
-          {updatedAt && !offline && `Updated ${accraTime(updatedAt).slice(0, 5)}`}
-          {why && ` · ${why}`}
-        </span>
+        <span>{[updatedAt && !offline ? `Updated ${accraTime(updatedAt).slice(0, 5)}` : '', why].filter(Boolean).join(' · ')}</span>
         <details className="how">
           <summary>How to read</summary>
           <p>
