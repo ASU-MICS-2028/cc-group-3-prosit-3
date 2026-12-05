@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import SEASON, HttpError, check_admin, check_body, check_report, forecast  # noqa: E402
+import pm25  # noqa: E402  (importing app puts ml/ on the path)
 
 T0 = datetime(2026, 11, 23, tzinfo=timezone.utc)
 
@@ -64,6 +65,28 @@ class SeasonTest(unittest.TestCase):
         for header in ["Bearer ", "Bearer None", None]:
             with self.subTest(header=header), self.assertRaises(HttpError):
                 check_admin(header)
+
+
+class Pm25FeaturesTest(unittest.TestCase):
+    """#104. CI has no scikit-learn, so this checks the features; ml/tests checks they match training."""
+
+    def test_features_from_the_hourly_means(self):
+        hourly = {T0 + timedelta(hours=h): float(h) for h in range(200)}
+        t = T0 + timedelta(hours=199)
+        row = dict(zip(pm25.FEATURES, pm25.features(hourly, t, 30)))
+        self.assertEqual((row["h"], row["now"], row["lag1"], row["lag2"]), (30, 199, 198, 197))
+        self.assertEqual(row["mean24"], sum(range(176, 200)) / 24)
+        self.assertEqual(row["same_hour_back"], 199 + 30 - 48)   # 25-48 h ahead: two days back
+        self.assertEqual(row["week_back"], 199 + 30 - 168)
+        self.assertEqual((row["hour"], row["month"]), ((T0 + timedelta(hours=229)).hour, 12))
+
+    def test_missing_hours_are_nan_not_errors(self):
+        row = pm25.features({T0: 10.0}, T0, 1)
+        self.assertEqual(row[3], 10.0)
+        self.assertTrue(all(v != v for v in row[4:]))  # NaN != NaN
+
+    def test_no_model_file_means_no_forecaster(self):
+        self.assertIsNone(pm25.Forecaster.load(Path(__file__).parent))  # the API then serves the naive baseline
 
 
 if __name__ == "__main__":

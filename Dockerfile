@@ -20,6 +20,8 @@ RUN pip install --no-cache-dir -r contracts/requirements.txt -r ingest/requireme
 COPY contracts/sensor-reading.schema.json contracts/api.openapi.yaml contracts/
 COPY ingest/bridge.py ingest/
 COPY api/app.py api/alerts.py api/schema.sql api/
+COPY ml/pm25.py ml/
+COPY ml/models/ ml/models/
 COPY sensors/simulator.py sensors/openaq.py sensors/
 
 # Non-root; /data holds the bridge's spool, so mount a volume there to keep readings through a restart.

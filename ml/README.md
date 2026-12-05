@@ -31,7 +31,10 @@ ml/.venv/bin/mlflow ui --backend-store-uri sqlite:///ml/mlflow.db   # browse run
 
 MLflow keeps its runs and the registered model `pm25-forecast` in `ml/mlflow.db` and `ml/mlruns/`, both gitignored.
 
+### How the API serves it (#104)
+
+`train.py` also saves the model to `ml/models/pm25-forecast.joblib`, with `pm25-forecast.json` naming its version and MLflow run. Both are committed and copied into the container image. The API builds the features with `pm25.features()`, the same function the tests check against the training rows, so training and serving can't drift apart. **After retraining, commit `ml/models/`** so the API serves the new version.
+
 **Limits:**
 - There's one station, and the test period has only the start of the harmattan.
 - There are no weather inputs.
-- The API still serves the naive baseline. Serving the model is a follow-up.

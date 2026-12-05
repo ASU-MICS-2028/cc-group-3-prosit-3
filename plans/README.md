@@ -212,7 +212,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #103 -->
 
-<!-- #104 -->
+- [#104](104-serve-pm25-model.md) — Serve the PM2.5 model from /predictions/pm25 — Joseph — done
 
 <!-- #105 -->
 
