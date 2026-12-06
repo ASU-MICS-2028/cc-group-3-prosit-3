@@ -38,3 +38,16 @@ MLflow keeps its runs and the registered model `pm25-forecast` in `ml/mlflow.db`
 **Limits:**
 - There's one station, and the test period has only the start of the harmattan.
 - There are no weather inputs.
+
+## Drift log (`replay.py`, `drift.py`, #32)
+
+Is the served model getting worse? `db/drift.sql` joins every logged forecast to the hourly mean measured later; `drift.py` turns that into a daily error, its 7-day average, and a chart against the **retrain line, 10.8 µg/m³**: the naive baseline's error in #30's test. **Retrain when the 7-day average is above it 3 days in a row**; one bad day (such as the hour that measured 303.7 µg/m³ on 20 Nov 2026) lifts it for a day or two only.
+
+Live forecasts need time to be scored, so `replay.py` runs the served model over the last 6 weeks of real data as the API would have at each hour, using only the hours known then. Those rows are logged as `pm25-hgb-v2 (replay)`, never mixed with live ones. It refuses to replay hours the model trained on.
+
+```bash
+bash evidence/lab13/32-drift-run.sh                                 # views, replay, report and chart
+ml/.venv/bin/python ml/drift.py --version pm25-hgb-v2 --png drift.png  # live forecasts, once they have actuals
+```
+
+Result (`evidence/lab13/32-drift-run.txt`, `32-drift.png`), 21 Oct – 2 Dec 2026: mean daily error 8.2 (1-24 h) and 8.0 (25-48 h). The 7-day average (1-24 h) was above 10.8 on 23 Oct (only 3 days in the window yet) and on 20–21 Nov (the spike), never more than 2 days in a row, and ends near 6. No retrain.
