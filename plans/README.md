@@ -68,7 +68,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#31](31-l13-prediction-api.md) — Prediction API endpoint (L13-D) — Joseph — done
 
-- [#32](32-l13-drift-log.md) — Drift log: predictions vs later actuals (L13-E) — Elise — stub
+- [#32](32-l13-drift-log.md) — Drift log: predictions vs later actuals (L13-E) — Elise — done
 
 - [#33](33-waste-routes.md) — Waste fill-rate prediction and collection routes — Elise — stub
 

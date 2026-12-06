@@ -109,7 +109,8 @@ def save_chart(curves, a, df):
     if longest >= DAYS_IN_A_ROW:
         title = f"Drift: the 7-day average error stayed above the retrain line for {longest} days"
     elif longest > 0:
-        title = f"No drift: the 7-day error crossed the retrain line for only {longest} day{'s' if longest > 1 else ''}, after one spike"
+        title = (f"No drift: the 7-day average error was never above the retrain line for more than "
+                 f"{longest} day{'s' if longest > 1 else ''} in a row")
     else:
         title = "No drift: the 7-day average error stayed under the retrain line"
     fig.suptitle(title, x=0.06, ha="left", fontsize=13, fontweight="bold", color=ink)
