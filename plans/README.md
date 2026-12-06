@@ -60,7 +60,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#27](27-report-edge-paper.md) — Weekly report: edge/IoT paper review (1,000 words) — Perfect — stub
 
-- [#28](28-deploy-ingest.md) — Deploy broker and bridge to AWS — Eugene — stub
+- [#28](28-deploy-ingest.md) — Deploy broker and bridge to AWS — Eugene — done
 
 - [#29](29-deploy-db.md) — Deploy time-series DB to AWS — Eugene — done
 
