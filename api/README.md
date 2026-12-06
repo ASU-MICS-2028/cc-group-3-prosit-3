@@ -25,7 +25,8 @@ For data, run the bridge and simulator (ingest/README.md). `--speed 0` fills two
 | `GET /alerts` | opened and closed by `alerts.py` (below); `status=closed` for history |
 | `GET /predictions/pm25` | `station` = an `aq-` device, `horizon_h` 24 or 48 |
 | `POST /reports` | checked against `CitizenReport`; unknown fields such as a phone number are refused |
-| `GET /open-data/{domain}` | hourly per neighbourhood (the device rollups combined, weighted by reading count), no device ids; default last 7 days |
+| `GET /open-data/{domain}` | public hourly figures per neighbourhood with their `sources`, by the open data rule (decisions 42, 108): completed hours only, thin device-hours dropped, no device ids; default last 7 days |
+| `GET /open-data` | the public page about the datasets and their CC BY 4.0 licence (`api/open-data.html`) |
 
 Errors are JSON `{"error": "..."}`: 400 bad input, 404 unknown device or path, 503 database down.
 

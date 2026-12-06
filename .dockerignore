@@ -13,3 +13,4 @@
 !sensors/requirements.txt
 !sensors/simulator.py
 !sensors/openaq.py
+!api/open-data.html

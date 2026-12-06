@@ -66,5 +66,17 @@ class SeasonTest(unittest.TestCase):
                 check_admin(header)
 
 
+class OpenDataPageTest(unittest.TestCase):
+    """#38: the public page at GET /open-data links every dataset and states the licence."""
+
+    def test_page_lists_the_datasets_and_licence(self):
+        from app import DOMAINS, OPEN_DATA_PAGE
+        page = OPEN_DATA_PAGE.decode()
+        for d in DOMAINS:
+            self.assertIn(f'href="open-data/{d}"', page)
+        self.assertIn("CC BY 4.0", page)
+        self.assertNotIn("<script", page)
+
+
 if __name__ == "__main__":
     unittest.main()
