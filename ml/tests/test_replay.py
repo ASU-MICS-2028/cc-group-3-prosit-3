@@ -32,5 +32,15 @@ class ReplayTest(unittest.TestCase):
         self.assertEqual(pm25.features(history_until(HOURLY, t), t, 5)[:4], pm25.features(HOURLY, t, 5)[:4])
 
 
+class RetrainRuleTest(unittest.TestCase):
+    """#32: retrain only when the 7-day average stays above the line 3 days in a row, not after one spike."""
+
+    def test_longest_run_above_the_line(self):
+        from drift import longest_run_above
+        self.assertEqual(longest_run_above([9, 11, 11.3, 9, 11, 12, 13, 8], 10.8), 3)
+        self.assertEqual(longest_run_above([9, 11.4, 11.3, 9.7], 10.8), 2)  # the 20 Nov spike: no retrain
+        self.assertEqual(longest_run_above([], 10.8), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
