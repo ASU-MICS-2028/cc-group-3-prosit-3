@@ -38,3 +38,16 @@ MLflow keeps its runs and the registered model `pm25-forecast` in `ml/mlflow.db`
 **Limits:**
 - There's one station, and the test period has only the start of the harmattan.
 - There are no weather inputs.
+
+## Bins: when full, and the collection route (`waste.py`, #33)
+
+- **Fill rate:** a straight line through the current fill's readings. A fill ends when a truck empties the bin (a drop of 20 points), and also at a gap over 30 minutes or a jump up over 5 points in one reading (a sensor off or restarted).
+- **Due:** at 90 % now ("collect now" on the dashboard) or predicted to reach it within the planning window (`--shift`, 12 h by default).
+- **Route:** the shortest round trip from the depot (Makola) through the neighbourhoods with due bins, trying every order (nearest-next beyond 7 stops). Straight lines between approximate neighbourhood centres.
+- **Backtest:** once an hour during each past fill that reached 90 %, predict when it would and compare.
+
+```bash
+bash evidence/lab13/33-waste-run.sh   # 12 h and 24 h plans, report and two maps
+```
+
+Result (`evidence/lab13/33-waste-run.txt`, 7 Dec 2026): fitted rates match the simulator's (6.5, 4.0, 3.0, 2.2 against 6, 4, 3, 2.5 %/h). Next 12 h: one Makola bin due, at the depot, so no trip. Next 24 h: Makola → Jamestown → Nima → Makola, 11.7 km. Backtest: one completed fill, 10 hourly checks, mean error 5.1 h, a small sample on a simulator that fills steadily, so it flatters the method.

@@ -70,7 +70,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #32 -->
 
-<!-- #33 -->
+- [#33 — Bin fill prediction and the shortest collection round trip](33-waste-routes.md)
 
 <!-- #34 -->
 

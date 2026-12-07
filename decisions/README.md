@@ -70,7 +70,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #32 -->
 
-<!-- #33 -->
+- [#33 — Bins due within one shift; shortest round trip in every order](33-waste-routes.md)
 
 <!-- #34 -->
 

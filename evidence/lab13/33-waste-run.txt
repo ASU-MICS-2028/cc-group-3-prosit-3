@@ -1,0 +1,33 @@
+Bins at 07 Dec 2026 06:38 UTC (Accra). Due = at 90 % now, or reaching it within 12 h.
+
+bin                fill % rate %/h   full in  due
+wb-jamestown-001     44.3     2.24    20.4 h  no
+wb-makola-001        59.3     6.49     4.7 h  YES
+wb-makola-002         0.8     4.04    22.1 h  no
+wb-nima-001          25.1     3.00    21.6 h  no
+
+Backtest on past fills: 10 hourly predictions, mean error 5.1 h (predicted vs actual time to reach 90 %)
+
+Route: nothing due in the next 12 h except at the depot: no trip needed
+
+Map saved to evidence/lab13/33-route.png
+
+=================== Planning tomorrow's round (--shift 24) ===================
+Bins at 07 Dec 2026 06:38 UTC (Accra). Due = at 90 % now, or reaching it within 24 h.
+
+bin                fill % rate %/h   full in  due
+wb-jamestown-001     44.3     2.24    20.4 h  YES
+wb-makola-001        59.3     6.49     4.7 h  YES
+wb-makola-002         0.8     4.04    22.1 h  YES
+wb-nima-001          25.1     3.00    21.6 h  YES
+
+Backtest on past fills: 10 hourly predictions, mean error 5.1 h (predicted vs actual time to reach 90 %)
+
+Route (2 stops, shortest of every order): Makola -> Jamestown -> Nima -> Makola
+  makola       -> jamestown      1.7 km
+  jamestown    -> nima           5.9 km
+  nima         -> makola         4.1 km
+  total 11.7 km straight-line (roads are longer)
+  The depot (makola) has due bins too: collected at the start.
+
+Map saved to evidence/lab13/33-route-24h.png

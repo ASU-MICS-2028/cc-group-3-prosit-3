@@ -70,7 +70,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#32](32-l13-drift-log.md) — Drift log: predictions vs later actuals (L13-E) — Elise — stub
 
-- [#33](33-waste-routes.md) — Waste fill-rate prediction and collection routes — Elise — stub
+- [#33](33-waste-routes.md) — Waste fill-rate prediction and collection routes — Elise — done
 
 - [#34](34-citizen-reports.md) — Citizen issue reporting in the mobile app — Perfect — stub
 
