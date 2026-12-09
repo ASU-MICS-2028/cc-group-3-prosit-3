@@ -1,15 +1,16 @@
 # Plan: Presentation and backup demo video (L14-D)
 
 - **Issue:** #48
-- **Owner:** Perfect (`PeaElorm`)
+- **Owner:** Joseph (`josetseph`), taken over from Perfect on 9 Dec 2026
 - **Milestone:** Lab 14 / final
-- **Status:** stub (owner fills in "What gets built" before starting)
+- **Status:** in progress (outline and demo script drafted)
 
 ## Goal
 Lab 14 Part D (25%): present and have a backup.
 
 ## What gets built
-- _to fill in_
+- [`docs/48-presentation.md`](../docs/48-presentation.md): a timed 12-slide outline with speaker notes and sources, the live demo script, and the backup video plan
+- The slide deck itself, and the backup video (MP4, under 5 min)
 
 ## Depends on
 - #47
@@ -19,7 +20,7 @@ Lab 14 Part D (25%): present and have a backup.
 - Narrated demo video under 5 min that plays on another machine
 
 ## Evidence to capture
-- _to fill in_
+- The backup video, and a timed rehearsal
 
 ## Not doing
-- _to fill in_
+- Debugging on stage: if the live demo fails, play the matching part of the video
