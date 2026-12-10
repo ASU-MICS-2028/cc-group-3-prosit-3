@@ -1,7 +1,7 @@
 """SmartCity Accra REST API (contracts/api.openapi.yaml): what the web dashboard and the mobile app call.
 
 Run:   DATABASE_URL=postgresql://smartcity:<password>@localhost:5432/smartcity python3 api/app.py
-Env:   PORT (8000); ADMIN_TOKEN (needed for PUT /settings/season; without it every PUT is refused)
+Env:   PORT (8000); ADMIN_TOKEN (needed for PUT /settings/season and GET /alert-flags; without it both are refused)
 Reads the tables the bridge writes and their hourly rollups (db/schema.sql, #22) and creates its own
 (api/schema.sql). Standard library HTTP server plus psycopg; no framework.
 """
@@ -9,6 +9,7 @@ import hmac
 import json
 import os
 import sys
+import uuid
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -25,6 +26,7 @@ API = yaml.safe_load((ROOT / "contracts" / "api.openapi.yaml").read_text())
 SCHEMAS = API["components"]["schemas"]
 REPORT = jsonschema.Draft202012Validator(SCHEMAS["CitizenReport"], format_checker=jsonschema.FormatChecker())
 SEASON = jsonschema.Draft202012Validator(SCHEMAS["SeasonUpdate"])
+FLAG = jsonschema.Draft202012Validator(SCHEMAS["AlertFlag"])
 # contracts/storage.md: one table per domain, value column named after the metric
 DOMAINS = {"air_quality": ("pm25", "ug/m3"), "waste": ("fill_pct", "%"), "flood": ("water_level_cm", "cm")}
 PREFIX = {"aq": "air_quality", "wb": "waste", "fl": "flood"}
@@ -32,6 +34,7 @@ PREFIX = {"aq": "air_quality", "wb": "waste", "fl": "flood"}
 FORECASTER = pm25.Forecaster.load()
 NAIVE_VERSION = "naive-seasonal-24h"
 MAX_BODY = 10_000
+OPEN_DATA_PAGE = (Path(__file__).parent / "open-data.html").read_bytes()
 
 
 class HttpError(Exception):
@@ -115,8 +118,17 @@ def check_report(body):
     return check_body(body, REPORT)
 
 
+def as_uuid(value):
+    """Alert ids are uuids. Returns the canonical form, or None for anything that can't be one."""
+    try:
+        return str(uuid.UUID(value))
+    except (ValueError, TypeError, AttributeError):
+        return None
+
+
 def check_admin(authorization):
-    """PUT /settings/season needs `Authorization: Bearer <ADMIN_TOKEN>` (#81). No token set = nobody is admin."""
+    """PUT /settings/season (#81) and GET /alert-flags (#96) need `Authorization: Bearer <ADMIN_TOKEN>`.
+    No token set = nobody is admin."""
     # ponytail: one shared admin token, not per-person sign-in; replace when the contract decides auth.
     token = os.environ.get("ADMIN_TOKEN")
     if not token or not hmac.compare_digest((authorization or "").encode(), f"Bearer {token}".encode()):
@@ -192,17 +204,61 @@ def report(cur, body):
     return 201, {"id": cur.fetchone()["id"]}
 
 
+def flag(cur, raw_id, body):
+    """POST /alerts/{id}/flags (decision 41-alert-flags): a resident says an alert looks wrong. The alert is unchanged."""
+    aid = as_uuid(raw_id)
+    if aid is None:
+        raise HttpError(404, f"no alert {raw_id}")
+    f = check_body(body, FLAG)
+    # ponytail: no sign-in or rate limit, like reports: one person can flag an alert many times (decision 41).
+    cur.execute("""INSERT INTO alert_flags (alert_id, comment) SELECT id, %s FROM alerts WHERE id = %s
+                   RETURNING id::text""", (f.get("comment"), aid))
+    r = cur.fetchone()
+    if r is None:
+        raise HttpError(404, f"no alert {aid}")
+    return 201, {"id": r["id"]}
+
+
+def flags(cur, q):
+    """GET /alert-flags (admin token, checked in do_GET): flags newest first, with the alert's kind and neighbourhood."""
+    aid = q.get("alert_id")
+    if aid is not None:
+        aid = as_uuid(aid)
+        if aid is None:
+            return 200, []  # can't be an alert, so nothing is flagged on it
+    # ponytail: no paging; add limit/before when flags number in the thousands.
+    cur.execute("""SELECT f.id::text, f.alert_id::text, a.kind AS alert_kind, a.neighbourhood, f.comment, f.created_at
+                   FROM alert_flags f JOIN alerts a ON a.id = f.alert_id
+                   WHERE %(a)s::uuid IS NULL OR f.alert_id = %(a)s::uuid ORDER BY f.created_at DESC""", {"a": aid})
+    out = []
+    for r in cur.fetchall():
+        r["created_at"] = iso(r["created_at"])
+        out.append({k: v for k, v in r.items() if v is not None})
+    return 200, out
+
+
 def open_data(cur, q, domain):
+    """The public figures, by the open data rule (decisions 42 and 108): completed hours, per neighbourhood only."""
     if domain not in DOMAINS:
         raise HttpError(404, f"no domain {domain}")
     args = {"from": when(q, "from", datetime.now(timezone.utc) - timedelta(days=7)),
             "to": when(q, "to", datetime.max.replace(tzinfo=timezone.utc))}
-    # Per neighbourhood only: no device ids or finer location (#42).
-    # The per-device rollups combined: the average weighted by each device's reading count.
-    cur.execute(f"""SELECT neighbourhood, hour, sum(avg * count) / sum(count) AS avg, min(min) AS min, max(max) AS max,
-                           sum(count)::bigint AS count FROM {domain}_hourly
-                    WHERE hour >= %(from)s AND hour < %(to)s GROUP BY neighbourhood, hour ORDER BY hour, neighbourhood""", args)
-    return 200, [aggregate(domain, r) for r in cur.fetchall()]
+    # 1. Completed hours only. 2. Per device, drop hours with fewer than half its usual (median) readings per hour.
+    # 3. Combine per neighbourhood, the average weighted by reading count. A device's source is its latest reading's:
+    #    one index lookup per device on (device_id, ts).
+    cur.execute(f"""WITH h AS (SELECT * FROM {domain}_hourly
+                               WHERE hour >= %(from)s AND hour < least(%(to)s, date_trunc('hour', now()))),
+                         dev AS (SELECT device_id, percentile_cont(0.5) WITHIN GROUP (ORDER BY count) AS usual,
+                                        (SELECT source FROM {domain} r WHERE r.device_id = h.device_id
+                                         ORDER BY ts DESC LIMIT 1) AS source
+                                 FROM h GROUP BY device_id)
+                    SELECT neighbourhood, hour, sum(avg * count) / sum(count) AS avg, min(min) AS min, max(max) AS max,
+                           sum(count)::bigint AS count,
+                           array_remove(array_agg(DISTINCT dev.source ORDER BY dev.source), NULL) AS sources
+                    FROM h JOIN dev USING (device_id) WHERE h.count >= dev.usual / 2
+                    GROUP BY neighbourhood, hour ORDER BY hour, neighbourhood""", args)
+    return 200, [{"domain": domain, "neighbourhood": r["neighbourhood"], "hour": iso(r["hour"]), "avg": r["avg"],
+                  "min": r["min"], "max": r["max"], "count": r["count"], "sources": r["sources"]} for r in cur.fetchall()]
 
 
 def season(cur, q):
@@ -220,17 +276,19 @@ def set_season(cur, body):
     return 200, {"season": r["value"], "updated_at": iso(r["updated_at"])}
 
 
-GET = {"/readings/latest": latest, "/readings": history, "/alerts": alerts, "/predictions/pm25": predict, "/settings/season": season}
+GET = {"/readings/latest": latest, "/readings": history, "/alerts": alerts, "/predictions/pm25": predict,
+       "/settings/season": season, "/alert-flags": flags}
+ADMIN_GET = {"/alert-flags"}  # residents can't read each other's flags (decision 41-alert-flags)
 
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):  # the default puts the caller's IP address first; we don't keep it (docs/privacy.md)
         print(f"[{self.log_date_time_string()}] {fmt % args}", file=sys.stderr)
 
-    def send(self, status, body):
-        data = json.dumps(body).encode()
+    def send(self, status, body, content_type="application/json"):
+        data = body if isinstance(body, bytes) else json.dumps(body).encode()
         self.send_response(status)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
         # ponytail: any origin may call; narrow to the dashboard's domain when it is deployed (#35).
         self.send_header("Access-Control-Allow-Origin", "*")
@@ -255,8 +313,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         url = urlparse(self.path)
         q = {k: v[-1] for k, v in parse_qs(url.query).items()}
+        if url.path in ADMIN_GET:
+            try:
+                check_admin(self.headers.get("Authorization"))  # before touching the DB
+            except HttpError as e:
+                return self.send(e.status, {"error": str(e)})
         if url.path in GET:
             self.run(lambda cur: GET[url.path](cur, q))
+        elif url.path == "/open-data":  # the public page about the datasets (decision 108); no database needed
+            self.send(200, OPEN_DATA_PAGE, "text/html; charset=utf-8")
         elif url.path.startswith("/open-data/"):
             self.run(lambda cur: open_data(cur, q, url.path.removeprefix("/open-data/")))
         else:
@@ -269,13 +334,20 @@ class Handler(BaseHTTPRequestHandler):
         return self.rfile.read(n)
 
     def do_POST(self):
-        if urlparse(self.path).path != "/reports":
+        path = urlparse(self.path).path
+        parts = path.split("/")  # "/alerts/<id>/flags" -> ["", "alerts", "<id>", "flags"]
+        if path == "/reports":
+            handle = report
+        elif len(parts) == 4 and parts[1] == "alerts" and parts[3] == "flags":
+            def handle(cur, body):
+                return flag(cur, parts[2], body)
+        else:
             return self.send(404, {"error": "not found"})
         try:
             body = self.body()
         except HttpError as e:
             return self.send(e.status, {"error": str(e)})
-        self.run(lambda cur: report(cur, body))
+        self.run(lambda cur: handle(cur, body))
 
     def do_PUT(self):
         if urlparse(self.path).path != "/settings/season":
@@ -287,7 +359,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(e.status, {"error": str(e)})
         self.run(lambda cur: set_season(cur, body))
 
-    def do_OPTIONS(self):  # CORS preflight for the dashboard's POST and PUT
+    def do_OPTIONS(self):  # CORS preflight for POST, PUT and the dashboard's Authorization header
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT")

@@ -3,7 +3,7 @@
 - **Issue:** #47
 - **Owner:** Joseph (`josetseph`)
 - **Milestone:** Lab 14 / final
-- **Status:** in progress (first version merged; the SmartCity AWS section and the integration design follow)
+- **Status:** in progress (SmartCity as deployed is in; the integration design waits for #46)
 
 ## Goal
 Lab 14 Part C (20%): the core of the final submission.

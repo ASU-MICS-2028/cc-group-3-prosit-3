@@ -39,6 +39,19 @@ MLflow keeps its runs and the registered model `pm25-forecast` in `ml/mlflow.db`
 - There's one station, and the test period has only the start of the harmattan.
 - There are no weather inputs.
 
+## Drift log (`replay.py`, `drift.py`, #32)
+
+Is the served model getting worse? `db/drift.sql` joins every logged forecast to the hourly mean measured later, at every horizon (1-48 h); `drift.py` turns that into a daily error, its 7-day average, and a chart against the **retrain line: the best naive baseline's error in the model's test** (mean of the last 24 h, 9.62 µg/m³ for `pm25-hgb-v2`, read from `ml/models/pm25-forecast.json`). **Retrain when the 7-day average is above it 3 days in a row.** The report says when the rule fired and whether it holds now.
+
+Live forecasts need time to be scored, so `replay.py` runs the served model over the last 6 weeks of real data as the API would have at each hour, using only the hours known then. Rows are logged as `pm25-hgb-v2 (replay)`, never mixed with live ones. It refuses hours before `test_from` in the model's note, which `train.py` writes.
+
+```bash
+bash evidence/lab13/32-drift-run.sh                                    # views, replay, report and chart
+ml/.venv/bin/python ml/drift.py --version pm25-hgb-v2 --png drift.png  # live forecasts, once they have actuals
+```
+
+Result (`evidence/lab13/32-drift-run.txt`, `32-drift.png`), 21 Oct – 2 Dec 2026: mean error 7.73 (1-24 h) and 7.80 (25-48 h). The rule fired 14–18 Nov and 20–24 Nov (up to 5 days above 9.62, a stretch that includes an hour measuring 303.7 on 20 Nov); by 2 Dec the 7-day average was 6.3, so no retrain now. Error barely depends on how far ahead (8.1 for 1-6 h, 7.6-7.9 beyond).
+
 ## Bins: when full, and the collection route (`waste.py`, #33)
 
 - **Fill rate:** a straight line through the current fill's readings. A fill ends when a truck empties the bin (a drop of 20 points), and also at a gap over 30 minutes or a jump up over 5 points in one reading (a sensor off or restarted).

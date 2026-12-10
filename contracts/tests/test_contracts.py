@@ -51,9 +51,35 @@ class Api(unittest.TestCase):
     def test_openapi_has_paths(self):
         api = yaml.safe_load((C / "api.openapi.yaml").read_text())
         self.assertEqual(api["openapi"][:3], "3.1")
-        for path in ["/readings/latest", "/readings", "/alerts", "/predictions/pm25", "/reports", "/open-data/{domain}"]:
+        for path in ["/readings/latest", "/readings", "/alerts", "/predictions/pm25", "/reports", "/open-data/{domain}",
+                     "/alerts/{id}/flags", "/alert-flags"]:
             with self.subTest(path):
                 self.assertIn(path, api["paths"])
+
+
+class AlertFlag(unittest.TestCase):
+    """Decision 41-alert-flags: a flag carries at most a short comment, nothing that identifies the resident."""
+
+    @classmethod
+    def setUpClass(cls):
+        api = yaml.safe_load((C / "api.openapi.yaml").read_text())
+        cls.validator = jsonschema.Draft202012Validator(api["components"]["schemas"]["AlertFlag"])
+        cls.paths = api["paths"]
+
+    def test_empty_and_commented_flags_valid(self):
+        self.validator.validate({})
+        self.validator.validate({"comment": "The drain is dry, no water here"})
+
+    def test_extra_fields_and_long_comments_rejected(self):
+        for bad in [{"phone": "0240000000"}, {"lat": 5.5, "lon": -0.2}, {"comment": "x" * 501}]:
+            with self.subTest(bad=list(bad)):
+                with self.assertRaises(jsonschema.ValidationError):
+                    self.validator.validate(bad)
+
+    def test_only_officials_can_read_flags(self):
+        self.assertEqual(self.paths["/alert-flags"]["get"]["security"], [{"adminToken": []}])
+        self.assertNotIn("security", self.paths["/alerts/{id}/flags"]["post"])
+        self.assertNotIn("get", self.paths["/alerts/{id}/flags"])
 
 
 if __name__ == "__main__":
