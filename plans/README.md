@@ -220,7 +220,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #107 -->
 
-<!-- #108 -->
+- [#108](108-open-data-contract.md) — Contract: /open-data follows the open data rule, plus a public page — Joseph — done
 
 <!-- #109 -->
 

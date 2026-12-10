@@ -220,7 +220,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #107 -->
 
-<!-- #108 -->
+- [#108](108-open-data-contract.md) — Contract: /open-data returns completed, well-filled hours with their sources; public page at /open-data — Joseph
 
 <!-- #109 -->
 

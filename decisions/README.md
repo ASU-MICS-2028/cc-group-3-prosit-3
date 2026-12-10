@@ -220,7 +220,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #107 -->
 
-<!-- #108 -->
+- [#108 — How /open-data follows the open data rule; a public page at /open-data](108-open-data-contract.md)
 
 <!-- #109 -->
 
