@@ -51,3 +51,16 @@ ml/.venv/bin/python ml/drift.py --version pm25-hgb-v2 --png drift.png  # live fo
 ```
 
 Result (`evidence/lab13/32-drift-run.txt`, `32-drift.png`), 21 Oct – 2 Dec 2026: mean error 7.73 (1-24 h) and 7.80 (25-48 h). The rule fired 14–18 Nov and 20–24 Nov (up to 5 days above 9.62, a stretch that includes an hour measuring 303.7 on 20 Nov); by 2 Dec the 7-day average was 6.3, so no retrain now. Error barely depends on how far ahead (8.1 for 1-6 h, 7.6-7.9 beyond).
+
+## Bins: when full, and the collection route (`waste.py`, #33)
+
+- **Fill rate:** a straight line through the current fill's readings. A fill ends when a truck empties the bin (a drop of 20 points), and also at a gap over 30 minutes or a jump up over 5 points in one reading (a sensor off or restarted).
+- **Due:** at 90 % now ("collect now" on the dashboard) or predicted to reach it within the planning window (`--shift`, 12 h by default).
+- **Route:** the shortest round trip from the depot (Makola) through the neighbourhoods with due bins, trying every order (nearest-next beyond 7 stops). Straight lines between approximate neighbourhood centres.
+- **Backtest:** once an hour during each past fill that reached 90 %, predict when it would and compare.
+
+```bash
+bash evidence/lab13/33-waste-run.sh   # 12 h and 24 h plans, report and two maps
+```
+
+Result (`evidence/lab13/33-waste-run.txt`, 10 Dec 2026): rates 6.1 / 4.0 / 3.0 / 2.5 %/h against the simulator's 6 / 4 / 3 / 2.5. Next 12 h: Nima due, so Makola → Nima → Makola. Backtest: 72 checks, mean error 0.7 h, on a simulator that fills steadily and so flatters the method. Time to full counts from now: a bin with no reading for 30 minutes is flagged silent and assumed to keep filling.

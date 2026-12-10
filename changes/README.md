@@ -70,7 +70,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#32 — Drift log for the PM2.5 forecast, with a replay of the test period](32-drift-log.md)
 
-<!-- #33 -->
+- [#33 — Bin fill prediction and the shortest collection round trip](33-waste-routes.md)
 
 <!-- #34 -->
 

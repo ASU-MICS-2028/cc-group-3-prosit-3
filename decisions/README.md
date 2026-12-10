@@ -70,7 +70,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 - [#32 — Drift log: every horizon, replay, retrain after 3 days above the best naive baseline](32-drift-log.md)
 
-<!-- #33 -->
+- [#33 — Bins due within one shift; shortest round trip in every order](33-waste-routes.md)
 
 <!-- #34 -->
 
