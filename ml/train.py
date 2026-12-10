@@ -121,7 +121,8 @@ def main():
           f"({'model wins' if gain > 0 else 'baseline wins: keep serving the baseline'})")
     version = f"pm25-hgb-v{info.registered_model_version}"
     save(model, version, {"mlflow_run": run.info.run_id, "station": a.device, "data_to": str(y.index[-1]),
-                          "test_mae_model": table.loc["1-48 h", "model"], "test_mae_best_naive": best})
+                          "test_mae_model": table.loc["1-48 h", "model"], "test_mae_best_naive": best,
+                          "test_from": str(test["t"].min())})  # replay (#32) must not score hours before this
     print(f"\nMLflow run {run.info.run_id}, registered as pm25-forecast version {info.registered_model_version}")
     print(f"Saved for the API as ml/models/pm25-forecast.joblib ({version})")
 

@@ -68,7 +68,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#31](31-prediction-api.md) — SmartCity API, every contract endpoint, PM2.5 forecast on a naive baseline (Lab 13 Part D) — Joseph
 
-<!-- #32 -->
+- [#32 — Drift log for the PM2.5 forecast, with a replay of the test period](32-drift-log.md)
 
 <!-- #33 -->
 
