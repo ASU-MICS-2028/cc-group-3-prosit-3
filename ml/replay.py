@@ -4,21 +4,28 @@ For every hour of real data in the window, run the model exactly as the API woul
 hours known by then, and log its 48 forecast points in `predictions` as "<model_version> (replay)", never confused
 with live forecasts. served_at is set to that hour, which is also the forecast's origin in db/drift.sql.
 
-The window must lie inside the model's test period (ml/models/pm25-forecast.json, #30: forecasts from 13 Sep 2026),
-which the model never trained on, or the errors would flatter it. Running again replaces the earlier replay.
+The window must lie inside the model's test period (`test_from` in ml/models/pm25-forecast.json, written by
+ml/train.py), which the model never trained on, or the errors would flatter it. After a retrain the file moves the
+line with the model. Running again replaces the earlier replay.
 
   ml/.venv/bin/python ml/replay.py --weeks 6
 """
 import argparse
+import json
 import os
 import sys
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pm25  # noqa: E402  the same features and model file the API serves
 
-TEST_FROM = "2026-09-13"  # first forecast time in #30's test period: replay must not start before it
+def test_from(model_dir=pm25.MODEL_DIR):
+    """First forecast time in the served model's test period: the replay must not start before it."""
+    meta = json.loads((model_dir / "pm25-forecast.json").read_text())
+    if "test_from" not in meta:
+        sys.exit("ml/models/pm25-forecast.json has no test_from: retrain with ml/train.py, which records it")
+    return datetime.fromisoformat(meta["test_from"])
 
 
 def history_until(hourly, t):
@@ -51,8 +58,9 @@ def main():
             sys.exit(f"No hourly readings for {a.station}: run evidence/lab13/30-backfill-run.sh first")
         end = max(hourly)
         start = end - timedelta(weeks=a.weeks)
-        if start.date().isoformat() < TEST_FROM:
-            sys.exit(f"--weeks {a.weeks} reaches back to {start:%Y-%m-%d}, before the test period ({TEST_FROM}): "
+        first = test_from()
+        if start < first:
+            sys.exit(f"--weeks {a.weeks} reaches back to {start:%Y-%m-%d %H:%M}, before the test period ({first:%Y-%m-%d %H:%M}): "
                      "those hours were in the training data")
 
         batches = 0

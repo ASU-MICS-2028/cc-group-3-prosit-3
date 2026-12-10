@@ -9,7 +9,7 @@
 Seed production drift monitoring (Lab 13 Part E, 10%): know when the PM2.5 model has become no better than a simple guess, and should be retrained.
 
 ## What gets built
-- `db/drift.sql`: views `prediction_errors` (each forecast hour next to the measured hourly mean) and `drift_daily` (mean absolute error per day, station, model version, 1-24 h or 25-48 h ahead).
+- `db/drift.sql`: views `prediction_errors` (each forecast hour, at every horizon, next to the measured hourly mean) and `drift_daily` (mean absolute error per day, station, model version, 1-24 h or 25-48 h ahead).
 - `ml/replay.py`: runs the served model over the last 6 weeks of real data, as the API would have at each hour; logged as `pm25-hgb-v2 (replay)`.
 - `ml/drift.py`: daily error, 7-day average, retrain verdict, chart.
 - Tests in `ml/tests/test_replay.py`; docs in `db/README.md` and `ml/README.md`; `decisions/32-drift-log.md`.

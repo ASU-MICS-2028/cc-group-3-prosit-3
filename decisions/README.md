@@ -68,7 +68,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #31 -->
 
-- [#32 — Drift log: latest forecast per hour, replay, retrain after 3 days above 10.8](32-drift-log.md)
+- [#32 — Drift log: every horizon, replay, retrain after 3 days above the best naive baseline](32-drift-log.md)
 
 <!-- #33 -->
 

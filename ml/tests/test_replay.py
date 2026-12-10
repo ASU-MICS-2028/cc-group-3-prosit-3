@@ -29,11 +29,42 @@ class ReplayTest(unittest.TestCase):
 
     def test_same_features_as_the_api_for_that_hour(self):
         t = T0 + timedelta(hours=200)
-        self.assertEqual(pm25.features(history_until(HOURLY, t), t, 5)[:4], pm25.features(HOURLY, t, 5)[:4])
+        for h in (1, 24, 25, 48):  # the whole row, NaNs (gaps) included, at short and long horizons
+            got, want = pm25.features(history_until(HOURLY, t), t, h), pm25.features(HOURLY, t, h)
+            self.assertEqual(len(got), len(pm25.FEATURES))
+            self.assertEqual([str(v) for v in got], [str(v) for v in want])
+
+
+class ModelInfoTest(unittest.TestCase):
+    """#32 review: the test-period start and the retrain line come from the served model's JSON, not the code."""
+
+    def test_values_come_from_the_model_file(self):
+        import tempfile
+        from drift import retrain_mae
+        from replay import test_from
+        with tempfile.TemporaryDirectory() as d:
+            info = Path(d) / "pm25-forecast.json"
+            info.write_text('{"test_from": "2026-09-13 01:00:00+00:00", "test_mae_best_naive": 9.62}')
+            self.assertEqual(test_from(Path(d)), datetime(2026, 9, 13, 1, tzinfo=timezone.utc))
+            self.assertEqual(retrain_mae(info), 9.62)
+
+    def test_the_committed_model_has_both(self):
+        from drift import retrain_mae
+        from replay import test_from
+        self.assertLess(test_from(), datetime(2026, 10, 1, tzinfo=timezone.utc))
+        self.assertAlmostEqual(retrain_mae(), 9.62)
 
 
 class RetrainRuleTest(unittest.TestCase):
     """#32: retrain only when the 7-day average stays above the line 3 days in a row, not after one spike."""
+
+    def test_spells_when_the_rule_fired(self):
+        import pandas as pd
+        from drift import runs_above
+        days = pd.date_range("2026-11-10", periods=8, freq="D")
+        series = pd.Series([9, 11, 11.3, 9, 11, 12, 13, 8], index=days)
+        self.assertEqual([(a.day, b.day, n) for a, b, n, _ in runs_above(series, 10.8, 3)], [(14, 16, 3)])
+        self.assertEqual(runs_above(series, 10.8, 4), [])
 
     def test_longest_run_above_the_line(self):
         from drift import longest_run_above

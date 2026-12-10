@@ -33,7 +33,7 @@ The API makes its own tables (`alerts`, `predictions`, reports, flags, settings)
 
 [`drift.sql`](drift.sql) adds two views over the API's `predictions` and `air_quality_hourly`:
 
-- `prediction_errors`: each forecast hour next to its measured hourly mean, with `abs_error`, `horizon_h` and `horizon_range` (1-24 h or 25-48 h). Only the latest forecast for an hour in each range counts.
+- `prediction_errors`: each forecast hour next to its measured hourly mean, with `abs_error`, `horizon_h` and `horizon_range` (1-24 h or 25-48 h). Every forecast counts at every horizon; repeats of the same forecast (same origin and target hour) count once.
 - `drift_daily`: mean absolute error per day, station, model version and range.
 
 It needs `predictions`, which the API creates when it starts, so it isn't loaded with `schema.sql`. Add it (safe to re-run):
