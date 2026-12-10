@@ -29,7 +29,8 @@ The portal publishes, per domain (air quality, waste, flood):
 | Average, minimum, maximum and number of readings | Minute-by-minute readings, battery levels, sequence numbers |
 | Data source (simulator, device, OpenAQ) | Citizen reports, alert flags, admin settings, anything about people |
 
-- **Thin hours are hidden:** an hour with fewer than half the readings expected is left out and marked "insufficient data". That's 30 for our sensors, which report every minute, and 1 for OpenAQ stations, which report an hourly average already. An average of 3 readings can mislead more than it informs.
+- **Thin hours are hidden:** an hour with fewer than half the readings expected is left out and marked "insufficient data". Each device is counted against its own usual rate: an hour with fewer than half of the device's usual readings per hour is hidden. That's 30 for our sensors, which report every minute, and 2 for the Madina OpenAQ sensor, which reports about 3 times an hour (`evidence/lab13/30-backfill-run.txt`). An average of a few readings can mislead more than it informs.
+  - *Correction (review, 9 Dec):* an earlier draft said OpenAQ stations report an hourly average, so 1 reading was enough. The archive shows Madina reporting about every 17 minutes, so a cutoff of 1 would never hide anything. The rule is built in #109 (contract) and #110 (API and public page).
 - **Licence: CC BY 4.0.** Anyone may use, share and adapt the data, crediting "AMA SmartCity Accra". OpenAQ readings also credit their original source, as OpenAQ asks.
 - **Changing the rule:** adding a field or a finer level of detail needs a new decision file and a check with the community, for example the assembly members of the neighbourhoods concerned, before it ships.
 

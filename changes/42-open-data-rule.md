@@ -25,7 +25,7 @@ Compare the "Published" column with what `GET /open-data/air_quality` returns to
 
 ## AI use
 - **Tool:** Claude Code
-- **What it did:** laid out the five open questions with options and a recommendation each, checked the current `/open-data` code, and wrote the decision, plan and change file. It spotted that a fixed 30-readings minimum would hide all real OpenAQ data (hourly), so the rule counts against each source's expected rate.
+- **What it did:** laid out the five open questions with options and a recommendation each, checked the current `/open-data` code, and wrote the decision, plan and change file. It spotted that a fixed 30-readings minimum would hide all real OpenAQ data, so the rule counts against each source's expected rate. Its assumption that OpenAQ is hourly was wrong (Madina reports about every 17 minutes); review corrected the cutoff to 2.
 - **Prompts / session summary:** Elise chose all five recommendations.
 - **What the person checked or changed:**
 
