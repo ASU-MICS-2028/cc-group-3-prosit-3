@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app import SEASON, HttpError, check_admin, check_body, check_report, forecast  # noqa: E402
+from app import ADMIN_GET, FLAG, SEASON, HttpError, as_uuid, check_admin, check_body, check_report, flag, forecast  # noqa: E402
 import pm25  # noqa: E402  (importing app puts ml/ on the path)
 
 T0 = datetime(2026, 11, 23, tzinfo=timezone.utc)
@@ -99,6 +99,32 @@ class Pm25FeaturesTest(unittest.TestCase):
 
     def test_no_model_file_means_no_forecaster(self):
         self.assertIsNone(pm25.Forecaster.load(Path(__file__).parent))  # the API then serves the naive baseline
+
+
+class FlagTest(unittest.TestCase):
+    """#96, decision 41-alert-flags. The database half is in evidence/lab13/96-flags-run.txt."""
+
+    def test_flag_body_is_an_optional_short_comment_only(self):
+        for ok in ['{}', '{"comment": "The drain is dry"}']:
+            check_body(ok, FLAG)  # no exception
+        for bad in ['{"comment": "' + "x" * 501 + '"}', '{"phone": "024..."}', '{"lat": 5.5, "lon": -0.2}', "dry"]:
+            with self.subTest(bad=bad[:30]), self.assertRaises(HttpError) as e:
+                check_body(bad, FLAG)
+            self.assertEqual(e.exception.status, 400)
+
+    def test_alert_ids_must_be_uuids(self):
+        u = "0b6f8a3e-5c1d-4b2a-9e7f-1a2b3c4d5e6f"
+        self.assertEqual(as_uuid(u.upper()), u)
+        for bad in ["", "42", "nima", "0b6f8a3e-5c1d", None]:
+            self.assertIsNone(as_uuid(bad))
+
+    def test_malformed_alert_id_is_404_before_the_database(self):
+        with self.assertRaises(HttpError) as e:
+            flag(None, "not-an-alert", "{}")  # cur=None: it must not be touched
+        self.assertEqual(e.exception.status, 404)
+
+    def test_only_officials_read_flags(self):
+        self.assertIn("/alert-flags", ADMIN_GET)
 
 
 if __name__ == "__main__":
