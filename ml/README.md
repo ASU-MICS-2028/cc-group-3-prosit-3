@@ -50,4 +50,4 @@ MLflow keeps its runs and the registered model `pm25-forecast` in `ml/mlflow.db`
 bash evidence/lab13/33-waste-run.sh   # 12 h and 24 h plans, report and two maps
 ```
 
-Result (`evidence/lab13/33-waste-run.txt`, 7 Dec 2026): fitted rates match the simulator's (6.5, 4.0, 3.0, 2.2 against 6, 4, 3, 2.5 %/h). Next 12 h: one Makola bin due, at the depot, so no trip. Next 24 h: Makola → Jamestown → Nima → Makola, 11.7 km. Backtest: one completed fill, 10 hourly checks, mean error 5.1 h, a small sample on a simulator that fills steadily, so it flatters the method.
+Result (`evidence/lab13/33-waste-run.txt`, 10 Dec 2026): rates 6.1 / 4.0 / 3.0 / 2.5 %/h against the simulator's 6 / 4 / 3 / 2.5. Next 12 h: Nima due, so Makola → Nima → Makola. Backtest: 72 checks, mean error 0.7 h, on a simulator that fills steadily and so flatters the method. Time to full counts from now: a bin with no reading for 30 minutes is flagged silent and assumed to keep filling.

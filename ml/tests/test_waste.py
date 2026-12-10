@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from waste import backtest, best_route, fill_rate, fills, hours_to_full, is_due, since_emptied, tour_km  # noqa: E402
+from waste import assess, backtest, best_route, fill_rate, fills, hours_to_full, is_due, since_emptied, tour_km  # noqa: E402
 
 T0 = datetime(2026, 12, 7, tzinfo=timezone.utc)
 
@@ -44,6 +44,32 @@ class FillTest(unittest.TestCase):
         self.assertTrue(is_due(hours_to_full(60, 3)))  # 10 h to 90 %
         self.assertFalse(is_due(hours_to_full(30, 3)))  # 20 h
         self.assertFalse(is_due(hours_to_full(50, 0)))  # not filling
+
+
+class ReviewCasesTest(unittest.TestCase):
+    """The three cases from Joseph's review of #112."""
+
+    def test_a_silent_bin_keeps_filling_from_now(self):
+        readings = series(30, 3, 2)  # last reading about 35 %, 3 %/h
+        last = readings[-1][0]
+        fresh = assess(readings, last, 12)
+        silent = assess(readings, last + timedelta(hours=20), 12)
+        self.assertFalse(fresh["due"])  # ~18 h to full when just read
+        self.assertTrue(silent["due"])  # 20 h later, it is due now
+        self.assertEqual(silent["eta_h"], 0.0)
+        self.assertAlmostEqual(silent["silent_h"], 20, places=6)
+
+    def test_few_readings_borrow_the_previous_fills_rate(self):
+        previous = series(10, 6, 3)  # a full trend at 6 %/h
+        restart = previous[-1][0]
+        current = [(restart + timedelta(minutes=m), 89.0 + m / 100) for m in (30, 31, 32)]  # sensor restart: a jump up
+        st = assess(previous + current, current[-1][0], 12)
+        self.assertEqual(st["rate_from"], "previous fill")
+        self.assertTrue(st["due"])  # 89 % at 6 %/h: full in about 10 minutes
+
+    def test_an_unknown_neighbourhood_is_skipped_not_a_crash(self):
+        places = {"depot": (0.0, 0.0), "a": (0.0, 0.01)}
+        self.assertEqual(best_route(["a", "new-place"], places, "depot"), ("a",))
 
 
 class RouteTest(unittest.TestCase):

@@ -14,7 +14,7 @@ collect them. Kept small and explainable (decisions/33-waste-routes.md).
 import argparse
 import math
 import os
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from itertools import permutations
 
 FULL = 90.0  # % : "collect now" (decisions/23-chart-status-zones.md)
@@ -84,6 +84,36 @@ def is_due(eta_h, shift_h=SHIFT_H):
     return eta_h is not None and eta_h <= shift_h
 
 
+SILENT_AFTER = timedelta(minutes=30)  # no reading for this long: the bin is flagged silent
+
+
+def assess(readings, now, shift_h=SHIFT_H):
+    """One bin's state at `now` (not at its last reading, which may be hours old).
+
+    The rate comes from the current fill; if it has too few readings yet, from the previous fill, so a bin at 89 %
+    that was just reset by a sensor restart still counts. Time to full is counted from now: a silent bin keeps
+    filling while we can't see it.
+    -> dict(fill, rate, rate_from, silent_h, eta_h, due)
+    """
+    all_fills = fills(readings)
+    current = all_fills[-1]
+    last_ts, last_fill = current[-1]
+    fit, rate_from = fill_rate(current), "current fill"
+    if fit is None:
+        previous = next((f for f in reversed(all_fills[:-1]) if fill_rate(f)), None)
+        fit, rate_from = (fill_rate(previous), "previous fill") if previous else (None, None)
+    silent_h = max(0.0, (now - last_ts).total_seconds() / 3600)
+    if fit is None:
+        eta = 0.0 if last_fill >= FULL else None
+        return {"fill": last_fill, "rate": None, "rate_from": None, "silent_h": silent_h, "eta_h": eta,
+                "due": eta == 0.0}
+    rate = fit[0]
+    eta_from_last = hours_to_full(last_fill, rate)
+    eta = None if eta_from_last is None else max(0.0, eta_from_last - silent_h)
+    return {"fill": last_fill, "rate": rate, "rate_from": rate_from, "silent_h": silent_h, "eta_h": eta,
+            "due": is_due(eta, shift_h)}
+
+
 def km(a, b):
     """Straight-line (great-circle) distance between two (lat, lon) points."""
     (la1, lo1), (la2, lo2) = map(lambda p: (math.radians(p[0]), math.radians(p[1])), (a, b))
@@ -97,8 +127,12 @@ def tour_km(stops, places=PLACES, depot=DEPOT):
 
 
 def best_route(stops, places=PLACES, depot=DEPOT):
-    """Shortest round trip from the depot through every stop: every order up to 7 stops, nearest-next beyond."""
-    stops = [s for s in dict.fromkeys(stops) if s != depot]
+    """Shortest round trip from the depot through every stop: every order up to 7 stops, nearest-next beyond.
+    A neighbourhood with no known position is left out with a warning, so one new place can't stop the plan."""
+    unknown = [s for s in dict.fromkeys(stops) if s not in places]
+    for place in unknown:
+        print(f"WARNING: no position for neighbourhood '{place}': its bins are left out of the route; add it to PLACES")
+    stops = [s for s in dict.fromkeys(stops) if s != depot and s in places]
     if len(stops) <= 7:
         return min(permutations(stops), key=lambda order: tour_km(order, places, depot), default=())
     route, here, left = [], depot, set(stops)
@@ -126,7 +160,7 @@ def backtest(readings):
                 continue
             next_check = t + timedelta(hours=1)
             fit = fill_rate(fill[:j])
-            eta = hours_to_full(fit[1], fit[0]) if fit else None
+            eta = hours_to_full(f, fit[0]) if fit else None  # raw last reading, as the live path uses
             if eta is not None:
                 errors.append(eta - (reached - t).total_seconds() / 3600)
     return errors
@@ -142,34 +176,34 @@ def main():
     import psycopg
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         rows = conn.execute("SELECT device_id, neighbourhood, ts, fill_pct FROM waste "
-                            "WHERE ts > (SELECT max(ts) FROM waste) - %s * interval '1 hour' ORDER BY device_id, ts",
+                            "WHERE ts > now() - %s * interval '1 hour' ORDER BY device_id, ts",
                             (a.hours,)).fetchall()
     if not rows:
         raise SystemExit("No bin readings: start the simulator (ingest/README.md)")
     bins = {}
     for device, place, ts, fill in rows:
         bins.setdefault(device, {"place": place, "readings": []})["readings"].append((ts, float(fill)))
-    now = max(ts for _, _, ts, _ in rows)
+    now = datetime.now(timezone.utc)
 
     print(f"Bins at {now:%d %b %Y %H:%M} UTC (Accra). Due = at {FULL:.0f} % now, or reaching it within {a.shift:g} h.\n")
-    print(f"{'bin':18} {'fill %':>6} {'rate %/h':>8} {'full in':>9}  due")
+    print(f"{'bin':18} {'fill %':>6} {'rate %/h':>8} {'full in':>9}  due  note")
     due_places, all_errors = [], []
     for device, b in sorted(bins.items()):
         all_errors += backtest(b["readings"])  # past fills, whatever the state of the current one
-        current = since_emptied(b["readings"])
-        fit = fill_rate(current)
-        fill_now = current[-1][1]
-        if fit is None:
-            print(f"{device:18} {fill_now:6.1f} {'-':>8} {'too new':>9}  {'yes' if fill_now >= FULL else '?'}")
-            if fill_now >= FULL:
-                due_places.append(b["place"])
-            continue
-        rate, fitted = fit
-        eta = hours_to_full(fill_now, rate)
-        due = is_due(eta, a.shift)
-        eta_txt = "full" if eta == 0 else ("never" if eta is None else f"{eta:.1f} h")
-        print(f"{device:18} {fill_now:6.1f} {rate:8.2f} {eta_txt:>9}  {'YES' if due else 'no'}")
-        if due:
+        st = assess(b["readings"], now, a.shift)
+        eta = st["eta_h"]
+        eta_txt = "full" if eta == 0 else ("never" if eta is None and st["rate"] is not None else
+                                           ("?" if eta is None else f"{eta:.1f} h"))
+        notes = []
+        if st["silent_h"] * 60 > SILENT_AFTER.total_seconds() / 60:
+            notes.append(f"SILENT {st['silent_h']:.1f} h (counted as still filling)")
+        if st["rate_from"] == "previous fill":
+            notes.append("rate from previous fill")
+        if st["rate"] is None:
+            notes.append("too few readings")
+        rate_txt = "-" if st["rate"] is None else f"{st['rate']:.2f}"
+        print(f"{device:18} {st['fill']:6.1f} {rate_txt:>8} {eta_txt:>9}  {'YES' if st['due'] else 'no ':3}  {'; '.join(notes)}")
+        if st["due"]:
             due_places.append(b["place"])
 
     if all_errors:

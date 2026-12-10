@@ -11,7 +11,8 @@ reviewed_by: (whoever approves this PR)
 
 - `ml/waste.py`: for each bin, a straight line through the current fill gives its rate and when it will reach 90 %. A bin is due at 90 % now or within the planning window (`--shift`, default 12 h). The route is the shortest round trip from the depot through the due neighbourhoods, trying every order. A backtest scores the method on past fills. Writes a report and a route map.
 - A fill ends when a bin is emptied (drop of 20 points), and also at a gap over 30 minutes or a jump up over 5 points (sensor off or restarted).
-- `ml/tests/test_waste.py` (9 tests), a section in `ml/README.md`, `decisions/33-waste-routes.md`.
+- After Joseph's review: time to full is counted from now, and bins without a reading for 30 minutes are flagged silent (a bin at 30 % that went quiet 20 h ago is due, not "fine"); a bin with too few readings in its current fill borrows the previous fill's rate; a neighbourhood with no known position is left out of the route with a warning instead of crashing; the backtest uses the raw last reading, like the live path.
+- `ml/tests/test_waste.py` (12 tests, including the three review cases), a section in `ml/README.md`, `decisions/33-waste-routes.md`.
 
 ## Why
 
@@ -24,11 +25,11 @@ ml/.venv/bin/python -m unittest discover ml/tests -v
 bash evidence/lab13/33-waste-run.sh   # pipeline and simulator running, 10+ minutes of readings
 ```
 
-Result on 7 Dec 2026 (`evidence/lab13/33-waste-run.txt`):
-- Fitted rates 6.5, 4.0, 3.0 and 2.2 %/h, against the simulator's 6, 4, 3 and 2.5.
-- Next 12 h: Makola bin 1 due in 4.7 h, at the depot, so no trip (`33-route.png`).
-- Next 24 h: all four due; Makola → Jamestown → Nima → Makola, 11.7 km straight-line (`33-route-24h.png`).
-- Backtest: one completed fill, 10 hourly checks, mean error 5.1 h.
+Result on 10 Dec 2026 (`evidence/lab13/33-waste-run.txt`), just after a simulator restart:
+- Every bin borrowed its previous fill's rate: 6.1, 4.0, 3.0 and 2.5 %/h, the simulator's 6, 4, 3 and 2.5.
+- Next 12 h: Nima due (59 %, full in 10.4 h): Makola → Nima → Makola (`33-route.png`).
+- Next 24 h: the two Makola bins and Nima due, same round (`33-route-24h.png`).
+- Backtest: 72 hourly checks on completed fills, mean error 0.7 h. A steady simulator still flatters a straight line.
 
 ## AI use
 - **Tool:** Claude Code
@@ -42,5 +43,4 @@ Result on 7 Dec 2026 (`evidence/lab13/33-waste-run.txt`):
 ## Not done
 - Road distances, real bin coordinates, AMA's depot, truck capacity.
 - A dashboard list of due bins and `bin_due` alerts.
-- More completed fills for the backtest: the simulator's history here is short.
 - `ml/tests` isn't in CI.
