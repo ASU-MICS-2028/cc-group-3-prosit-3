@@ -98,8 +98,8 @@ This section comes from the transcripts of the Prosit 1 and Prosit 2 presentatio
 ### 6. Security architecture (1:00)
 - **On the slide:** one line per layer:
   - **Network:** a public subnet holds only the load balancer and the NAT instance. The broker and the API are in private subnets, and the database in a separate data subnet. Security groups allow only the traffic each part needs.
-  - **In transit:** HTTPS with the TLS 1.3 policy at the load balancer, MQTT over TLS on 8883, and WebSockets over `wss://`.
-  - **At rest:** encrypted EBS volumes, with daily snapshots of the database volume kept 7 days.
+  - **In transit:** HTTPS at the load balancer with TLS 1.3 preferred and 1.2 allowed, MQTT over TLS on 8883, and WebSockets over `wss://`.
+  - **At rest:** every data volume encrypted, with daily snapshots of the database volume kept 7 days.
   - **Identity:**
     - one MQTT login and topic ACL per device, so a device can publish only to its own topic
     - a read-only login for the dashboard
@@ -158,7 +158,7 @@ This section comes from the transcripts of the Prosit 1 and Prosit 2 presentatio
   - **What we collect:** the sensors measure air, bins and drains, not people. Citizen reports are the only personal data, and only AMA staff can read them.
   - **Ghana's Data Protection Act, 2012 (Act 843):** a report's location can identify its sender, so the AMA must register with the Data Protection Commission before going live.
   - **Open data:** completed hours per neighbourhood, CC BY 4.0, with hours that have too few readings hidden. **[check]** #110.
-  - **[check]** Residents can see why an alert fired (#41), the app works on low-end phones (#43), and stakeholder feedback (#44). Drop any line that isn't done.
+  - **[check]** Residents can see why an alert fired (#41), the app works on low-end phones (#43), Drop any line that isn't done. The stakeholder session (#44) didn't happen, so the slides don't claim one.
 - **Say:** "Our contribution is an end-to-end pipeline where the simulated data was checked against a real station, and the ML gain was checked against a fair baseline. Real sensors can plug straight in."
 - **Source:** [`docs/privacy.md`](privacy.md).
 
@@ -181,7 +181,7 @@ This section comes from the transcripts of the Prosit 1 and Prosit 2 presentatio
 - **Repo:** `github.com/ASU-MICS-2028/cc-group-3-prosit-3`. The quick start is in the README.
 - **Live API:**
   - `https://api-sc.agroconnect.space/readings/latest?domain=air_quality`
-  - `https://api-sc.agroconnect.space/predictions/pm25?station=aq-madina-001&horizon_h=48`
+  - `https://api-sc.agroconnect.space/predictions/pm25?station=aq-makola-001&horizon_h=48`
   - `https://api-sc.agroconnect.space/open-data` **[check]**
 - **Up until:** Sat 12 Dec (teardown).
 
@@ -235,12 +235,13 @@ This section comes from the transcripts of the Prosit 1 and Prosit 2 presentatio
 | 0:20 | **Dashboard**, air tab, live lines moving **[check]** #75 | "This is what an AMA official sees. These readings arrived seconds ago over a secure WebSocket. The worst sensor is always at the top." |
 | 0:50 | The **waste** tab, then **flood** | "Bins and drains the same way. The dashboard opens on the tab that matters: an open flood alert first, then the season." |
 | 1:20 | Terminal: `python3 sensors/simulator.py --host localhost --speed 600 --seed 25 --ticks 8640`, then `/alerts` refreshed | "Now a storm. This is a simulated day at 600 times speed. First a *rising fast* alert, then the 60 cm *flood warning*. In our tests the first alert came 7 to 23 minutes earlier." |
-| 2:10 | `/predictions/pm25?station=aq-madina-001&horizon_h=48` on the live URL | "The forecast for the real Madina station, 48 hours ahead. `model_version` says which model answered, and if the model ever fails to load, the API falls back to a simple forecast." |
+| 2:10 | `/predictions/pm25?station=aq-makola-001&horizon_h=48` on the live URL | "The forecast for Makola, 48 hours from now. `model_version` says which model answered, and if the model ever fails to load, the API falls back to a simple forecast." |
 | 2:40 | Citizen app on a phone screen **[check]** #94/#95 | "Residents see the same readings, can report a problem, and keep the last readings when they lose signal." |
 | 3:20 | `/open-data` **[check]** #110 | "Anyone can download hourly figures per neighbourhood under an open licence. Thin hours are hidden so a gap doesn't mislead." |
 | 3:50 | CloudWatch dashboard | "And this is how we'd know it's unwell: latency, traffic, errors and saturation, with an email alarm on errors." |
 | 4:20 | Back to slides | "That's SmartCity Accra." |
 
+- **Why Makola, not Madina:** Madina's OpenAQ archive stops on 6 Dec, so its forecast covers 6–8 Dec. Makola's starts now. If asked, say so.
 - **Recording tips:** use browser zoom at 150% and large terminal text, and narrate as you record (no silent gaps).
 - **Export:** MP4 (H.264).
 - **If a [check] item isn't ready:** cut that scene. Don't show it broken.
