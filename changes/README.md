@@ -80,7 +80,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #37 -->
 
-<!-- #38 -->
+- [#38](38-open-data.md) — /open-data follows the open data rule (completed hours, thin hours dropped, sources) and serves a public page — Joseph
 
 <!-- #39 -->
 

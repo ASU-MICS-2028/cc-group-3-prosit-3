@@ -23,6 +23,7 @@ COPY api/app.py api/alerts.py api/schema.sql api/
 COPY ml/pm25.py ml/
 COPY ml/models/ ml/models/
 COPY sensors/simulator.py sensors/openaq.py sensors/
+COPY api/open-data.html api/
 
 # Non-root; /data holds the bridge's spool, so mount a volume there to keep readings through a restart.
 RUN useradd --uid 10001 --no-create-home app && mkdir /data && chown app /data

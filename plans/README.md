@@ -80,7 +80,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#37](37-report-ml-justification.md) — Weekly report: ML component justification (500 words) — Elise — stub
 
-- [#38](38-open-data.md) — Open data endpoint and portal page — Elise — stub
+- [#38](38-open-data.md) — Open data endpoint and portal page — Joseph — done
 
 - [#39](39-sdg11-view.md) — SDG 11 dashboard view — Elise — stub
 

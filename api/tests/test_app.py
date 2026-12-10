@@ -42,6 +42,18 @@ class ReportTest(unittest.TestCase):
             self.assertEqual(e.exception.status, 400)
 
 
+class OpenDataPageTest(unittest.TestCase):
+    """#38: the public page at GET /open-data links every dataset and states the licence."""
+
+    def test_page_lists_the_datasets_and_licence(self):
+        from app import DOMAINS, OPEN_DATA_PAGE
+        page = OPEN_DATA_PAGE.decode()
+        for d in DOMAINS:
+            self.assertIn(f'href="open-data/{d}"', page)
+        self.assertIn("CC BY 4.0", page)
+        self.assertNotIn("<script", page)
+
+
 class SeasonTest(unittest.TestCase):
     def test_accepts_the_four_seasons_only(self):
         for ok in ["auto", "rainy", "harmattan", "dry"]:
