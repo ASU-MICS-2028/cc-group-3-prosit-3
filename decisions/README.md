@@ -50,7 +50,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #22 -->
 
-<!-- #23 -->
+- [#23 — Use React, TypeScript, and Vite for the AMA dashboard](23-dashboard-web-stack.md) · [#23 — Live chart: flood first, seasonal default tab, polling then WebSockets](23-live-chart-seasonal-default.md) · [#23 — Shared admin season override and weather signals](23-season-override-and-weather-signals.md) · [#23 — Normal, watch and danger zones on the dashboard](23-chart-status-zones.md) · [#23 — Weather from Open-Meteo, fetched by the browser](23-weather-signal.md)
 
 - [#24: The citizen app is a PWA in React + TypeScript + Vite](24-mobile-stack.md) — proposed
 

@@ -1,0 +1,89 @@
+// Talks to the SmartCity API (contracts/api.openapi.yaml). Every network call the dashboard makes lives here.
+
+export type Domain = 'air_quality' | 'waste' | 'flood';
+
+// One sensor reading, shaped like contracts/sensor-reading.schema.json.
+export interface Reading {
+  device_id: string;
+  domain: Domain;
+  metric: string;
+  value: number;
+  unit: string;
+  ts: string; // when it was measured, UTC, e.g. "2026-11-30T10:34:08Z"
+  seq: number;
+  battery_pct?: number;
+  source?: string;
+}
+
+// One alert, shaped like Alert in the API contract.
+export interface Alert {
+  id: string;
+  kind: 'flood_warning' | 'anomaly' | 'bin_due';
+  domain: Domain;
+  neighbourhood: string;
+  device_id?: string;
+  opened_at: string;
+  status: 'open' | 'closed';
+  reason: string;
+}
+
+// Where the API is. Set VITE_API_URL to point somewhere else (e.g. AWS); defaults to the local pipeline.
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
+
+// Give up on a request after 4 s, so a hung API can't freeze the 5 s polling loop.
+const TIMEOUT_MS = 4000;
+
+async function get<T>(path: string): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  if (!response.ok) {
+    // The API answers errors as {"error": "..."}; 503 means its database is down.
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.error ?? `API returned ${response.status}`);
+  }
+  return response.json() as Promise<T>;
+}
+
+// The newest reading from every device in one domain. Tells us which devices exist.
+export function fetchLatest(domain: Domain): Promise<Reading[]> {
+  return get<Reading[]>(`/readings/latest?domain=${domain}`);
+}
+
+// One device's readings between two times (raw, not hourly averages).
+export function fetchHistory(deviceId: string, from: Date, to: Date): Promise<Reading[]> {
+  const query = new URLSearchParams({ device_id: deviceId, from: from.toISOString(), to: to.toISOString() });
+  return get<Reading[]>(`/readings?${query}`);
+}
+
+// Alerts that are still open (used to put Flood first when a drain is in trouble).
+export function fetchOpenAlerts(): Promise<Alert[]> {
+  return get<Alert[]>('/alerts?status=open');
+}
+
+// The season every dashboard follows (decision 81). "auto" = pick by month.
+export type Season = 'auto' | 'rainy' | 'harmattan' | 'dry';
+
+export async function fetchSeason(): Promise<Season> {
+  return (await get<{ season: Season }>('/settings/season')).season;
+}
+
+// Set the season for everyone. The admin token is typed in by the admin and passed straight through:
+// it is never stored or built into the dashboard (decision 81).
+export async function saveSeason(season: Season, adminToken: string): Promise<void> {
+  const token = cleanToken(adminToken);
+  const response = await fetch(`${API_URL}/settings/season`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ season }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (response.status === 401) throw new Error('That admin token was not accepted.');
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.error ?? `API returned ${response.status}`);
+  }
+}
+
+// Admins often paste the whole line from the env file ("ADMIN_TOKEN=abc…") or a trailing space: accept both.
+export function cleanToken(pasted: string): string {
+  return pasted.trim().replace(/^ADMIN_TOKEN=/, '').replace(/^["']|["']$/g, '').trim();
+}
