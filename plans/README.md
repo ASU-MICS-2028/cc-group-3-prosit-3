@@ -80,7 +80,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#37](37-report-ml-justification.md) — Weekly report: ML component justification (500 words) — Elise — stub
 
-- [#38](38-open-data.md) — Open data endpoint and portal page — Elise — stub
+- [#38](38-open-data.md) — Open data endpoint and portal page — Joseph — done
 
 - [#39](39-sdg11-view.md) — SDG 11 dashboard view — Elise — stub
 
@@ -88,7 +88,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#41](41-community-question-ai.md) — Community: citizens can see and question an AI alert or route — Perfect — in progress
 
-- [#42](42-community-open-data-rule.md) — Community: open data "non-sensitive only" rule — Elise — stub
+- [#42](42-community-open-data-rule.md) — Community: open data "non-sensitive only" rule — Elise — done
 
 - [#43](43-community-inclusion.md) — Community: inclusion for informal settlements and low-end phones — Perfect — stub
 
@@ -220,7 +220,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #107 -->
 
-<!-- #108 -->
+- [#108](108-open-data-contract.md) — Contract: /open-data follows the open data rule, plus a public page — Joseph — done
 
 <!-- #109 -->
 

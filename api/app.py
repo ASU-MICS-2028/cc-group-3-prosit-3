@@ -34,6 +34,7 @@ PREFIX = {"aq": "air_quality", "wb": "waste", "fl": "flood"}
 FORECASTER = pm25.Forecaster.load()
 NAIVE_VERSION = "naive-seasonal-24h"
 MAX_BODY = 10_000
+OPEN_DATA_PAGE = (Path(__file__).parent / "open-data.html").read_bytes()
 
 
 class HttpError(Exception):
@@ -237,16 +238,27 @@ def flags(cur, q):
 
 
 def open_data(cur, q, domain):
+    """The public figures, by the open data rule (decisions 42 and 108): completed hours, per neighbourhood only."""
     if domain not in DOMAINS:
         raise HttpError(404, f"no domain {domain}")
     args = {"from": when(q, "from", datetime.now(timezone.utc) - timedelta(days=7)),
             "to": when(q, "to", datetime.max.replace(tzinfo=timezone.utc))}
-    # Per neighbourhood only: no device ids or finer location (#42).
-    # The per-device rollups combined: the average weighted by each device's reading count.
-    cur.execute(f"""SELECT neighbourhood, hour, sum(avg * count) / sum(count) AS avg, min(min) AS min, max(max) AS max,
-                           sum(count)::bigint AS count FROM {domain}_hourly
-                    WHERE hour >= %(from)s AND hour < %(to)s GROUP BY neighbourhood, hour ORDER BY hour, neighbourhood""", args)
-    return 200, [aggregate(domain, r) for r in cur.fetchall()]
+    # 1. Completed hours only. 2. Per device, drop hours with fewer than half its usual (median) readings per hour.
+    # 3. Combine per neighbourhood, the average weighted by reading count. A device's source is its latest reading's:
+    #    one index lookup per device on (device_id, ts).
+    cur.execute(f"""WITH h AS (SELECT * FROM {domain}_hourly
+                               WHERE hour >= %(from)s AND hour < least(%(to)s, date_trunc('hour', now()))),
+                         dev AS (SELECT device_id, percentile_cont(0.5) WITHIN GROUP (ORDER BY count) AS usual,
+                                        (SELECT source FROM {domain} r WHERE r.device_id = h.device_id
+                                         ORDER BY ts DESC LIMIT 1) AS source
+                                 FROM h GROUP BY device_id)
+                    SELECT neighbourhood, hour, sum(avg * count) / sum(count) AS avg, min(min) AS min, max(max) AS max,
+                           sum(count)::bigint AS count,
+                           array_remove(array_agg(DISTINCT dev.source ORDER BY dev.source), NULL) AS sources
+                    FROM h JOIN dev USING (device_id) WHERE h.count >= dev.usual / 2
+                    GROUP BY neighbourhood, hour ORDER BY hour, neighbourhood""", args)
+    return 200, [{"domain": domain, "neighbourhood": r["neighbourhood"], "hour": iso(r["hour"]), "avg": r["avg"],
+                  "min": r["min"], "max": r["max"], "count": r["count"], "sources": r["sources"]} for r in cur.fetchall()]
 
 
 def season(cur, q):
@@ -273,10 +285,10 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):  # the default puts the caller's IP address first; we don't keep it (docs/privacy.md)
         print(f"[{self.log_date_time_string()}] {fmt % args}", file=sys.stderr)
 
-    def send(self, status, body):
-        data = json.dumps(body).encode()
+    def send(self, status, body, content_type="application/json"):
+        data = body if isinstance(body, bytes) else json.dumps(body).encode()
         self.send_response(status)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
         # ponytail: any origin may call; narrow to the dashboard's domain when it is deployed (#35).
         self.send_header("Access-Control-Allow-Origin", "*")
@@ -308,6 +320,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(e.status, {"error": str(e)})
         if url.path in GET:
             self.run(lambda cur: GET[url.path](cur, q))
+        elif url.path == "/open-data":  # the public page about the datasets (decision 108); no database needed
+            self.send(200, OPEN_DATA_PAGE, "text/html; charset=utf-8")
         elif url.path.startswith("/open-data/"):
             self.run(lambda cur: open_data(cur, q, url.path.removeprefix("/open-data/")))
         else:

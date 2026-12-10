@@ -28,7 +28,8 @@ For data, run the bridge and simulator (ingest/README.md). `--speed 0` fills two
 | `POST /alerts/{id}/flags` | a resident says an alert looks wrong; optional `comment` (500 chars), nothing else; 404 for an unknown alert. The alert itself is unchanged (#96) |
 | `GET /alert-flags` | **admin token**; flags newest first with the alert's kind and neighbourhood; `alert_id` filter (#96) |
 | `GET /settings/season`, `PUT` | the season every dashboard follows; `PUT` needs the **admin token** (#81) |
-| `GET /open-data/{domain}` | hourly per neighbourhood (the device rollups combined, weighted by reading count), no device ids; default last 7 days |
+| `GET /open-data/{domain}` | public hourly figures per neighbourhood with their `sources`, by the open data rule (decisions 42, 108): completed hours only, thin device-hours dropped, no device ids; default last 7 days |
+| `GET /open-data` | the public page about the datasets and their CC BY 4.0 licence (`api/open-data.html`) |
 
 Errors are JSON `{"error": "..."}`: 400 bad input, 401 missing or wrong admin token (`Authorization: Bearer <ADMIN_TOKEN>`), 404 unknown device, alert or path, 503 database down.
 

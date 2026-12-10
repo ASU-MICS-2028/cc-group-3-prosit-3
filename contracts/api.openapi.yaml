@@ -83,17 +83,28 @@ paths:
       responses:
         '201': {description: Stored; returns the report id, content: {application/json: {schema: {type: object, properties: {id: {type: string}}}}}}
         '400': {description: Invalid report}
+  /open-data:
+    get:
+      summary: Public page that lists and explains the open datasets and their licence (decision 42)
+      responses:
+        '200': {description: HTML page, content: {text/html: {schema: {type: string}}}}
   /open-data/{domain}:
     get:
-      summary: Public hourly aggregates (no device-level location finer than neighbourhood)
+      summary: Public hourly figures per neighbourhood, CC BY 4.0 (decision 42)
+      description: >-
+        Completed hours only: the hour in progress is never returned. Thin hours are left out: per device, an hour
+        with fewer than half of that device's usual readings per hour (its median over the requested period) is
+        dropped before the neighbourhood is combined, so a neighbourhood-hour is missing when all its devices were
+        thin. Nothing finer than a neighbourhood: no device ids, locations, minute readings or battery levels.
       parameters:
         - {name: domain, in: path, required: true, schema: {$ref: '#/components/schemas/Domain'}}
-        - {name: from, in: query, schema: {type: string, format: date-time}}
-        - {name: to, in: query, schema: {type: string, format: date-time}}
+        - {name: from, in: query, schema: {type: string, format: date-time}, description: 'default 7 days ago'}
+        - {name: to, in: query, schema: {type: string, format: date-time}, description: 'default now'}
       responses:
         '200':
-          description: Hourly aggregates per neighbourhood
-          content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/HourlyAggregate'}}}}
+          description: Hourly figures per neighbourhood, oldest first
+          content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/OpenDataHour'}}}}
+        '404': {description: Not one of the domains}
   /settings/season:
     get:
       summary: The season every dashboard follows for its default tab (decision 81)
@@ -125,12 +136,25 @@ components:
       properties:
         domain: {$ref: '#/components/schemas/Domain'}
         neighbourhood: {type: string}
-        device_id: {type: string, description: 'omitted in /open-data'}
+        device_id: {type: string}
         hour: {type: string, format: date-time}
         avg: {type: number}
         min: {type: number}
         max: {type: number}
         count: {type: integer}
+    OpenDataHour:
+      type: object
+      required: [domain, neighbourhood, hour, avg, min, max, count, sources]
+      additionalProperties: false
+      properties:
+        domain: {$ref: '#/components/schemas/Domain'}
+        neighbourhood: {type: string}
+        hour: {type: string, format: date-time, description: 'start of the hour, UTC (Accra time)'}
+        avg: {type: number, description: 'average of every reading in the hour, all devices together'}
+        min: {type: number}
+        max: {type: number}
+        count: {type: integer, description: 'number of readings behind the figures'}
+        sources: {type: array, items: {enum: [simulator, openaq, device]}, description: 'where the readings came from; credit OpenAQ data to OpenAQ'}
     Alert:
       type: object
       required: [id, kind, domain, neighbourhood, opened_at, status, reason]

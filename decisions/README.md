@@ -88,7 +88,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 - [#41: Residents flag an alert as wrong; officials read flags with the admin token](41-alert-flags.md) — proposed
 
-<!-- #42 -->
+- [#42 — The open data portal publishes completed hourly neighbourhood figures only, under CC BY 4.0](42-open-data-rule.md)
 
 <!-- #43 -->
 
@@ -220,7 +220,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #107 -->
 
-<!-- #108 -->
+- [#108 — How /open-data follows the open data rule; a public page at /open-data](108-open-data-contract.md)
 
 <!-- #109 -->
 

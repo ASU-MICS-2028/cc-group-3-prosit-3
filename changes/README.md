@@ -80,7 +80,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #37 -->
 
-<!-- #38 -->
+- [#38](38-open-data.md) — /open-data follows the open data rule (completed hours, thin hours dropped, sources) and serves a public page — Joseph
 
 <!-- #39 -->
 
@@ -88,7 +88,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#41](41-alert-flags-contract.md) — Contract: residents can flag an alert as wrong, officials can read the flags — Perfect
 
-<!-- #42 -->
+- [#42 — Rule for what the open data portal may publish](42-open-data-rule.md)
 
 <!-- #43 -->
 
@@ -220,7 +220,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #107 -->
 
-<!-- #108 -->
+- [#108](108-open-data-contract.md) — Contract: /open-data returns completed, well-filled hours with their sources; public page at /open-data — Joseph
 
 <!-- #109 -->
 
