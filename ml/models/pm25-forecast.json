@@ -1,0 +1,8 @@
+{
+  "model_version": "pm25-hgb-v2",
+  "mlflow_run": "e5f4dc32371d43d88baf2dc10d090afc",
+  "station": "aq-madina-001",
+  "data_to": "2026-12-01 23:00:00+00:00",
+  "test_mae_model": 7.23,
+  "test_mae_best_naive": 9.62
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accra open city data</title>
+<!-- Served by the API at GET /open-data (#38, decisions 42 and 108). Plain HTML, no scripts. -->
+<style>
+  :root { --bg: #ffffff; --fg: #1a1a1a; --muted: #555; --line: #ddd; --link: #0b5cad; --code: #f3f3f3; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121417; --fg: #ececec; --muted: #a8a8a8; --line: #33373d; --link: #7cb8ff; --code: #1e2227; }
+  }
+  body { background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, sans-serif; margin: 0; }
+  main { max-width: 46rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
+  h1 { font-size: 1.7rem; margin: 0 0 .25rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  p.lead { color: var(--muted); margin-top: 0; }
+  a { color: var(--link); }
+  table { border-collapse: collapse; width: 100%; margin: .5rem 0; }
+  th, td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  code { background: var(--code); padding: .1rem .3rem; border-radius: 4px; font-size: .92em; word-break: break-all; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Accra open city data</h1>
+  <p class="lead">Hourly air quality, bin fill and drain levels per neighbourhood, from the SmartCity Accra pilot. Free to use under CC BY 4.0.</p>
+
+  <h2>Datasets</h2>
+  <table>
+    <thead><tr><th scope="col">Dataset</th><th scope="col">What it measures</th><th scope="col">Unit</th></tr></thead>
+    <tbody>
+      <tr><td><a href="open-data/air_quality">air_quality</a></td><td>Fine dust in the air (PM2.5)</td><td>µg/m³</td></tr>
+      <tr><td><a href="open-data/waste">waste</a></td><td>How full public bins are</td><td>%</td></tr>
+      <tr><td><a href="open-data/flood">flood</a></td><td>Water level in drains</td><td>cm</td></tr>
+    </tbody>
+  </table>
+  <p>Each link returns JSON for the last 7 days. Ask for another period with <code>from</code> and <code>to</code>, for example <code>open-data/air_quality?from=2026-12-01T00:00:00Z&amp;to=2026-12-02T00:00:00Z</code>.</p>
+
+  <h2>What each row holds</h2>
+  <table>
+    <thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>neighbourhood</code></td><td>The area the sensors are in. Nothing more precise is published.</td></tr>
+      <tr><td><code>hour</code></td><td>Start of the hour, in Accra time (UTC)</td></tr>
+      <tr><td><code>avg</code>, <code>min</code>, <code>max</code></td><td>Average, lowest and highest reading in that hour, all the neighbourhood's sensors together</td></tr>
+      <tr><td><code>count</code></td><td>How many readings the figures come from</td></tr>
+      <tr><td><code>sources</code></td><td>Where the readings came from: <code>device</code> (a real sensor), <code>openaq</code> (a public OpenAQ station) or <code>simulator</code> (simulated readings while the pilot's sensors are not yet installed)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What is published, and what is not</h2>
+  <ul>
+    <li><strong>Only completed hours.</strong> The hour in progress appears once it ends.</li>
+    <li><strong>Thin hours are left out.</strong> If a sensor sent fewer than half its usual readings in an hour, that hour is not used, because a handful of readings can mislead. A missing hour is a gap, not a zero.</li>
+    <li><strong>Never published:</strong> sensor ids or exact locations, minute-by-minute readings, battery levels, citizen reports, or anything about people.</li>
+  </ul>
+  <p>These rules are set in the project's open data decisions (42 and 108). Adding a field or more detail needs a new decision and a check with the neighbourhoods concerned.</p>
+
+  <h2>Licence</h2>
+  <p><a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 (CC BY 4.0)</a>. Use, share and adapt the data freely, crediting “AMA SmartCity Accra”. Rows whose <code>sources</code> include <code>openaq</code> should also credit <a href="https://openaq.org">OpenAQ</a> and the station's operator.</p>
+</main>
+</body>
+</html>

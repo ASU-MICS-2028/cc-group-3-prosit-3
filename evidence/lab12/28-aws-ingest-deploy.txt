@@ -1,0 +1,46 @@
+# #28 Live AWS ingest tier verification — 2026-12-05 (af-south-1)
+# Deployed via Terraform (infra/aws/modules/ingest) using pinned image smartcity-dev-app:794097d
+
+=== 1. Terraform ingest tier instances (private subnet 10.40.11.0/24) ===
+broker_instance_id  = i-002780b5ff6cd2928  (10.40.11.96, t4g.micro, SSM Online)
+bridge_instance_id  = i-0696f71c5930de10d  (10.40.11.82, t4g.micro, SSM Online)
+timescaledb_ip      = 10.40.21.81          (data subnet 10.40.21.0/24, i-0b4895df1a7994513)
+
+=== 2. Secrets stored in AWS Secrets Manager (never in code or state) ===
+- smartcity-dev-db-password
+- smartcity-dev-mqtt-bridge-password
+- smartcity-dev-mqtt-dashboard-password
+- smartcity-dev-mqtt-tls-cert  (Let's Encrypt fullchain + privkey for mqtt-sc.agroconnect.space)
+
+=== 3. Running containers ===
+Broker host (i-002780b5ff6cd2928):
+  mosquitto   eclipse-mosquitto:2.0.20   ports 1883, 8883 (TLSv1.3 Let's Encrypt), 9001 (ALB wss://)
+  provisioned passwd/acl users: 14 (bridge, dashboard, 11 simulator devices, aq-madina-001 OpenAQ)
+
+Bridge host (i-0696f71c5930de10d):
+  bridge      315224414532.dkr.ecr.af-south-1.amazonaws.com/smartcity-dev-app:794097d  (/data spool volume)
+  alerts      315224414532.dkr.ecr.af-south-1.amazonaws.com/smartcity-dev-app:794097d
+  simulator   315224414532.dkr.ecr.af-south-1.amazonaws.com/smartcity-dev-app:794097d  (live demo feed)
+  openaq      one-shot backfill: 66 readings (2026-11-30T23:07:50Z .. 2026-12-01T23:07:08Z)
+
+=== 4. Live end-to-end verification (devices -> broker -> bridge -> TimescaleDB -> HTTPS API) ===
+TimescaleDB (i-0b4895df1a7994513, db/schema.sql):
+  continuous aggregates: air_quality_hourly, flood_hourly, waste_hourly
+  row counts at check:   air_quality=181, waste=92, flood=46
+
+GET https://api-sc.agroconnect.space/readings/latest -> 12 devices reporting:
+  aq-asylum-down-001  air_quality   46.0 ug/m3  (simulator)
+  aq-east-legon-001   air_quality   41.7 ug/m3  (simulator)
+  aq-jamestown-001    air_quality   51.0 ug/m3  (simulator)
+  aq-madina-001       air_quality   15.5 ug/m3  (openaq)
+  aq-makola-001       air_quality   54.1 ug/m3  (simulator)
+  aq-nima-001         air_quality   40.8 ug/m3  (simulator)
+  fl-asylum-down-001  flood         25.7 cm     (simulator)
+  fl-nima-001         flood         17.8 cm     (simulator)
+  wb-jamestown-001    waste         39.6 %      (simulator)
+  wb-makola-001       waste          7.8 %      (simulator)
+  wb-makola-002       waste         22.5 %      (simulator)
+  wb-nima-001         waste         39.2 %      (simulator)
+
+GET https://api-sc.agroconnect.space/predictions/pm25?station=aq-madina-001&horizon_h=24:
+  model_version=naive-seasonal-24h, points=24 (served from air_quality_hourly rollup)

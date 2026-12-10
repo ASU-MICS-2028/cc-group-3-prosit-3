@@ -114,10 +114,7 @@ locals {
     docker run --rm -v /opt/mosquitto/config:/mosquitto/config eclipse-mosquitto:2.0.20 \
       mosquitto_passwd -b /mosquitto/config/passwd bridge "$BRIDGE_PASS"
 
-    cat > /opt/mosquitto/config/acl <<'ACL'
-user bridge
-topic read accra/#
-ACL
+    printf 'user bridge\ntopic read accra/#\n' > /opt/mosquitto/config/acl
 
     if RAW_DASH=$(aws secretsmanager get-secret-value --region "${var.region}" --secret-id "${var.mqtt_dashboard_password_secret_arn}" --query SecretString --output text 2>/dev/null); then
       DASH_PASS=$(printf '%s' "$RAW_DASH" | jq -r 'if type=="object" and has("password") then .password else . end' 2>/dev/null || printf '%s' "$RAW_DASH")
@@ -136,13 +133,7 @@ ACL
       chown -R 1883:1883 /opt/mosquitto/certs
       chmod 644 /opt/mosquitto/certs/fullchain.pem
       chmod 600 /opt/mosquitto/certs/privkey.pem
-      cat >> /opt/mosquitto/config/mosquitto.conf <<'TLSCONF'
-
-listener 8883 0.0.0.0
-certfile /mosquitto/certs/fullchain.pem
-keyfile /mosquitto/certs/privkey.pem
-tls_version tlsv1.2
-TLSCONF
+      printf '\nlistener 8883 0.0.0.0\ncertfile /mosquitto/certs/fullchain.pem\nkeyfile /mosquitto/certs/privkey.pem\ntls_version tlsv1.2\n' >> /opt/mosquitto/config/mosquitto.conf
       TLS_ARGS=(-p 8883:8883 -v /opt/mosquitto/certs:/mosquitto/certs:ro)
     fi
     set -x
