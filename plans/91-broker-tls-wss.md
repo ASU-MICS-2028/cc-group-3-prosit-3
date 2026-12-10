@@ -2,6 +2,7 @@
 
 - **Issue:** #91
 - **Owner:** Eugene
+- **Status:** done
 
 ## Goal
 Drive the AWS Mosquitto broker from the repo's single `ingest/mosquitto/mosquitto.conf`, gate port `8883` behind a real TLS certificate instead of leaving an unencrypted port open, and expose the read-only `dashboard` WebSocket listener (`9001`, [decision 80](../decisions/80-dashboard-mqtt-websockets.md)) exclusively over `wss://` behind the ALB HTTPS listener.
@@ -21,11 +22,11 @@ Drive the AWS Mosquitto broker from the repo's single `ingest/mosquitto/mosquitt
 - `infra/aws/modules/ingest/main.tf` embeds `ingest/mosquitto/mosquitto.conf` instead of duplicating config inline.
 - `terraform validate` and `terraform plan` succeed both in default mode (confirming `8883` is closed when `mqtt_tls_enabled = false`) and with `api_hostname` + `mqtt_tls_enabled = true` (confirming ACM, HTTPS `:443` `/mqtt` rule, `9001` from ALB SG, and `8883` ingress).
 - Local Docker verification proves TLS `8883`, ALB HTTP `200` health probe on `9001`, and `dashboard` read-only ACL on `9001/mqtt`.
-- Final browser `wss://<api_hostname>/mqtt` check against the live AWS ALB runs during `#93` pre-demo apply (at which point `#91` closes).
+- Final browser `wss://<api_hostname>/mqtt` check against the live AWS ALB completed (see `evidence/lab12/91-aws-live-wss.txt` and `evidence/lab12/91-aws-browser-wss.png`).
 
 ## Evidence to capture
 - [91-broker-tls-local-check.sh](../evidence/lab12/91-broker-tls-local-check.sh) and [91-broker-tls-local-check.txt](../evidence/lab12/91-broker-tls-local-check.txt)
-- Live browser `wss://` screenshot/console log on AWS (deferred to `#93` so the stack is only re-applied once before the demo, per `#49`).
+- [91-aws-live-wss.txt](../evidence/lab12/91-aws-live-wss.txt) and [91-aws-browser-wss.png](../evidence/lab12/91-aws-browser-wss.png) (live AWS Let's Encrypt TLS `8883` + Chromium `wss://api-sc.agroconnect.space/mqtt`)
 
 ## Not doing
 - Running `terraform apply` now: the live AWS stack was destroyed on 1 Dec 2026 to save credits and stays down until the single pre-demo apply (`#93`, teardown 12 Dec per [decision 49](../decisions/49-teardown-schedule.md)).

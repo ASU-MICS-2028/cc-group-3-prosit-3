@@ -60,7 +60,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #27 -->
 
-<!-- #28 -->
+- [#28](28-deploy-ingest.md) — Live AWS ingest tier deployment evidence (broker, bridge, alerts, per-device ACLs) — Eugene
 
 - [#29](29-aws-terraform-stack.md) — SmartCity AWS Terraform stack (VPC, TimescaleDB, ingest, API ASG, CloudWatch golden signals) — Eugene
 
@@ -80,15 +80,15 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #37 -->
 
-<!-- #38 -->
+- [#38](38-open-data.md) — /open-data follows the open data rule (completed hours, thin hours dropped, sources) and serves a public page — Joseph
 
 <!-- #39 -->
 
 - [#40](40-community-privacy.md) — Privacy and data-ownership note; API log no longer keeps IP addresses — Joseph
 
-<!-- #41 -->
+- [#41](41-alert-flags-contract.md) — Contract: residents can flag an alert as wrong, officials can read the flags — Perfect
 
-<!-- #42 -->
+- [#42 — Rule for what the open data portal may publish](42-open-data-rule.md)
 
 <!-- #43 -->
 
@@ -96,11 +96,11 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#45](45-what-if-replay.md) — Lab 14 Part A: what-if replay of the flood warning line — Joseph
 
-<!-- #46 -->
+- [#46](46-integration-design.md) — Capstone integration: SmartCity air-quality warnings for HealthConnect patients — Joseph (for Elise)
 
-- [#47](47-architecture-doc.md) — Final architecture document, first version (SmartCity AWS and integration design to follow) — Joseph
+- [#47](47-architecture-doc.md) — Final architecture document, first version (SmartCity AWS and integration design to follow); [SmartCity as deployed](47-architecture-smartcity-live.md) — Joseph
 
-<!-- #48 -->
+- [#48](48-presentation.md), [follow-up](48-demo-makola.md) — Final presentation outline and demo script — Joseph
 
 - [#49](49-decommissioning-plan.md) — Decommissioning plan across Prosits 1–3 with owner, schedule, and billing re-check (Lab 14 Part E) — Eugene
 
@@ -186,7 +186,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #90 -->
 
-- [#91](91-broker-tls-wss.md) — Broker on AWS: repo Mosquitto config, gated TLS 8883, and ALB wss:// on 9001 — Eugene
+- [#91](91-broker-tls-wss.md) — Broker on AWS: repo Mosquitto config, gated TLS 8883, and ALB wss:// on 9001; [live AWS TLS/browser wss:// evidence & user_data fix](91-broker-live-wss.md) — Eugene
 
 - [#92](92-terraform-hardening.md) — Terraform hardening: TimescaleDB in data subnets (with NACL), immutable ECR, and pinned image tag — Eugene
 
@@ -196,7 +196,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #95 -->
 
-<!-- #96 -->
+- [#96](96-alert-flags-api.md) — Alert flags in the API, POST /alerts/{id}/flags and GET /alert-flags — Joseph
 
 <!-- #97 -->
 
@@ -220,7 +220,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #107 -->
 
-<!-- #108 -->
+- [#108](108-open-data-contract.md) — Contract: /open-data returns completed, well-filled hours with their sources; public page at /open-data — Joseph
 
 <!-- #109 -->
 
@@ -234,7 +234,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #114 -->
 
-<!-- #115 -->
+- [#115](115-simulator-no-future-readings.md) — Simulator never publishes readings dated in the future — Joseph
 
 <!-- #116 -->
 
