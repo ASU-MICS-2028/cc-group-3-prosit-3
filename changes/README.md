@@ -234,7 +234,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #114 -->
 
-<!-- #115 -->
+- [#115](115-simulator-no-future-readings.md) — Simulator never publishes readings dated in the future — Joseph
 
 <!-- #116 -->
 
