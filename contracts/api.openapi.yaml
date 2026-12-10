@@ -5,7 +5,7 @@ info:
   description: |
     What the web dashboard and the mobile app call. Draft v0 (decision 2-sensor-reading-and-topic-contract, proposed).
     Paths and shapes only; auth (officials sign in, residents mostly read) is decided later.
-    Until then, the one write officials make (PUT /settings/season) needs a shared admin token (decision 81).
+    Until then, the writes officials make (PUT /settings/season) and the one read only they may do (GET /alert-flags) need a shared admin token (decision 81).
 servers:
   - url: http://localhost:8000
     description: local / mock
@@ -41,6 +41,29 @@ paths:
         '200':
           description: Alerts, newest first
           content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Alert'}}}}
+  /alerts/{id}/flags:
+    post:
+      summary: A resident says an alert looks wrong (decision 41-alert-flags)
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}, description: 'Alert.id'}
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/AlertFlag'}}}
+      responses:
+        '201': {description: Stored; returns the flag id, content: {application/json: {schema: {type: object, properties: {id: {type: string}}}}}}
+        '400': {description: Invalid flag}
+        '404': {description: No such alert}
+  /alert-flags:
+    get:
+      summary: Flags residents have raised, for officials (decision 41-alert-flags)
+      security: [{adminToken: []}]
+      parameters:
+        - {name: alert_id, in: query, schema: {type: string}, description: 'Only flags on this alert'}
+      responses:
+        '200':
+          description: Flags, newest first
+          content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/AlertFlagRecord'}}}}
+        '401': {description: Missing or wrong admin token}
   /predictions/pm25:
     get:
       summary: PM2.5 forecast for a station
@@ -130,6 +153,22 @@ components:
         points:
           type: array
           items: {type: object, required: [ts, pm25], properties: {ts: {type: string, format: date-time}, pm25: {type: number}}}
+    AlertFlag:
+      type: object
+      additionalProperties: false
+      description: 'A resident disputing an alert. No name, phone number or location: the alert already says where.'
+      properties:
+        comment: {type: string, maxLength: 500, description: 'Optional: what the resident sees instead'}
+    AlertFlagRecord:
+      type: object
+      required: [id, alert_id, alert_kind, neighbourhood, created_at]
+      properties:
+        id: {type: string}
+        alert_id: {type: string}
+        alert_kind: {enum: [flood_warning, anomaly, bin_due]}
+        neighbourhood: {type: string}
+        comment: {type: string}
+        created_at: {type: string, format: date-time}
     CitizenReport:
       type: object
       required: [category, description, lat, lon]
