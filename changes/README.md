@@ -96,7 +96,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#45](45-what-if-replay.md) — Lab 14 Part A: what-if replay of the flood warning line — Joseph
 
-<!-- #46 -->
+- [#46](46-integration-design.md) — Capstone integration: SmartCity air-quality warnings for HealthConnect patients — Joseph (for Elise)
 
 - [#47](47-architecture-doc.md) — Final architecture document, first version (SmartCity AWS and integration design to follow) — Joseph
 

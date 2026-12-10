@@ -96,7 +96,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#45](45-l14-advanced-feature.md) — Advanced feature test: what-if replay of the flood warning line (L14-A) — Joseph — done
 
-- [#46](46-l14-integration.md) — Capstone integration design (L14-B) — Elise — stub
+- [#46](46-l14-integration.md) — Capstone integration design (L14-B) — Elise (drafted by Joseph) — in review
 
 - [#47](47-l14-architecture-doc.md) — Consolidated architecture document (L14-C) — Joseph — stub
 
