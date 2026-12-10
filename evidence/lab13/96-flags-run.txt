@@ -1,0 +1,43 @@
+Test alert: 504a15b5-86b8-485a-980f-9a06d0e20a26 (flood_warning, nima)
+
+== Residents flag it
+$ curl -X POST /alerts/504a15b5-86b8-485a-980f-9a06d0e20a26/flags {"comment":"The drain is dry, no water here"}
+{"id": "b35c8fb9-e9c7-4a30-b836-a30c6d56e4dc"}  -> HTTP 201
+
+$ curl -X POST /alerts/504a15b5-86b8-485a-980f-9a06d0e20a26/flags {}
+{"id": "2205d099-db87-4c22-abd1-88c49934d964"}  -> HTTP 201
+
+== Refused
+$ curl -X POST /alerts/504a15b5-86b8-485a-980f-9a06d0e20a26/flags {"comment":"x","phone":"0240000000"}
+{"error": "Additional properties are not allowed ('phone' was unexpected)"}  -> HTTP 400
+
+$ curl -X POST /alerts/504a15b5-86b8-485a-980f-9a06d0e20a26/flags {"comment":"x…(501 chars)"}
+{"error": "'x…(501 chars)' is too long"}  -> HTTP 400
+
+$ curl -X POST /alerts/00000000-0000-4000-8000-000000000000/flags {}
+{"error": "no alert 00000000-0000-4000-8000-000000000000"}  -> HTTP 404
+
+$ curl -X POST /alerts/not-an-alert/flags {}
+{"error": "no alert not-an-alert"}  -> HTTP 404
+
+== Officials read them
+$ curl /alert-flags (no token)
+{"error": "admin token required"}  -> HTTP 401
+
+$ curl /alert-flags (wrong token)
+{"error": "admin token required"}  -> HTTP 401
+
+$ curl /alert-flags?alert_id=504a15b5-86b8-485a-980f-9a06d0e20a26 (admin token)
+[{"id": "2205d099-db87-4c22-abd1-88c49934d964", "alert_id": "504a15b5-86b8-485a-980f-9a06d0e20a26", "alert_kind": "flood_warning", "neighbourhood": "nima", "created_at": "2026-12-04T15:18:26Z"}, {"id": "b35c8fb9-e9c7-4a30-b836-a30c6d56e4dc", "alert_id": "504a15b5-86b8-485a-980f-9a06d0e20a26", "alert_kind": "flood_warning", "neighbourhood": "nima", "comment": "The drain is dry, no water here", "created_at": "2026-12-04T15:18:26Z"}]  -> HTTP 200
+
+$ curl /alert-flags?alert_id=not-an-alert (admin token)
+[]  -> HTTP 200
+
+== The alert itself is unchanged
+open|Evidence run #96: test alert
+
+== What a stored flag holds (no name, phone or location columns)
+id, alert_id, comment, created_at
+
+== Clean up: deleting the test alert removes its flags too
+0 flags left on it

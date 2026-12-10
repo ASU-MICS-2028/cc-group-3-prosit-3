@@ -86,7 +86,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#40](40-community-privacy.md) — Community: privacy and data-ownership note — Joseph — done
 
-- [#41](41-community-question-ai.md) — Community: citizens can see and question an AI alert or route — Perfect — stub
+- [#41](41-community-question-ai.md) — Community: citizens can see and question an AI alert or route — Perfect — in progress
 
 - [#42](42-community-open-data-rule.md) — Community: open data "non-sensitive only" rule — Elise — stub
 
@@ -196,7 +196,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #95 -->
 
-<!-- #96 -->
+- [#96](96-alert-flags-api.md) — Alert flags in the API: POST /alerts/{id}/flags and GET /alert-flags — Joseph — done
 
 <!-- #97 -->
 

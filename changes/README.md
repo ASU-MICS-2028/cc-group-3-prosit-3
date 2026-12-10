@@ -86,7 +86,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#40](40-community-privacy.md) — Privacy and data-ownership note; API log no longer keeps IP addresses — Joseph
 
-<!-- #41 -->
+- [#41](41-alert-flags-contract.md) — Contract: residents can flag an alert as wrong, officials can read the flags — Perfect
 
 <!-- #42 -->
 
@@ -196,7 +196,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #95 -->
 
-<!-- #96 -->
+- [#96](96-alert-flags-api.md) — Alert flags in the API, POST /alerts/{id}/flags and GET /alert-flags — Joseph
 
 <!-- #97 -->
 
