@@ -100,7 +100,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#47](47-l14-architecture-doc.md) — Consolidated architecture document — Joseph — in progress
 
-- [#48](48-l14-presentation.md) — Presentation and backup demo video (L14-D) — Perfect — stub
+- [#48](48-l14-presentation.md) — Presentation and backup demo video (L14-D) — Joseph — in progress
 
 - [#49](49-l14-decommission.md) — Decommissioning plan with owner and date (L14-E) — Eugene — done
 
