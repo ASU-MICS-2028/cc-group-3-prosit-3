@@ -6,7 +6,7 @@
 import mqtt from 'mqtt';
 import { useEffect, useState } from 'react';
 import { fetchHistory, fetchLatest, type Domain, type Reading } from './api';
-import { mergeReading, parseReading, WINDOW_MS, type ByDevice } from './readings';
+import { mergeReading, mergeReadings, newestOf, parseReading, trimAll, WINDOW_MS, type ByDevice } from './readings';
 
 export const POLL_MS = 5000;
 
@@ -30,6 +30,7 @@ export function useLiveReadings(domain: Domain): LiveReadings {
   useEffect(() => {
     let cancelled = false; // the tab changed or the page closed: ignore late answers
     let pollTimer: ReturnType<typeof setInterval> | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null; // API retries while live pushes still arrive
     setState({ byDevice: {}, lastSeen: {}, updatedAt: null, mode: 'connecting', error: null });
 
     // Whole last hour from the API: used at start, while polling, and to fill any gap after a reconnect.
@@ -42,14 +43,32 @@ export function useLiveReadings(domain: Domain): LiveReadings {
         const lastSeen = Object.fromEntries(latest.map((reading) => [reading.device_id, reading]));
         const histories = await Promise.all(devices.map((id) => fetchHistory(id, from, now)));
         if (cancelled) return;
-        const byDevice = Object.fromEntries(devices.map((id, i) => [id, histories[i]]));
-        setState((s) => ({ ...s, byDevice, lastSeen, updatedAt: now, error: null }));
+        // Merge, never replace: readings pushed while this request was in flight must survive it.
+        setState((s) => ({
+          ...s,
+          byDevice: mergeReadings({ ...Object.fromEntries(devices.map((id) => [id, []])), ...s.byDevice }, histories.flat(), Date.now()),
+          lastSeen: newestOf(s.lastSeen, lastSeen),
+          updatedAt: now,
+          error: null,
+        }));
       } catch (err) {
         if (cancelled) return;
         const message = err instanceof Error ? err.message : String(err);
         setState((s) => ({ ...s, error: message })); // keep the data we already have
+        // While polling, the next tick retries anyway. In live mode nothing else would call the API again, so the
+        // note would never clear and the hour's history never load: retry every 5 s until it answers.
+        if (!pollTimer && !cancelled) {
+          if (retryTimer) clearTimeout(retryTimer);
+          retryTimer = setTimeout(loadFromApi, POLL_MS);
+        }
       }
     }
+
+    // Every 30 s, drop readings that have left the one-hour window, even from sensors that went silent.
+    const trimTimer = setInterval(() => setState((s) => {
+      const byDevice = trimAll(s.byDevice, Date.now());
+      return byDevice === s.byDevice ? s : { ...s, byDevice };
+    }), 30000);
 
     function startPolling() {
       if (pollTimer) return;
@@ -70,6 +89,8 @@ export function useLiveReadings(domain: Domain): LiveReadings {
       return () => {
         cancelled = true;
         stopPolling();
+        clearInterval(trimTimer);
+        if (retryTimer) clearTimeout(retryTimer);
       };
     }
 
@@ -93,7 +114,7 @@ export function useLiveReadings(domain: Domain): LiveReadings {
       setState((s) => ({
         ...s,
         byDevice: mergeReading(s.byDevice, reading, Date.now()),
-        lastSeen: { ...s.lastSeen, [reading.device_id]: reading },
+        lastSeen: newestOf(s.lastSeen, { [reading.device_id]: reading }),
         updatedAt: new Date(),
       }));
     });
@@ -106,6 +127,8 @@ export function useLiveReadings(domain: Domain): LiveReadings {
     return () => {
       cancelled = true;
       stopPolling();
+      clearInterval(trimTimer);
+      if (retryTimer) clearTimeout(retryTimer);
       client.end(true);
     };
   }, [domain]);

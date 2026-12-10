@@ -8,7 +8,6 @@ reviewed_by: See PR approvals
 ---
 
 ## What changed
-Reviewed each phase in the browser; tested API down, broker port blocked, silent sensors, the flood banner and the admin season with my token; asked for the design changes listed above.
 
 `web/` is now a working dashboard for AMA officials, built on the team's real pipeline (simulator → broker → bridge → TimescaleDB → API):
 
@@ -20,7 +19,8 @@ Reviewed each phase in the browser; tested API down, broker port blocked, silent
 - **Honest failure states:** API down (amber note if live data still arrives, red banner if nothing can), silent sensors (last value greyed with "30 h ago"), no data in the last hour (when the last reading was).
 - **Weather corner:** Makola's weather from Open-Meteo as a small animated sky, with when rain is likely.
 - Light and dark themes (sunrise/sunset toggle), Perfect's design system (#17), Accra time throughout.
-- 36 unit tests (Vitest) for the rules: levels, trend, smoothing, merging, stale data, tab choice, weather, token clean-up.
+- 39 unit tests (Vitest) for the rules: levels, trend, smoothing, merging, stale data, tab choice, weather, token clean-up.
+- **After Joseph's review (9 Dec):** in live mode a failed API call is retried every 5 s, so the "API unreachable" note clears and the hour's history loads; every device is trimmed to the last hour every 30 s, so a silent sensor ages out and "No readings in the last hour" can show; API replies are merged by `(device_id, ts)` instead of replacing the data, so newer live readings survive. `npm test`, a `web` CI job (`npm ci && npm test && npm run build`), and `web/README.md` with the `VITE_*` settings (`https`/`wss` on AWS).
 
 ## Why
 
@@ -52,7 +52,7 @@ Evidence in `evidence/lab12/`: `23-live-chart.png`, `23-live-chart-air.png`, `23
 - **Tools:** Codex (scaffold, 24 Nov); Claude Code (everything after).
 - **What it did:** Claude Code proposed designs and options, wrote the plan, the decision files and all the code and tests in `web/src`, ran the checks, and set up local test data (a TEST flood alert, since removed). Elise chose every option, reviewed each phase in the browser and asked for most of the design changes: calmer type, the sky toggle, the worst-first list and focus chart, place names without numbers, shorter summary, showing stale readings, the seasonal default, the shared admin season, the weather corner and the stricter rain rule.
 - **Prompts / session summary:** phased build (A live chart, B WebSockets, C admin season, D weather, E evidence) with a review and go-ahead after each; decisions logged in Elise's decision journal and in `decisions/23-*`.
-- **What the person checked or changed:**
+- **What the person checked or changed:** Reviewed each phase in the browser; tested API down, broker port blocked, silent sensors, the flood banner and the admin season with my token; asked for the design changes listed above.
 
 ## Decisions made
 

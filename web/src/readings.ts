@@ -5,16 +5,47 @@ export const WINDOW_MS = 60 * 60 * 1000; // the chart shows one hour
 
 export type ByDevice = Record<string, Reading[]>;
 
-// Add one live reading: ignore repeats (MQTT QoS 1 can deliver twice; the contract's key is (device_id, ts)),
-// keep each device's list in time order, and drop anything older than the one-hour window.
-export function mergeReading(byDevice: ByDevice, reading: Reading, now: number): ByDevice {
-  const existing = byDevice[reading.device_id] ?? [];
-  if (existing.some((r) => r.ts === reading.ts)) return byDevice;
+// Drop every device's readings older than the one-hour window, so a sensor that went silent ages out of the chart
+// (and "No readings in the last hour" can show). Devices left with nothing keep an empty list.
+export function trimAll(byDevice: ByDevice, now: number): ByDevice {
   const cutoff = now - WINDOW_MS;
-  const updated = [...existing, reading]
-    .filter((r) => Date.parse(r.ts) >= cutoff)
-    .sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
-  return { ...byDevice, [reading.device_id]: updated };
+  let changed = false;
+  const out: ByDevice = {};
+  for (const [id, readings] of Object.entries(byDevice)) {
+    const kept = readings.filter((r) => Date.parse(r.ts) >= cutoff);
+    if (kept.length !== readings.length) changed = true;
+    out[id] = kept;
+  }
+  return changed ? out : byDevice;
+}
+
+// Add readings, from a live push or an API reply: ignore repeats (MQTT QoS 1 can deliver twice, and an API reply
+// overlaps what was pushed; the contract's key is (device_id, ts)), keep each device in time order, trim the window.
+// Merging, never replacing, means a slow API reply can't wipe newer live readings.
+export function mergeReadings(byDevice: ByDevice, incoming: Reading[], now: number): ByDevice {
+  const out: ByDevice = { ...byDevice };
+  for (const reading of incoming) {
+    const existing = out[reading.device_id] ?? [];
+    if (existing.some((r) => r.ts === reading.ts)) continue;
+    out[reading.device_id] = [...existing, reading];
+  }
+  for (const id of Object.keys(out)) {
+    if (out[id] !== byDevice[id]) out[id] = [...out[id]].sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
+  }
+  return trimAll(out, now);
+}
+
+// Newest reading per device from two maps (an API reply can be older than a reading pushed meanwhile).
+export function newestOf(a: Record<string, Reading>, b: Record<string, Reading>): Record<string, Reading> {
+  const out = { ...a };
+  for (const [id, r] of Object.entries(b)) {
+    if (!out[id] || Date.parse(r.ts) > Date.parse(out[id].ts)) out[id] = r;
+  }
+  return out;
+}
+
+export function mergeReading(byDevice: ByDevice, reading: Reading, now: number): ByDevice {
+  return mergeReadings(byDevice, [reading], now);
 }
 
 // Average of the readings in the 5 minutes up to each reading, so one-minute noise doesn't hide the trend.
