@@ -8,5 +8,6 @@
 - [`privacy.md`](privacy.md): who owns the data, what we never collect, how a neighbourhood switches its sensors off (#40).
 - [`50-research-proposal-aiops.md`](50-research-proposal-aiops.md): research proposal on AI-enabled cloud operations, built on failures our fixed rules missed (#50).
 - [`what-if-test-report.md`](what-if-test-report.md): Lab 14 Part A, the flood warning line replayed at lower levels (#45).
+- [`43-inclusion-check.md`](43-inclusion-check.md): who the app and sensor plan leave out, with measurements and recommendations (#43).
 
 More arrives through issues labelled `area:docs`; see [`plans/`](../plans/README.md).

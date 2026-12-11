@@ -1,0 +1,71 @@
+=============== BEFORE: latest app (main + #34 + #41 branches), before the two fixes ===============
+# #43 audit of the built citizen app, 2026-12-05T23:24:53.975Z
+# Emulated in desktop Chrome with sample data. Not a real phone, not a real network.
+
+## 1. First visit on a slow network and slow phone (emulated: 400 kbit/s, 400 ms, CPU /6)
+as shipped          : readings on screen after 3.1 s; downloaded app 84 KB, fonts 24 KB
+Google Fonts blocked: readings on screen after 2.8 s; downloaded app 84 KB, fonts 0 KB
+
+## 2. Opening the app with the server gone (after N visits with it up)
+after 1 visit(s): BROKEN: page loads but the app does not start (blank screen)
+after 2 visit(s): app opens
+
+## 3. 320 px wide screen, normal and 200% text: sideways overflow and touch targets under 44 px
+text 100% home  : overflow 0px; small targets: none
+text 100% alerts: overflow 0px; small targets: none
+text 100% report: overflow 0px; small targets: none
+text 200% home  : overflow 0px; small targets: button "Refresh readings" 32x44
+text 200% alerts: overflow 0px; small targets: button "Refresh readings" 32x44
+text 200% report: overflow 0px; small targets: button "Refresh readings" 32x44
+
+## 4. Languages
+page language declared: en
+language switcher in the app: no
+
+=============== AFTER: the same app with this PR's two fixes ===============
+# #43 audit of the built citizen app, 2026-12-05T23:29:12.134Z
+# Emulated in desktop Chrome with sample data. Not a real phone, not a real network.
+
+## 1. First visit on a slow network and slow phone (emulated: 400 kbit/s, 400 ms, CPU /6)
+as shipped          : readings on screen after 2.9 s; downloaded app 84 KB, fonts 24 KB
+Google Fonts blocked: readings on screen after 2.8 s; downloaded app 84 KB, fonts 0 KB
+
+## 2. Opening the app with the server gone (after N visits with it up)
+after 1 visit(s): app opens
+after 2 visit(s): app opens
+
+## 3. 320 px wide screen, normal and 200% text: sideways overflow and touch targets under 44 px
+text 100% home  : overflow 0px; small targets: none
+text 100% alerts: overflow 0px; small targets: none
+text 100% report: overflow 0px; small targets: none
+text 200% home  : overflow 0px; small targets: none
+text 200% alerts: overflow 0px; small targets: none
+text 200% report: overflow 0px; small targets: none
+
+## 4. Languages
+page language declared: en
+language switcher in the app: no
+
+=============== THIS BRANCH (main + this PR; #34 and #41 not merged yet) ===============
+# #43 audit of the built citizen app, 2026-12-05T23:28:26.415Z
+# Emulated in desktop Chrome with sample data. Not a real phone, not a real network.
+
+## 1. First visit on a slow network and slow phone (emulated: 400 kbit/s, 400 ms, CPU /6)
+as shipped          : readings on screen after 2.9 s; downloaded app 79 KB, fonts 24 KB
+Google Fonts blocked: readings on screen after 2.7 s; downloaded app 79 KB, fonts 0 KB
+
+## 2. Opening the app with the server gone (after N visits with it up)
+after 1 visit(s): app opens
+after 2 visit(s): app opens
+
+## 3. 320 px wide screen, normal and 200% text: sideways overflow and touch targets under 44 px
+text 100% home  : overflow 0px; small targets: none
+text 100% alerts: overflow 0px; small targets: none
+text 100% report: not in this build
+text 200% home  : overflow 0px; small targets: none
+text 200% alerts: overflow 0px; small targets: none
+text 200% report: not in this build
+
+## 4. Languages
+page language declared: en
+language switcher in the app: no
