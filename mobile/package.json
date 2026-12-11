@@ -5,6 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:live": "vite",
+    "dev:sample": "VITE_API_URL= vite",
+    "backend:up": "bash scripts/backend.sh up",
+    "backend:sim": "bash scripts/backend.sh sim",
+    "backend:down": "bash scripts/backend.sh down",
+    "backend:status": "bash scripts/backend.sh status",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",

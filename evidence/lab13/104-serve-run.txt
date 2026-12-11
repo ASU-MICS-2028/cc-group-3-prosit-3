@@ -1,0 +1,36 @@
+== Build the image (Dockerfile now copies ml/pm25.py and ml/models/)
+smartcity:local  606MB
+scikit-learn 1.7.2 in the image
+
+== The API container from that image
+API on http://localhost:8000, PM2.5 forecast: pm25-hgb-v2
+
+== Latest real hours for aq-madina-001 (the forecast starts after the newest one)
+2026-12-01 23:00:00+00 | 15.5
+2026-12-01 22:00:00+00 | 15.0
+2026-12-01 21:00:00+00 | 24.2
+
+$ curl "/predictions/pm25?station=aq-madina-001&horizon_h=48"
+model_version: pm25-hgb-v2
+  2026-12-02T00:00:00Z 16.2
+  2026-12-02T01:00:00Z 16.7
+  2026-12-02T02:00:00Z 15.7
+  2026-12-02T03:00:00Z 17.7
+  2026-12-02T04:00:00Z 21.1
+  2026-12-02T05:00:00Z 35.6
+  ... 48 points
+
+== Fallback: the same image with an empty ml/models (host port 8001) serves the naive baseline
+API on http://localhost:8000, PM2.5 forecast: naive-seasonal-24h
+model_version: naive-seasonal-24h
+  2026-12-02T00:00:00Z 20.6
+  2026-12-02T01:00:00Z 18.8
+  2026-12-02T02:00:00Z 15.5
+  2026-12-02T03:00:00Z 16.7
+  2026-12-02T04:00:00Z 21.3
+  2026-12-02T05:00:00Z 32.8
+  ... 48 points
+
+== Every point served in this run is logged with the version that made it (for the drift log, #32)
+pm25-hgb-v2 | 48
+naive-seasonal-24h | 48

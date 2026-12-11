@@ -117,3 +117,67 @@ button:disabled {
   opacity: 0.6;
   cursor: default;
 }
+
+/* Report screen */
+fieldset.field {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+fieldset.field legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+}
+.reports {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+.reports li {
+  display: grid;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--glass-edge);
+}
+.reports li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.report-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.report-text {
+  margin: 0;
+}
+.reports code {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.note {
+  margin: 0;
+  color: var(--warn);
+}
+
+/* Two-column choice buttons (report category, location): an icon beside the label, so long labels fit at 320 px */
+.options.two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.options.two-col .option {
+  grid-auto-flow: column;
+  justify-content: start;
+  align-items: center;
+  text-align: left;
+  min-height: 56px;
+}
+
+/* The dial's arc leaves its bottom quarter empty; pull the text up into it */
+.card .dial {
+  margin-bottom: -14%;
+}

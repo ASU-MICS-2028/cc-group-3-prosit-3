@@ -116,6 +116,16 @@ def run(ticks, speed, start, rng, publish):
             time.sleep(TICK_S / speed)
 
 
+def start_time(now, ticks, speed):
+    """When the run's first reading is stamped. A run faster than real time (#115) replays the
+    last `ticks` of city so it ends at `now`; it never publishes readings dated in the future."""
+    if speed == 0 or speed > 1:
+        if ticks is None:
+            raise SystemExit("a run faster than real time needs --ticks, so its readings end now instead of in the future")
+        return now - timedelta(seconds=TICK_S * ticks)
+    return now
+
+
 def load_passwords(path):
     """username -> password from ingest/devices.py's CSV; {} if missing, and the broker then refuses the device."""
     try:
@@ -171,7 +181,7 @@ def main():
                     help="per-device passwords from ingest/devices.py init")
     a = ap.parse_args()
     rng = random.Random(a.seed)
-    start = datetime.now(timezone.utc).replace(microsecond=0)
+    start = start_time(datetime.now(timezone.utc).replace(microsecond=0), a.ticks, a.speed)
     if a.dry_run:
         run(a.ticks, a.speed, start, rng, lambda dev, r: print(topic(dev), json.dumps(r), flush=True))
         return 0

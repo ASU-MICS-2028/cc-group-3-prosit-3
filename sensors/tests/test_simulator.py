@@ -7,7 +7,7 @@ import random
 import re
 import sys
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import jsonschema
@@ -66,3 +66,24 @@ class Simulator(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StartTime(unittest.TestCase):
+    """#115: a fast run must not publish readings dated in the future."""
+    NOW = datetime(2026, 12, 10, 12, tzinfo=timezone.utc)
+
+    def test_real_time_starts_now(self):
+        self.assertEqual(simulator.start_time(self.NOW, None, 1.0), self.NOW)
+
+    def test_fast_run_ends_now(self):
+        start = simulator.start_time(self.NOW, 8640, 600)
+        self.assertEqual(start, self.NOW - timedelta(days=1))
+        out = simulate(ticks=8640, start=start)
+        latest = max(datetime.strptime(r["ts"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) for _, r in out)
+        self.assertLess(latest, self.NOW)
+
+    def test_fast_run_without_ticks_is_refused(self):
+        with self.assertRaises(SystemExit):
+            simulator.start_time(self.NOW, None, 60)
+        with self.assertRaises(SystemExit):
+            simulator.start_time(self.NOW, None, 0)

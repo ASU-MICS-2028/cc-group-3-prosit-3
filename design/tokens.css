@@ -4,6 +4,7 @@
    page can show a light screen next to a dark one. Contrast of every pair is checked by design/check_contrast.py. */
 
 :root, [data-theme="light"] {
+  color-scheme: light;      /* native controls (select lists, scrollbars) match the theme */
   --bg: #ebe8e3;
   --surface: #f6f4f1;
   --surface-2: #e2ded7;
@@ -37,6 +38,7 @@
 
 /* dark theme */
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #302f2c;
   --surface: #3b3a36;
   --surface-2: #494742;

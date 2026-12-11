@@ -22,6 +22,16 @@ npm run dev
 
 With `VITE_API_URL` empty the app shows built-in sample data and says "Sample data" on screen.
 
+## Shortcuts
+
+| Command                                   | What it does                                                                                                                        |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev:sample`                      | The app with built-in sample data; no backend needed                                                                                |
+| `npm run backend:up`                      | Start the local backend (broker, database, bridge, API, alerts); needs Docker/OrbStack and the one-time setup in `ingest/README.md` |
+| `npm run backend:sim`                     | Start the simulated sensors                                                                                                         |
+| `npm run dev:live`                        | The app against the local backend                                                                                                   |
+| `npm run backend:status` / `backend:down` | See what's running / stop it all                                                                                                    |
+
 ## Check it
 
 ```bash
@@ -43,7 +53,18 @@ npm run build               # static files in dist/, ready for any web host
 | Items that don't match the contract                       | Left out, with "1 item from the server didn't look right"                                       |
 | No sensor of a kind in the neighbourhood                  | "No drain sensor in Jamestown yet"                                                              |
 
-- Installable to the home screen; `public/sw.js` keeps the app shell so it opens without a network.
+- Installable to the home screen; `public/sw.js` saves the page and its scripts and styles on the first visit, so it opens without a network ([inclusion check](../docs/43-inclusion-check.md), #43).
+
+## Reporting a problem (#34)
+
+The **+** button opens the Report screen: what it's about (flooding, waste, air, something else), what you see (up to 1,000 characters), and where.
+
+- **Where:** "Use my location" asks the phone only when tapped, for that one report (rounded to about 11 m). Or "Use <neighbourhood>" sends the neighbourhood's approximate centre. Only the category, description and that one location are sent (`CitizenReport` in the contract); no name, number or history.
+- **Saved first, sent after:** every report goes into an outbox on the phone, then `POST /reports`. Waiting reports are sent when the phone comes back online, when the app opens, every minute while it's open, or with "Send now", from any screen.
+- **My reports** shows each one as _Waiting to send_, _Sent_ (with the report number AMA needs to delete it, #40), or _Not accepted_ (with the server's reason; not retried).
+- **No photos yet:** the API only accepts a photo link and has nowhere to upload one.
+
+Live check against a running API: `bash evidence/lab13/34-live-run.sh` (sends, queues while the API is stopped, resends, and shows a refusal).
 
 ## Layout
 
@@ -51,10 +72,11 @@ npm run build               # static files in dist/, ready for any web host
 src/
   config.ts          settings and numbers shared with the backend (each says where it comes from)
   api/               types, contract checks, HTTP, the saved copy, sample data, loadSnapshot()
+  reports/           report checks, the outbox, sendReport()
   lib/               small helpers: time, neighbourhood names
-  hooks/             useSnapshot (load + refresh), useNeighbourhood, useNow
+  hooks/             useSnapshot (load + refresh), useNeighbourhood, useNow, useOutbox, useLocation
   components/        Dial, DrainGauge, AlertCard, StatusBar, …
-  screens/           HomeScreen, AlertsScreen
+  screens/           HomeScreen, AlertsScreen, ReportScreen
   styles/app.css     app layout only; colours and components come from ../design
   test/fixtures.ts   shared test data and fake fetch / storage
 ```
@@ -63,7 +85,7 @@ Tests sit next to the code they test (`*.test.ts`). The contract test reads `con
 
 ## Not yet
 
-- Reporting an issue (#34), questioning an alert (#41), languages (#43).
-- "Use my location": you pick a neighbourhood instead.
+- Questioning an alert (#41), languages (#43).
+- Photos on reports (needs an upload endpoint in the API).
 - Hosting: the build is static files; where they go is Eugene's call.
 - Not tested on a real low-end phone.

@@ -50,7 +50,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#22](22-l12-storage.md) — Time-series storage and hourly rollup — Joseph — done
 
-- [#23](23-l12-web-shell.md) — AMA web dashboard shell with live chart (L12-D) — Elise — stub
+- [#23](23-l12-web-shell.md) — AMA web dashboard shell with live chart (L12-D) — Elise — done
 
 - [#24](24-l12-mobile-shell.md) — Citizen mobile app shell with live readings (L12-D) — Perfect — in progress
 
@@ -60,7 +60,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#27](27-report-edge-paper.md) — Weekly report: edge/IoT paper review (1,000 words) — Perfect — in progress
 
-- [#28](28-deploy-ingest.md) — Deploy broker and bridge to AWS — Eugene — stub
+- [#28](28-deploy-ingest.md) — Deploy broker and bridge to AWS — Eugene — done
 
 - [#29](29-deploy-db.md) — Deploy time-series DB to AWS — Eugene — done
 
@@ -68,11 +68,11 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#31](31-l13-prediction-api.md) — Prediction API endpoint (L13-D) — Joseph — done
 
-- [#32](32-l13-drift-log.md) — Drift log: predictions vs later actuals (L13-E) — Elise — stub
+- [#32](32-l13-drift-log.md) — Drift log: predictions vs later actuals (L13-E) — Elise — done
 
-- [#33](33-waste-routes.md) — Waste fill-rate prediction and collection routes — Elise — stub
+- [#33](33-waste-routes.md) — Waste fill-rate prediction and collection routes — Elise — done
 
-- [#34](34-citizen-reports.md) — Citizen issue reporting in the mobile app — Perfect — stub
+- [#34](34-citizen-reports.md) — Citizen issue reporting in the mobile app — Perfect — in progress
 
 - [#35](35-deploy-api-web.md) — Deploy API and web dashboard to AWS — Eugene — stub
 
@@ -80,27 +80,27 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#37](37-report-ml-justification.md) — Weekly report: ML component justification (500 words) — Elise — stub
 
-- [#38](38-open-data.md) — Open data endpoint and portal page — Elise — stub
+- [#38](38-open-data.md) — Open data endpoint and portal page — Joseph — done
 
 - [#39](39-sdg11-view.md) — SDG 11 dashboard view — Elise — stub
 
 - [#40](40-community-privacy.md) — Community: privacy and data-ownership note — Joseph — done
 
-- [#41](41-community-question-ai.md) — Community: citizens can see and question an AI alert or route — Perfect — stub
+- [#41](41-community-question-ai.md) — Community: citizens can see and question an AI alert or route — Perfect — in progress
 
-- [#42](42-community-open-data-rule.md) — Community: open data "non-sensitive only" rule — Elise — stub
+- [#42](42-community-open-data-rule.md) — Community: open data "non-sensitive only" rule — Elise — done
 
-- [#43](43-community-inclusion.md) — Community: inclusion for informal settlements and low-end phones — Perfect — stub
+- [#43](43-community-inclusion.md) — Community: inclusion for informal settlements and low-end phones — Perfect — in progress
 
 - [#44](44-community-stakeholder.md) — Community: stakeholder session and what changed — Eugene — stub
 
 - [#45](45-l14-advanced-feature.md) — Advanced feature test: what-if replay of the flood warning line (L14-A) — Joseph — done
 
-- [#46](46-l14-integration.md) — Capstone integration design (L14-B) — Elise — stub
+- [#46](46-l14-integration.md) — Capstone integration design (L14-B) — Elise (drafted by Joseph) — in review
 
-- [#47](47-l14-architecture-doc.md) — Consolidated architecture document (L14-C) — Joseph — stub
+- [#47](47-l14-architecture-doc.md) — Consolidated architecture document — Joseph — in progress
 
-- [#48](48-l14-presentation.md) — Presentation and backup demo video (L14-D) — Perfect — stub
+- [#48](48-l14-presentation.md) — Presentation and backup demo video (L14-D) — Joseph — in progress
 
 - [#49](49-l14-decommission.md) — Decommissioning plan with owner and date (L14-E) — Eugene — done
 
@@ -186,7 +186,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #90 -->
 
-- [#91](91-broker-tls-wss.md) — Broker on AWS: repo config, TLS on 8883, wss:// on 9001 — Eugene — in progress
+- [#91](91-broker-tls-wss.md) — Broker on AWS: repo config, TLS on 8883, wss:// on 9001 — Eugene — done
 
 - [#92](92-terraform-hardening.md) — Terraform hardening: TimescaleDB in data subnets, pinned image tag — Eugene — done
 
@@ -196,7 +196,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #95 -->
 
-<!-- #96 -->
+- [#96](96-alert-flags-api.md) — Alert flags in the API: POST /alerts/{id}/flags and GET /alert-flags — Joseph — done
 
 <!-- #97 -->
 
@@ -212,7 +212,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #103 -->
 
-<!-- #104 -->
+- [#104](104-serve-pm25-model.md) — Serve the PM2.5 model from /predictions/pm25 — Joseph — done
 
 <!-- #105 -->
 
@@ -220,7 +220,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #107 -->
 
-<!-- #108 -->
+- [#108](108-open-data-contract.md) — Contract: /open-data follows the open data rule, plus a public page — Joseph — done
 
 <!-- #109 -->
 
@@ -234,7 +234,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #114 -->
 
-<!-- #115 -->
+- [#115](115-simulator-no-future-readings.md) — Simulator never publishes readings dated in the future — Joseph — done
 
 <!-- #116 -->
 
