@@ -248,7 +248,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #121 -->
 
-<!-- #122 -->
+- [#122](122-teardown-19-dec.md) — Final teardown moves to Sat 19 Dec; presentation expected 14–16 Dec — Joseph
 
 <!-- #123 -->
 
