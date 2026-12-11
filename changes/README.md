@@ -72,7 +72,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#33 — Bin fill prediction and the shortest collection round trip](33-waste-routes.md)
 
-<!-- #34 -->
+- [#34](34-citizen-reports.md) — Residents report problems from the app, offline first — Perfect
 
 <!-- #35 -->
 

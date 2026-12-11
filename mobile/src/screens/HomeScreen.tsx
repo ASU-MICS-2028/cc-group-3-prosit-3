@@ -47,8 +47,8 @@ function AirCard({ reading, place, now }: CardProps) {
         <>
           <Dial value={reading.value} max={PM25_SCALE_MAX} unit="PM2.5 µg/m³" label="Fine dust (PM2.5)" />
           <p className="muted center">
-            {reading.value > WHO_PM25_24H ? 'Above' : 'Within'} the WHO daily guideline of {WHO_PM25_24H}{' '}
-            µg/m³.
+            {reading.value > WHO_PM25_24H ? 'Above' : 'Within'} the WHO daily guideline of {WHO_PM25_24H}
+            &nbsp;µg/m³.
           </p>
           <Freshness ts={reading.ts} now={now} />
         </>

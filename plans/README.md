@@ -72,7 +72,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#33](33-waste-routes.md) — Waste fill-rate prediction and collection routes — Elise — done
 
-- [#34](34-citizen-reports.md) — Citizen issue reporting in the mobile app — Perfect — stub
+- [#34](34-citizen-reports.md) — Citizen issue reporting in the mobile app — Perfect — in progress
 
 - [#35](35-deploy-api-web.md) — Deploy API and web dashboard to AWS — Eugene — stub
 

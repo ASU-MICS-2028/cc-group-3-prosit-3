@@ -1,13 +1,16 @@
-export type Screen = 'home' | 'alerts';
+export type Screen = 'home' | 'alerts' | 'report';
 
 interface BottomNavProps {
   current: Screen;
   openAlerts: number;
+  waitingReports: number;
   onNavigate: (screen: Screen) => void;
 }
 
-export function BottomNav({ current, openAlerts, onNavigate }: BottomNavProps) {
+export function BottomNav({ current, openAlerts, waitingReports, onNavigate }: BottomNavProps) {
   const alertsLabel = openAlerts > 0 ? `Alerts, ${openAlerts} open` : 'Alerts';
+  const reportLabel =
+    waitingReports > 0 ? `Report a problem, ${waitingReports} waiting to send` : 'Report a problem';
 
   return (
     <nav className="nav" aria-label="Main">
@@ -17,6 +20,12 @@ export function BottomNav({ current, openAlerts, onNavigate }: BottomNavProps) {
         icon="i-bell"
         active={current === 'alerts'}
         onClick={() => onNavigate('alerts')}
+      />
+      <NavButton
+        label={reportLabel}
+        icon="i-plus"
+        active={current === 'report'}
+        onClick={() => onNavigate('report')}
       />
     </nav>
   );
