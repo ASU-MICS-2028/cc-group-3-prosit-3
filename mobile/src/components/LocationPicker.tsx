@@ -68,7 +68,10 @@ export function LocationPicker({
       </div>
       {phone.status === 'failed' && <p className="error">{phone.message}</p>}
       {value && <p className="hint">Sending: {value.label}.</p>}
-      <p className="hint">Only this one location is sent with the report. It isn&apos;t tracked or kept.</p>
+      <p className="hint">
+        Only this one location is sent with the report. It isn&apos;t tracked, and once the report is sent
+        this phone forgets it.
+      </p>
       {error && <p className="error">{error}</p>}
     </fieldset>
   );

@@ -1,6 +1,6 @@
 /** Sends one waiting report with POST /reports and says what happened to it. */
 import { ApiError, requestJson } from '../api/http';
-import type { OutboxItem } from './outbox';
+import { sentFrom, type OutboxItem } from './outbox';
 
 export interface SendOptions {
   /** Base URL of the API. Empty: sample mode, nothing is sent. */
@@ -30,14 +30,15 @@ export async function sendReport(item: Waiting, options: SendOptions): Promise<O
       body: item.report,
       timeoutMs: options.timeoutMs,
     });
-    return { ...withoutError(item), status: 'sent', id: reportId(body), sentAt: now.toISOString() };
+    const id = reportId(body);
+    if (!id) {
+      // A 2xx without the API's {"id"} may be a Wi-Fi login page, not our server: keep the report.
+      return { ...item, lastError: 'The answer did not look like the city server. It will be tried again.' };
+    }
+    return sentFrom(item, id, now.toISOString());
   } catch (error) {
     if (!(error instanceof ApiError)) {
       return { ...item, lastError: 'Something went wrong. It will be tried again.' };
-    }
-    if (error.status !== undefined && error.status < 300) {
-      // Stored, but the answer couldn't be read: sending again would make a duplicate.
-      return { ...withoutError(item), status: 'sent', id: 'unknown', sentAt: now.toISOString() };
     }
     if (error.retryable) {
       return { ...item, lastError: error.message };
@@ -47,12 +48,12 @@ export async function sendReport(item: Waiting, options: SendOptions): Promise<O
   }
 }
 
-/** The API answers 201 {"id": "..."}. An answer without one still means the report was stored. */
-function reportId(body: unknown): string {
+/** The API answers 201 {"id": "..."}. Anything else is not proof the report was stored. */
+function reportId(body: unknown): string | undefined {
   if (typeof body === 'object' && body !== null && 'id' in body && typeof body.id === 'string') {
-    return body.id;
+    return body.id || undefined;
   }
-  return 'unknown';
+  return undefined;
 }
 
 function withoutError(item: Waiting) {

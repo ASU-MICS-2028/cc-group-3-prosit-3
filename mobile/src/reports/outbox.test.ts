@@ -41,7 +41,14 @@ describe('outbox storage', () => {
   it('replaces one item and lists the waiting ones', () => {
     const a = waitingItem();
     const b = { ...waitingItem(), localId: 'b' };
-    const sent: OutboxItem = { ...a, status: 'sent', id: '42', sentAt: NOW.toISOString() };
+    const sent: OutboxItem = {
+      localId: a.localId,
+      category: 'waste',
+      createdAt: a.createdAt,
+      status: 'sent',
+      id: '42',
+      sentAt: NOW.toISOString(),
+    };
 
     const items = replaceItem([a, b], sent);
 
@@ -96,12 +103,60 @@ describe('sendReport', () => {
     expect(result).toMatchObject({ reason: expect.stringContaining('is not one of') });
   });
 
-  it('counts a stored report with an unreadable answer as sent, so it is not sent twice', async () => {
-    const fetchFn = fakeFetch({ '/reports': () => new Response('not json', { status: 201 }) });
+  it('keeps a report waiting when the answer is not the city server (a Wi-Fi login page answers 200 with HTML)', async () => {
+    const fetchFn = fakeFetch({ '/reports': () => new Response('<html>Log in</html>', { status: 200 }) });
 
     const result = await sendReport(waitingItem(), options({ fetchFn }));
 
-    expect(result).toMatchObject({ status: 'sent', id: 'unknown' });
+    expect(result.status).toBe('waiting');
+  });
+
+  it('keeps a report waiting when the answer is JSON but has no id', async () => {
+    const fetchFn = fakeFetch({ '/reports': respondJson({ ok: true }, 200) });
+
+    expect((await sendReport(waitingItem(), options({ fetchFn }))).status).toBe('waiting');
+  });
+
+  it.each([401, 403, 404, 408])(
+    'keeps a report waiting on a %i, which can come from a proxy or wrong address',
+    async (status) => {
+      const fetchFn = fakeFetch({ '/reports': respondJson({ error: 'nope' }, status) });
+
+      expect((await sendReport(waitingItem(), options({ fetchFn }))).status).toBe('waiting');
+    },
+  );
+
+  it.each([413, 422])('refuses a report on a %i', async (status) => {
+    const fetchFn = fakeFetch({ '/reports': respondJson({ error: 'too much' }, status) });
+
+    expect((await sendReport(waitingItem(), options({ fetchFn }))).status).toBe('refused');
+  });
+
+  it('forgets the text and location of a report once it is sent', async () => {
+    const fetchFn = fakeFetch({ '/reports': respondJson({ id: '17' }, 201) });
+
+    const result = await sendReport(waitingItem(), options({ fetchFn }));
+
+    expect(result).toEqual({
+      localId: expect.any(String),
+      category: 'waste',
+      createdAt: NOW.toISOString(),
+      status: 'sent',
+      id: '17',
+      sentAt: NOW.toISOString(),
+    });
+    expect(JSON.stringify(result)).not.toContain('Bin overflowing');
+  });
+
+  it('cleans sent reports saved by an older version of the app', () => {
+    const store = memoryStore();
+    const old = { ...waitingItem(), status: 'sent', id: '9', sentAt: NOW.toISOString() };
+    store.setItem('smartcity:outbox', JSON.stringify([old]));
+
+    const [item] = readOutbox(store);
+
+    expect(JSON.stringify(item)).not.toContain('Bin overflowing');
+    expect(item).toMatchObject({ status: 'sent', id: '9', category: 'waste' });
   });
 
   it('sends nothing in sample mode and says why', async () => {
