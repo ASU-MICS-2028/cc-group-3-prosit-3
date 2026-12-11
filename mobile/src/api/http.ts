@@ -1,5 +1,8 @@
 /** JSON requests to the API, turning every way they can fail into one message a resident understands. */
 
+/** Statuses that mean the server read the request and said no to its content. */
+const REPORT_REFUSED = [400, 413, 422];
+
 export class ApiError extends Error {
   override name = 'ApiError';
 
@@ -15,9 +18,12 @@ export class ApiError extends Error {
     super(message);
   }
 
-  /** True when trying again later might work: no answer, timeout, or a server-side (5xx) problem. */
+  /**
+   * True when trying again later might work. Only 400, 413 and 422 mean "this report itself is wrong";
+   * a 401, 403, 404 or 408 can come from a proxy or a wrong API address, so those are tried again.
+   */
   get retryable(): boolean {
-    return this.status === undefined || this.status >= 500 || this.status === 429;
+    return this.status === undefined || !REPORT_REFUSED.includes(this.status);
   }
 }
 
@@ -64,7 +70,7 @@ async function errorFor(response: Response): Promise<ApiError> {
   if (response.status === 503) {
     return new ApiError('The city server is up but its database is down.', 503, detail);
   }
-  if (response.status >= 400 && response.status < 500) {
+  if (REPORT_REFUSED.includes(response.status)) {
     return new ApiError('The city server did not accept this.', response.status, detail);
   }
   return new ApiError(
@@ -96,7 +102,7 @@ function toApiError(error: unknown): ApiError {
     return new ApiError("Can't reach the city server. Check your connection.");
   }
   if (error instanceof SyntaxError) {
-    return new ApiError('The city server sent something that is not readable.', 200);
+    return new ApiError('The city server sent something that is not readable.');
   }
   return new ApiError('Something went wrong talking to the city server.');
 }

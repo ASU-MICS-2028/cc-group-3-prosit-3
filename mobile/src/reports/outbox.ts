@@ -6,11 +6,15 @@ import type { KeyValueStore } from '../api/cache';
 import type { CitizenReport } from '../api/types';
 
 /** One queued item. `P` is what gets sent: a CitizenReport by default, or an AlertFlag payload. */
-export type OutboxItem<P = CitizenReport> = { localId: string; payload: P; createdAt: string } & (
-  | { status: 'waiting'; lastError?: string }
-  | { status: 'sent'; id: string; sentAt: string }
-  | { status: 'refused'; reason: string }
+export type OutboxItem<P = CitizenReport> = { localId: string; createdAt: string } & (
+  | { status: 'waiting'; payload: P; lastError?: string }
+  // Once sent, only what the resident needs to ask AMA to delete it is kept (see KeepWhenSent).
+  | { status: 'sent'; payload: Partial<P>; id: string; sentAt: string }
+  | { status: 'refused'; payload: P; reason: string }
 );
+
+/** What a sent item may keep on the phone: its id and category, never the text or the location. */
+export type KeepWhenSent<P> = (payload: P) => Partial<P>;
 
 export type WaitingItem<P = CitizenReport> = Extract<OutboxItem<P>, { status: 'waiting' }>;
 
@@ -26,10 +30,17 @@ export function newItem<P>(payload: P, now: Date): WaitingItem<P> {
   };
 }
 
-export function readOutbox<P>(store: KeyValueStore | null, key: string): OutboxItem<P>[] {
+export function readOutbox<P>(
+  store: KeyValueStore | null,
+  key: string,
+  keepWhenSent?: KeepWhenSent<P>,
+): OutboxItem<P>[] {
   try {
     const parsed: unknown = JSON.parse(store?.getItem(key) ?? '[]');
-    return Array.isArray(parsed) ? (parsed.filter(isOutboxItem) as OutboxItem<P>[]) : [];
+    if (!Array.isArray(parsed)) return [];
+    const items = parsed.filter(isOutboxItem) as OutboxItem<P>[];
+    // Also cleans items saved by an older version, which kept the text and location of sent ones.
+    return keepWhenSent ? items.map((item) => forget(item, keepWhenSent)) : items;
   } catch {
     return [];
   }
@@ -52,6 +63,10 @@ export function replaceItem<P>(items: OutboxItem<P>[], updated: OutboxItem<P>): 
 
 export const waiting = <P>(items: OutboxItem<P>[]) =>
   items.filter((item): item is WaitingItem<P> => item.status === 'waiting');
+
+function forget<P>(item: OutboxItem<P>, keep: KeepWhenSent<P>): OutboxItem<P> {
+  return item.status === 'sent' ? { ...item, payload: keep(item.payload as P) } : item;
+}
 
 function isOutboxItem(x: unknown): x is OutboxItem<unknown> {
   if (typeof x !== 'object' || x === null) return false;

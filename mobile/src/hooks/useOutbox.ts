@@ -8,6 +8,7 @@ import {
   replaceItem,
   waiting,
   writeOutbox,
+  type KeepWhenSent,
   type OutboxItem,
   type WaitingItem,
 } from '../reports/outbox';
@@ -15,6 +16,8 @@ import {
 /** What an outbox needs to know: where it is kept on the phone and how to send one item. Define it outside components. */
 export interface OutboxConfig<P> {
   storageKey: string;
+  /** What a sent item keeps; also applied to items saved by an older version. */
+  keepWhenSent: KeepWhenSent<P>;
   send: (item: WaitingItem<P>, options: SendOptions) => Promise<OutboxItem<P>>;
 }
 
@@ -31,8 +34,10 @@ export interface OutboxState<P> {
  * Keeps items on the phone and sends the waiting ones: right after one is made, when the app opens,
  * when the phone comes back online, and every OUTBOX_RETRY_MS while the app is open.
  */
-export function useOutbox<P>({ storageKey, send }: OutboxConfig<P>): OutboxState<P> {
-  const [items, setItems] = useState<OutboxItem<P>[]>(() => readOutbox<P>(browserStore(), storageKey));
+export function useOutbox<P>({ storageKey, send, keepWhenSent }: OutboxConfig<P>): OutboxState<P> {
+  const [items, setItems] = useState<OutboxItem<P>[]>(() =>
+    readOutbox<P>(browserStore(), storageKey, keepWhenSent),
+  );
   const [sending, setSending] = useState(false);
   const [saved, setSaved] = useState(true);
   const itemsRef = useRef(items);

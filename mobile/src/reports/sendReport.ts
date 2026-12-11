@@ -12,5 +12,11 @@ export function sendReport(
   item: WaitingItem<CitizenReport>,
   options: SendOptions,
 ): Promise<OutboxItem<CitizenReport>> {
-  return deliver(item, { ...options, path: '/reports', body: item.payload, noServerMessage: NO_SERVER });
+  return deliver(item, {
+    ...options,
+    path: '/reports',
+    body: item.payload,
+    noServerMessage: NO_SERVER,
+    keepWhenSent: ({ category }) => ({ category }),
+  });
 }

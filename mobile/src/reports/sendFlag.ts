@@ -24,6 +24,7 @@ export function sendFlag(
     path: `/alerts/${encodeURIComponent(alertId)}/flags`,
     body: comment ? { comment } : {}, // exactly the AlertFlag schema
     noServerMessage: NO_SERVER_FLAG,
+    keepWhenSent: ({ alertId }) => ({ alertId }),
     notFoundMessage: NOT_YET,
   });
 }

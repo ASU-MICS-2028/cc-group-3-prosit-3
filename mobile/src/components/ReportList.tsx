@@ -31,7 +31,7 @@ export function ReportList({ items, sending, now, onSendNow }: ReportListProps) 
               <strong>{categoryLabel(item)}</strong>
               <StatusBadge item={item} />
             </div>
-            <p className="report-text">{item.payload.description}</p>
+            {item.status !== 'sent' && <p className="report-text">{item.payload.description}</p>}
             <ReportDetail item={item} now={now} />
           </li>
         ))}
@@ -70,7 +70,8 @@ function ReportDetail({ item, now }: { item: OutboxItem; now: Date }) {
     return (
       <p className="muted small">
         Sent at {clockTime(item.sentAt)}. Report number: <code>{item.id}</code>. Give AMA this number if you
-        want the report deleted.
+        want the report deleted. This phone no longer keeps what you wrote or where you were. This phone no
+        longer keeps what you wrote or where you were.
       </p>
     );
   }
@@ -86,5 +87,6 @@ function ReportDetail({ item, now }: { item: OutboxItem; now: Date }) {
 }
 
 function categoryLabel(item: OutboxItem): string {
-  return CATEGORIES.find((c) => c.id === item.payload.category)?.label ?? item.payload.category;
+  const category = item.payload.category ?? 'other';
+  return CATEGORIES.find((c) => c.id === category)?.label ?? category;
 }
