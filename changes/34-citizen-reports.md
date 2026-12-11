@@ -33,7 +33,7 @@ Live (backend from `ingest/README.md` running): `bash evidence/lab13/34-live-run
 - **Tool:** Claude Code
 - **What it did:** wrote the plan, the Report screen, outbox, location choice, sending, tests and the live-run script, ran it against the API in Docker, and updated the README and this file.
 - **Prompts / session summary:** asked to continue with my next task after #24; Claude proposed #34 and the approach (outbox, per-report location, no photos until the API has an upload endpoint).
-- **What the person checked or changed:** (Perfect to complete: what you actually looked at or changed before approval)
+- **What the person checked or changed:** Perfect said they checked everything in this change before approval (told to Claude in the session on 11 Dec 2026). No specific changes were reported.
 
 ## Decisions made
 - none
