@@ -90,7 +90,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #42 -->
 
-<!-- #43 -->
+- [#43](43-community-inclusion.md) — Inclusion check; the app now opens offline after one visit — Perfect
 
 <!-- #44 -->
 
