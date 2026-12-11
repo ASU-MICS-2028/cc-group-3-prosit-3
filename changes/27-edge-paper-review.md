@@ -22,14 +22,14 @@ Read the review next to the paper (https://doi.org/10.1109/JIOT.2016.2579198) an
 
 ## AI use
 - **Tool:** Claude Code
-- **What it did:** fetched a copy of the paper, read it, **drafted the whole review**, including the weaknesses it argues (two identical references, the Boeing 787 figure against its cited title, no evaluation of its own) and the links to our pipeline; checked the quotes and sums. On 11 Dec, after review (#106), it **rewrote the review** in plainer, first-person wording with the same facts and numbers, and reworded the Boeing sentence to say plainly that the cited article was not read.
+- **What it did:** fetched a copy of the paper, read it, **drafted the whole review**, including the weaknesses it argues (two identical references, the Boeing 787 figure against its cited title, no evaluation of its own) and the links to our pipeline; checked the quotes and sums. On 11 Dec, after review (#106), it drafted the review. Perfect then **rewrote it in their own words** (told to Claude on 11 Dec); Claude only changed "Decision 20/34/41" to "#20/#34/#41" (they are issue numbers) and added the title and header line.
 - **Prompts / session summary:** asked to start #27; asked why we were doing it; then to continue.
-- **What the person checked or changed:** Perfect said they checked everything in this change before approval (told to Claude in the session on 11 Dec 2026). No specific changes were reported.
+- **What the person checked or changed:** Perfect said they checked everything in this change and rewrote the review in their own words (told to Claude in the session on 11 Dec 2026). No other specifics were reported.
 
 ## Decisions made
 - none
 
 ## Not done
-- The 11 Dec rewrite was done by Claude, not by Perfect. Perfect still needs to read the paper, edit the review so it is truly their own words, and say in the AI-use line what they changed.
+- The review is longer than the ~1,000 words the task asks for (about 2,000 with headings).
 - The sources the paper cites were not read; the Boeing point relies on the cited article's title only.
 - Submission to the course (needs a person).

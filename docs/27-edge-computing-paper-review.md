@@ -1,48 +1,116 @@
-# Weekly Report: Review of "Edge Computing: Vision and Challenges"
+# Weekly Report: Critical Review of Shi et al. (2016), "Edge Computing: Vision and Challenges"
 
 - **Issue:** #27 · **Owner:** Perfect Elorm Avugla (`PeaElorm`) · **Date:** 4 Dec 2026
 
-## What the paper argues
+## 1. What the Paper Argues
 
-Shi, Cao, Zhang, Li and Xu (2016) argue that data should be processed close to where it is created, instead of always travelling to a distant data centre. They give three reasons. Network capacity is not growing as fast as the data at the edge. Billions of IoT devices will create more data than can be sent to the cloud. And phones and sensors now produce data as well as consume it (Section II-A). They define the edge as "any computing and network resources along the path between data sources and cloud data centers" (II-B), so a home gateway or a phone counts as edge. They describe five uses: cloud offloading, video analytics, smart homes, smart cities and collaborative edge. They end with six open problems: programming, naming, data abstraction, service management, privacy and security, and how to measure success (latency, bandwidth, energy and cost).
+In *Edge Computing: Vision and Challenges*, Shi, Cao, Zhang, Li and Xu (2016) argue that data processing should increasingly take place closer to where data is generated rather than relying entirely on distant cloud data centres. They provide three main reasons for this shift. First, network capacity is not increasing at the same rate as the volume of data generated at the edge. Second, the growing number of IoT devices will produce data volumes that are increasingly difficult to transmit entirely to the cloud. Third, devices such as smartphones and sensors are no longer just consumers of information; they are also significant producers of data (Section II-A).
 
-## Strengths
+The authors define edge computing as "any computing and network resources along the path between data sources and cloud data centers" (Section II-B). I found this definition particularly useful because it does not limit edge computing to a specific device or location. It can include anything from a smartphone to a home gateway or other computing resources positioned between data sources and the cloud.
 
-I found the definition the most useful part. Edge is a path, not a place, so it fits any step between a sensor and the cloud. The problems section is honest about what nobody has solved. Naming things at city scale is "still an open problem" (IV-B). Data abstraction is a real trade-off: filter too much and applications go without, keep everything and storage costs grow (IV-C). Sensors with low batteries send poor data (IV-D). The privacy example stays in the mind: electricity or water readings can show that nobody is home (IV-E). The energy section also admits that sending work across several hops can use more energy than doing it locally. I also liked the collaborative edge idea (III-E). Each organisation keeps its data and shares only a defined service, which suits organisations that will not hand over raw data.
+The paper explores five application areas: cloud offloading, video analytics, smart homes, smart cities and collaborative edge computing. It concludes by identifying six outstanding challenges: programming, naming, data abstraction, service management, privacy and security, and performance evaluation. The authors emphasise that success should be assessed using factors such as latency, bandwidth, energy consumption and cost.
 
-## Weaknesses
+## 2. Strengths of the Paper
 
-**The paper tests nothing itself.** The numbers in favour of edge computing come from other people's work: face recognition falling from 900 to 169 ms, 30 to 40% less energy, and a 20 times speed-up (Section II-C, three other groups). The smart city section calls edge "an ideal platform" without a measurement.
+One of the paper's strongest contributions, in my view, is its broad definition of edge computing. By presenting the edge as a continuum of computing and network resources rather than a single physical location, the authors provide a flexible foundation for understanding how processing can be distributed across a system.
 
-**Some figures are weakly sourced.** References [10] and [11] are the same 2011 white paper. So the claims that 45% of IoT data will be handled at the edge by 2019, and that 50 billion devices will be online by 2020, rest on one source quoted twice. The paper also says a Boeing 787 makes "about 5 Gigabyte data ... every second", yet the article it cites is titled "Boeing 787s to Create Half a Terabyte of Data Per Flight". At 5 GB a second, one hour of flying is 18 TB, so both cannot be true. I checked this against the title only and did not read the cited article, so I cannot say which figure is wrong.
+I also appreciated the paper's discussion of unresolved challenges. Rather than presenting edge computing as a complete solution, the authors acknowledge several practical difficulties that still need attention. For example, naming devices and services at city scale remains an open problem (Section IV-B). Data abstraction also presents an interesting trade-off: filtering data too aggressively can deprive applications of useful information, while retaining everything increases storage requirements (Section IV-C).
 
-**The costs of edge get little attention.** The cost section looks at provider revenue. It does not cover the work of installing, updating and securing many small nodes, even though IV-E says they have few resources.
+The discussion of energy consumption is another strength. The authors recognise that distributing computation across multiple network hops can sometimes consume more energy than processing data locally. Similarly, their discussion of privacy illustrates how seemingly ordinary sensor readings, such as electricity or water consumption, can reveal whether someone is at home (Section IV-E). This demonstrates that the implications of collecting data extend beyond technical performance.
 
-**Cities get little space.** Homes get a layered design with an edge operating system (Fig. 3). The smart city section is three short points on data volume, latency and location (III-D), with no architecture.
+The collaborative edge computing model (Section III-E) was particularly interesting to me. It allows organisations to retain control of their data while exposing specific services or information to other organisations. This approach could be useful in environments where organisations need to collaborate but cannot share their underlying datasets.
 
-**There is nothing to reproduce.** It is a vision paper, so that is expected, but it gives no code or data for testing its claims.
+## 3. Weaknesses and Limitations
 
-## One improvement
+Despite its useful contributions, I identified several limitations.
 
-Add one small experiment on a sensor stream. Send every reading to the cloud, then filter at a gateway, and report the delay, the bytes sent and what is lost when the link fails. Publish the code. One table would turn the main claims into something others can test.
+**Limited experimental validation**
 
-## What it means for our pipeline
+The paper does not present experiments conducted by the authors to independently validate its claims. Instead, it draws on results from other studies to demonstrate the potential benefits of edge computing. These include a reduction in face-recognition processing time from 900 ms to 169 ms, energy savings of approximately 30–40%, and a reported 20-fold speed improvement (Section II-C). While these findings support the argument, the paper does not provide its own experimental evidence to establish how consistently such improvements can be achieved across different environments. For instance, the smart city section describes edge computing as an ideal platform without providing a specific measurement to support that conclusion.
 
-Our pipeline is cloud first. Simulated sensors publish over MQTT to a Mosquitto broker in `af-south-1`. A bridge saves readings to disk and then to TimescaleDB, and the alert checker runs every 30 seconds next to the API. The devices do no processing.
+**Questions about the reliability of some figures**
 
-**Bandwidth is not our problem.** The 500-sensor pilot sends one reading a minute. At about 170 bytes a reading (the average of our example files), that is about 120 MB a day for the payload, by our own estimate. The paper's smart city figure is 180 PB a day for a million people (III-D). The volume argument for edge does not apply to us.
+I also noticed some weaknesses in the sourcing of the statistics. References [10] and [11] point to the same 2011 white paper. Consequently, claims that 45% of IoT data would be handled at the edge by 2019 and that 50 billion devices would be connected by 2020 appear to rely on the same underlying source rather than independent evidence.
 
-**Latency is not our problem either.** Our alerts use readings only seconds old, and the checker runs every 30 seconds. In our 24-hour simulated run, the rising-fast alert came 7 to 23 minutes before the warning, so a cloud round trip of a second or two changes nothing. The paper's latency case fits face recognition and augmented-reality games, not drain levels.
+Another example concerns the paper's statement that a Boeing 787 generates approximately 5 GB of data every second. However, the cited article's title refers to half a terabyte of data per flight. At the stated rate of 5 GB per second, an hour of flight would generate approximately 18 TB. These figures appear inconsistent. My comparison was based on the title of the cited article rather than a full review of its contents, so I cannot conclusively determine which figure is inaccurate. Nevertheless, the discrepancy raises questions about the verification of some of the paper's supporting statistics.
 
-**Reliability is our problem.** A simulated device drops a reading made while the broker is down, and buffering sits in the cloud-side bridge (#20). Stopping the database lost nothing (289 published, 289 stored). But the broker's queue limit quietly dropped 649 of 2,214 readings, 29%. We found it by comparing counts, not through monitoring. The paper wants a system that tells people which part stopped responding (IV-D). Our app's "No reading for 2 h" label does this for residents, and the `seq` counter in each reading lets the bridge see gaps. A small buffer on the device is the edge idea that suits us.
+**Insufficient attention to the operational costs of edge computing**
 
-**Data abstraction.** We keep raw readings for 90 days and roll them up by the hour. In the paper's terms, we pay for storage (about 64.8 million rows, 20 GB, decision 7). Open data is per neighbourhood, with no device ids.
+The paper discusses costs largely from the perspective of service providers and potential revenue. However, it gives limited attention to the operational effort involved in deploying, maintaining, updating and securing large numbers of distributed edge nodes. This is particularly important because the authors themselves acknowledge that edge devices often have limited computing and energy resources (Section IV-E). These constraints could make large-scale deployment more difficult than the paper suggests.
 
-**Naming.** Our device ids (`aq-jamestown-001`) and topics (`accra/<neighbourhood>/<domain>/<device_id>`) follow the paper's idea of location, role and data. Each device has its own credential, so one cannot post as another. Five neighbourhoods do not test the city-scale naming problem the paper calls open.
+**Limited architectural detail for smart cities**
 
-**Privacy and producers.** Our sensors do not record people, but resident reports do. The app keeps a report on the phone first and sends only the one location the resident picks (#34). Once sent, it is stored in Cape Town, outside Ghana, so the paper's point about who owns the data is only partly met. Reports and alert flags (#41) also show the paper's idea that people have moved from consuming data to producing it.
+Although the paper identifies smart cities as an important application of edge computing, its treatment of the subject is relatively brief. The smart home section presents a layered architecture and an edge operating system (Figure 3), whereas the smart city discussion focuses mainly on data volume, latency and location awareness (Section III-D). I would have found a more detailed smart city architecture useful, particularly given the complexity of coordinating distributed devices and services across an entire city.
+
+**Limited reproducibility**
+
+Finally, the paper does not provide implementation code, datasets or experimental configurations that would allow readers to reproduce and independently test its claims. I recognise that it is primarily a vision paper rather than an experimental study, so this is partly a limitation of its intended scope. Nevertheless, reproducible examples would have strengthened its technical arguments.
+
+## 4. Suggested Improvement
+
+I would strengthen the paper by including a small experimental study using a sensor data stream. The experiment could compare two approaches: transmitting every sensor reading directly to the cloud and performing preliminary filtering at an edge gateway before transmission.
+
+The evaluation could measure processing delay, network bandwidth consumed and the amount of data lost when connectivity is interrupted. Making the implementation and results publicly available would allow other researchers to reproduce the experiment and assess the trade-offs.
+
+Even a relatively small experiment would provide practical evidence for the paper's central argument and help distinguish the situations where edge processing offers a meaningful advantage from those where cloud processing remains sufficient.
+
+## 5. Implications for Our Project Pipeline
+
+Our project currently follows a cloud-first architecture. Simulated sensors publish readings over MQTT to a Mosquitto broker hosted in AWS Cape Town (`af-south-1`). A bridge receives and buffers the readings before writing them to TimescaleDB, while the alert checker runs every 30 seconds alongside the API. The devices themselves do not perform any significant data processing.
+
+Examining our architecture against the arguments presented by Shi et al. helped me identify where edge computing could be useful and where it might introduce unnecessary complexity.
+
+**Bandwidth requirements**
+
+Bandwidth is not currently a major concern for our system. Our 500-sensor pilot publishes one reading per minute. Using the average payload size of approximately 170 bytes from our example files, we estimate a daily payload volume of about 120 MB.
+
+This is considerably different from the large-scale data generation scenarios discussed in the paper, such as the estimated 180 PB per day for a city of one million people (Section III-D). Based on our current pilot requirements, the argument for introducing edge processing purely to reduce network traffic is not particularly compelling.
+
+**Latency requirements**
+
+Latency is also not a significant limitation for our current use case. Our alerts are based on readings that are only seconds old, and the alert checker runs every 30 seconds. During our 24-hour simulated run, the rising-fast alert was triggered between 7 and 23 minutes before the warning threshold was reached. Therefore, reducing a cloud communication delay by a second or two would not materially change the usefulness of our alerts.
+
+The latency-sensitive applications discussed in the paper, such as face recognition and augmented-reality gaming, have different requirements from our drain-level monitoring system. This reinforced my understanding that the decision to adopt edge computing should depend on the actual requirements of the application rather than treating it as a universal improvement.
+
+**Reliability and data buffering**
+
+Reliability is a more relevant concern for our pipeline. Currently, a simulated device can lose a reading generated while the broker is unavailable, while buffering is handled by the cloud-side bridge (#20).
+
+Our tests showed that stopping the database did not result in data loss: all 289 published readings were successfully stored. However, a separate test exposed a more significant issue. The broker's queue limit silently dropped 649 out of 2,214 readings, representing approximately 29% of the messages. We discovered this by comparing published and received message counts rather than through an existing monitoring alert.
+
+This relates directly to the paper's discussion of service management and reliability (Section IV-D). The application already displays a "No reading for 2 h" status to inform residents when fresh data is unavailable, while the sequence number (`seq`) included in each reading allows the bridge to identify missing messages.
+
+Based on these observations, I believe introducing a small local buffer on the sensor device would be a more useful application of edge computing in our architecture. It would allow readings generated during temporary broker outages to be retained and forwarded once connectivity is restored, reducing our dependence on the availability of the cloud connection.
+
+**Data abstraction and storage**
+
+Our system retains raw sensor readings for 90 days and also produces hourly aggregates. This reflects the trade-off described in the paper between retaining detailed data for future analysis and reducing storage requirements through aggregation. Our current design decision involves approximately 64.8 million rows and 20 GB of storage, as documented in Decision 7.
+
+For public access, the system exposes data at neighbourhood level rather than including individual device identifiers. This provides a level of abstraction between the underlying sensor records and the information made available to users.
+
+**Naming and identification**
+
+Our device identifiers, such as `aq-jamestown-001`, and MQTT topic structure, `accra/<neighbourhood>/<domain>/<device_id>`, reflect the paper's discussion of naming based on location, role and data type. Each device also has its own credentials, preventing one device from publishing under another device's identity.
+
+However, our implementation currently covers only five neighbourhoods. It therefore provides a practical naming structure for the pilot but does not address the complexity of managing devices and services at the city scale identified by the authors.
+
+**Privacy and data producers**
+
+Our environmental sensors do not directly collect personal information about individuals. However, resident-submitted reports introduce a different privacy consideration. The application initially stores a report on the resident's device and only transmits the location explicitly selected by the resident (#34).
+
+Once submitted, the report is stored in Cape Town, outside Ghana. Although our implementation provides some control over the information residents choose to share, the data storage location raises additional questions about data governance, ownership and jurisdiction. This connects with the paper's discussion of privacy and security.
+
+The resident reports and alert flags (#41) also demonstrate another point made by the authors: people are increasingly becoming producers of data rather than simply consumers of information.
+
+## 6. Conclusion
+
+Overall, Shi et al. (2016) provide a useful foundation for understanding the opportunities and challenges of edge computing. However, my main takeaway is that adopting edge computing should be driven by specific system requirements rather than the assumption that processing closer to the data source is always better.
+
+In our project, bandwidth and latency do not currently justify moving significant processing to the edge. Reliability, particularly the loss of readings during connectivity interruptions, presents a stronger case. A small device-level buffer would therefore offer a more targeted improvement than introducing a much more complex edge architecture.
+
+This comparison helped me appreciate the importance of evaluating architectural decisions against actual system behaviour, resource constraints and application requirements.
 
 ## References
 
-- Shi, W., Cao, J., Zhang, Q., Li, Y. and Xu, L. (2016). Edge computing: vision and challenges. *IEEE Internet of Things Journal*, 3(5), 637-646. https://doi.org/10.1109/JIOT.2016.2579198
+- Shi, W., Cao, J., Zhang, Q., Li, Y. and Xu, L. (2016). Edge computing: vision and challenges. *IEEE Internet of Things Journal*, 3(5), 637–646. https://doi.org/10.1109/JIOT.2016.2579198
 - Our evidence: `docs/architecture.md`, `decisions/7-broker-and-tsdb.md`, `learnings/mosquitto-drops-queued-messages-past-1000.md`, `evidence/lab12/20-*`, `contracts/mqtt-topics.md`, `docs/privacy.md`.
