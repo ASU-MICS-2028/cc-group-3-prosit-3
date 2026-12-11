@@ -58,7 +58,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#26](26-l12-report.md) — Lab 12 report (300 words) — Joseph — stub
 
-- [#27](27-report-edge-paper.md) — Weekly report: edge/IoT paper review (1,000 words) — Perfect — stub
+- [#27](27-report-edge-paper.md) — Weekly report: edge/IoT paper review (1,000 words) — Perfect — in progress
 
 - [#28](28-deploy-ingest.md) — Deploy broker and bridge to AWS — Eugene — done
 
@@ -90,7 +90,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#42](42-community-open-data-rule.md) — Community: open data "non-sensitive only" rule — Elise — done
 
-- [#43](43-community-inclusion.md) — Community: inclusion for informal settlements and low-end phones — Perfect — stub
+- [#43](43-community-inclusion.md) — Community: inclusion for informal settlements and low-end phones — Perfect — in progress
 
 - [#44](44-community-stakeholder.md) — Community: stakeholder session and what changed — Eugene — stub
 

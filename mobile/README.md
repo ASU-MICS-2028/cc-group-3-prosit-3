@@ -61,7 +61,7 @@ npm run build               # static files in dist/, ready for any web host
 | Items that don't match the contract                       | Left out, with "1 item from the server didn't look right"                                       |
 | No sensor of a kind in the neighbourhood                  | "No drain sensor in Jamestown yet"                                                              |
 
-- Installable to the home screen; `public/sw.js` keeps the app shell so it opens without a network.
+- Installable to the home screen; `public/sw.js` saves the page and its scripts and styles on the first visit, so it opens without a network ([inclusion check](../docs/43-inclusion-check.md), #43).
 
 ## Reporting a problem (#34)
 

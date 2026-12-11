@@ -58,7 +58,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #26 -->
 
-<!-- #27 -->
+- [#27](27-edge-paper-review.md) — Review of "Edge Computing: Vision and Challenges", tied to our pipeline — Perfect
 
 - [#28](28-deploy-ingest.md) — Live AWS ingest tier deployment evidence (broker, bridge, alerts, per-device ACLs) — Eugene
 
@@ -91,7 +91,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#42 — Rule for what the open data portal may publish](42-open-data-rule.md)
 
-<!-- #43 -->
+- [#43](43-community-inclusion.md) — Inclusion check; the app now opens offline after one visit — Perfect
 
 <!-- #44 -->
 
