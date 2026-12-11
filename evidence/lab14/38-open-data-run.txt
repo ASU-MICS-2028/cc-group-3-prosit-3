@@ -1,0 +1,41 @@
+== Test readings in testville, 1 Dec 2026, hours 00:00-03:59 UTC
+aq-testville-001 (simulator): every minute, but only 10 readings in hour 03 (thin)
+aq-testville-002 (openaq): every 20 minutes, but only 1 reading in hour 02 (thin)
+and one reading in the hour in progress
+
+== Per device and hour (officials' view, GET /readings?interval=1h): the counts the rule judges
+aq-testville-001 | 00:00 | 60
+aq-testville-001 | 01:00 | 60
+aq-testville-001 | 02:00 | 60
+aq-testville-001 | 03:00 | 10
+aq-testville-002 | 00:00 | 3
+aq-testville-002 | 01:00 | 3
+aq-testville-002 | 02:00 | 1
+aq-testville-002 | 03:00 | 3
+
+$ curl "/open-data/air_quality?from=2026-12-01T00:00:00Z"   (testville rows only)
+{"domain": "air_quality", "neighbourhood": "testville", "hour": "2026-12-01T00:00:00Z", "avg": 40.0, "min": 40.0, "max": 40.0, "count": 63, "sources": ["openaq", "simulator"]}
+{"domain": "air_quality", "neighbourhood": "testville", "hour": "2026-12-01T01:00:00Z", "avg": 40.0, "min": 40.0, "max": 40.0, "count": 63, "sources": ["openaq", "simulator"]}
+{"domain": "air_quality", "neighbourhood": "testville", "hour": "2026-12-01T02:00:00Z", "avg": 40.0, "min": 40.0, "max": 40.0, "count": 60, "sources": ["simulator"]}
+{"domain": "air_quality", "neighbourhood": "testville", "hour": "2026-12-01T03:00:00Z", "avg": 40.0, "min": 40.0, "max": 40.0, "count": 3, "sources": ["openaq"]}
+
+hour 00 and 01: both devices, sources simulator + openaq
+hour 02: openaq's single reading dropped (usual 3), so simulator only
+hour 03: simulator's 10 readings dropped (usual 60), so openaq only
+the hour in progress: MISSING (as it should be)
+all 22 rows match OpenDataHour in the contract: yes
+
+$ curl -i /open-data   (the public page)
+HTTP/1.0 200 OK
+Content-Type: text/html; charset=utf-8
+<title>Accra open city data</title>
+CC BY 4.0
+href="open-data/air_quality"
+href="open-data/flood"
+href="open-data/waste"
+
+$ curl /open-data/parking
+{"error": "no domain parking"}  -> HTTP 404
+
+== Clean up
+testville rows left: 0

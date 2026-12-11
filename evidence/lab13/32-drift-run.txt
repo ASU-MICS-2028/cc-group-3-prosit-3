@@ -1,0 +1,59 @@
+Drift log: aq-madina-001, pm25-hgb-v2 (replay), 21 Oct to 02 Dec 2026
+Retrain line: 9.62 ug/m3 (best naive baseline in the model's test: mean of the last 24 h); retrain if the 7-day average is above it 3 days in a row
+
+1-24 h ahead: 43 days, mean daily error 8.26, worst 26.62 on 20 Nov; 9 days above the line
+  rule fired: 7-day average above the line 14 Nov – 18 Nov (5 days, up to 10.72)
+  rule fired: 7-day average above the line 20 Nov – 24 Nov (5 days, up to 11.43)
+  now: 7-day average 6.29 -> no retrain needed now
+25-48 h ahead: 41 days, mean daily error 8.09, worst 24.27 on 20 Nov; 8 days above the line
+  rule fired: 7-day average above the line 15 Nov – 18 Nov (4 days, up to 10.12)
+  now: 7-day average 6.41 -> no retrain needed now
+
+Daily error, ug/m3:
+range       1-24 h  25-48 h
+day                        
+2026-10-21   10.80      NaN
+2026-10-22   11.61      NaN
+2026-10-23    7.99     8.97
+2026-10-24    5.39     5.66
+2026-10-25    6.93     6.18
+2026-10-26    9.55     9.25
+2026-10-27    6.16     6.00
+2026-10-28   10.20    10.21
+2026-10-29    9.33    10.77
+2026-10-30    9.49     8.45
+2026-10-31   11.54    12.74
+2026-11-01    7.42     9.04
+2026-11-02    5.10     5.97
+2026-11-03    5.24     4.80
+2026-11-04    5.31     5.20
+2026-11-05    6.66     6.53
+2026-11-06    5.03     5.19
+2026-11-07    5.88     5.44
+2026-11-08    8.60     8.14
+2026-11-09    7.66     8.75
+2026-11-10   12.74     9.27
+2026-11-11    8.29     7.70
+2026-11-12   11.57    11.11
+2026-11-13   11.40     9.78
+2026-11-14    7.86     8.96
+2026-11-15   15.55    15.25
+2026-11-16    6.29     7.61
+2026-11-17    8.50     7.94
+2026-11-18    7.11     6.69
+2026-11-19    8.10     8.17
+2026-11-20   26.62    24.27
+2026-11-21    5.87     6.39
+2026-11-22    5.53     5.80
+2026-11-23    8.35     9.18
+2026-11-24    6.51     6.23
+2026-11-25    5.14     5.16
+2026-11-26    5.23     6.12
+2026-11-27    2.71     2.75
+2026-11-28    7.79     7.41
+2026-11-29    7.12     6.47
+2026-11-30    9.51    10.78
+2026-12-01    5.11     4.89
+2026-12-02    6.54     6.46
+
+Chart saved to evidence/lab13/32-drift.png

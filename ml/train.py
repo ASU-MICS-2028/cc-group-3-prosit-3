@@ -10,8 +10,7 @@ import os
 import numpy as np
 import pandas as pd
 
-HORIZON = 48
-DAY = 24
+from pm25 import DAY, FEATURES, HORIZON, save
 
 
 def load(device):
@@ -23,7 +22,8 @@ def load(device):
 
 
 def examples(y):
-    """One row per (forecast time t, hours ahead h) where the actual value at t+h is known.
+    """One row per (forecast time t, hours ahead h) where the actual value at t+h is known. The vectorised twin of
+    pm25.features(), which the API uses; ml/tests checks they agree.
 
     Uses only what is known at t. `seasonal` is the API's baseline (api/app.py forecast()): the same hour one day
     earlier for h <= 24, two days earlier for h 25-48, or the latest hour when that is missing. `persistence` is the
@@ -57,7 +57,6 @@ def examples(y):
 
 
 NAIVE = ["seasonal", "persistence", "day_mean"]
-FEATURES = ["h", "hour", "month", "now", "lag1", "lag2", "mean24", "mean7d", "same_hour_back", "week_back"]
 
 
 def split(df, test_share=0.2):
@@ -120,7 +119,12 @@ def main():
     print(table.to_string())
     print(f"\nModel vs the best naive baseline over 1-48 h: {gain:+.1f}% "
           f"({'model wins' if gain > 0 else 'baseline wins: keep serving the baseline'})")
+    version = f"pm25-hgb-v{info.registered_model_version}"
+    save(model, version, {"mlflow_run": run.info.run_id, "station": a.device, "data_to": str(y.index[-1]),
+                          "test_mae_model": table.loc["1-48 h", "model"], "test_mae_best_naive": best,
+                          "test_from": str(test["t"].min())})  # replay (#32) must not score hours before this
     print(f"\nMLflow run {run.info.run_id}, registered as pm25-forecast version {info.registered_model_version}")
+    print(f"Saved for the API as ml/models/pm25-forecast.joblib ({version})")
 
 
 if __name__ == "__main__":

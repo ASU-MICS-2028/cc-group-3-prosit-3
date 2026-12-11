@@ -50,7 +50,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #22 -->
 
-<!-- #23 -->
+- [#23 — Use React, TypeScript, and Vite for the AMA dashboard](23-dashboard-web-stack.md) · [#23 — Live chart: flood first, seasonal default tab, polling then WebSockets](23-live-chart-seasonal-default.md) · [#23 — Shared admin season override and weather signals](23-season-override-and-weather-signals.md) · [#23 — Normal, watch and danger zones on the dashboard](23-chart-status-zones.md) · [#23 — Weather from Open-Meteo, fetched by the browser](23-weather-signal.md)
 
 - [#24: The citizen app is a PWA in React + TypeScript + Vite](24-mobile-stack.md) — proposed
 
@@ -68,9 +68,9 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #31 -->
 
-<!-- #32 -->
+- [#32 — Drift log: every horizon, replay, retrain after 3 days above the best naive baseline](32-drift-log.md)
 
-<!-- #33 -->
+- [#33 — Bins due within one shift; shortest round trip in every order](33-waste-routes.md)
 
 <!-- #34 -->
 
@@ -86,9 +86,9 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #40 -->
 
-<!-- #41 -->
+- [#41: Residents flag an alert as wrong; officials read flags with the admin token](41-alert-flags.md) — proposed
 
-<!-- #42 -->
+- [#42 — The open data portal publishes completed hourly neighbourhood figures only, under CC BY 4.0](42-open-data-rule.md)
 
 <!-- #43 -->
 
@@ -220,7 +220,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #107 -->
 
-<!-- #108 -->
+- [#108 — How /open-data follows the open data rule; a public page at /open-data](108-open-data-contract.md)
 
 <!-- #109 -->
 

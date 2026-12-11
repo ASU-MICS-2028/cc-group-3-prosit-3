@@ -10,6 +10,10 @@
 !api/app.py
 !api/alerts.py
 !api/schema.sql
+!ml/pm25.py
+!ml/models/pm25-forecast.joblib
+!ml/models/pm25-forecast.json
 !sensors/requirements.txt
 !sensors/simulator.py
 !sensors/openaq.py
+!api/open-data.html

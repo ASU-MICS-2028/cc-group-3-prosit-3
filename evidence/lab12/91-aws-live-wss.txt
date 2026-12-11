@@ -1,0 +1,50 @@
+# #91 Live AWS verification — 2026-12-05 (af-south-1, image 794097d)
+# Stack: smartcity-dev | ALB HTTPS + WSS: api-sc.agroconnect.space | Broker TLS 8883: mqtt-sc.agroconnect.space
+
+=== 1. ALB WebSocket target group health (port 9001 -> Mosquitto http_dir /mosquitto/health) ===
+smartcity-dev-ws-tg (i-002780b5ff6cd2928:9001): healthy
+local 9001 HTTP 200
+
+=== 2. Mosquitto container listeners and repo-derived config (via SSM on i-002780b5ff6cd2928) ===
+NAMES       STATUS          PORTS
+mosquitto   Up 33 seconds   0.0.0.0:1883->1883/tcp, [::]:1883->1883/tcp, 0.0.0.0:8883->8883/tcp, [::]:8883->8883/tcp, 0.0.0.0:9001->9001/tcp, [::]:9001->9001/tcp
+
+Active mosquitto.conf (derived from ingest/mosquitto/mosquitto.conf + AWS overlays):
+listener 1883 0.0.0.0
+listener 9001 0.0.0.0
+protocol websockets
+http_dir /mosquitto/health
+allow_anonymous false
+password_file /mosquitto/config/passwd
+acl_file /mosquitto/config/acl
+persistence true
+persistence_location /mosquitto/data/
+max_queued_messages 100000
+log_dest stdout
+log_type error
+log_type warning
+log_type notice
+listener 8883 0.0.0.0
+certfile /mosquitto/certs/fullchain.pem
+keyfile /mosquitto/certs/privkey.pem
+tls_version tlsv1.2
+
+=== 3. Real Let's Encrypt certificate verification on port 8883 ===
+$ openssl s_client -connect 127.0.0.1:8883 -servername mqtt-sc.agroconnect.space </dev/null
+subject=CN = mqtt-sc.agroconnect.space
+issuer=C = US, O = Let's Encrypt, CN = YE1
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+    Protocol  : TLSv1.3
+    Cipher    : TLS_AES_256_GCM_SHA384
+    Verify return code: 0 (ok)
+
+=== 4. Live wss://api-sc.agroconnect.space/mqtt check (ACM TLS + read-only dashboard ACL) ===
+3a. dashboard wrong password on wss://api-sc.agroconnect.space/mqtt -> Not authorized
+3b. dashboard right password on wss://api-sc.agroconnect.space/mqtt -> Success
+3c. live readings received over wss://api-sc.agroconnect.space/mqtt in 15s: 11 from 11 devices
+    sample topics: ['accra/asylum-down/air_quality/aq-asylum-down-001', 'accra/asylum-down/flood/fl-asylum-down-001', 'accra/east-legon/air_quality/aq-east-legon-001', 'accra/jamestown/air_quality/aq-jamestown-001', 'accra/jamestown/waste/wb-jamestown-001']
+3d. dashboard attempted fake publish to accra/nima/flood/fl-nima-001 (dropped by ACL)
+
+=== 5. Real Chromium browser verification over wss://api-sc.agroconnect.space/mqtt ===
+Screenshot: evidence/lab12/91-aws-browser-wss.png
+BROWSER_SUMMARY: {"status":"CONNECTED over wss:// (ACM TLS)","bad":"Rejected (Connection refused: Not authorized)","count":11,"devices":11}
