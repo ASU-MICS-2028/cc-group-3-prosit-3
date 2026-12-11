@@ -59,6 +59,7 @@ resource "aws_iam_instance_profile" "api" {
 
 locals {
   awscli_arch = var.cpu_arch == "arm64" ? "aarch64" : "x86_64"
+  image_ref   = startswith(var.image_tag, "sha256:") ? "${var.ecr_repository_url}@${var.image_tag}" : "${var.ecr_repository_url}:${var.image_tag}"
 
   user_data = <<-EOT
     #!/bin/bash
@@ -83,7 +84,7 @@ locals {
 
     REGION="${var.region}"
     REPO="${var.ecr_repository_url}"
-    IMAGE="$REPO:${var.image_tag}"
+    IMAGE="${local.image_ref}"
 
     aws ecr get-login-password --region "$REGION" | docker login --username AWS --password-stdin "$REPO"
     for i in 1 2 3 4 5 6; do

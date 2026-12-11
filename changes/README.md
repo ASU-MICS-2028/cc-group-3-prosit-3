@@ -18,7 +18,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#6](6-k6-loadtest.md) — k6 ramp load test (20→100→0 VUs) and live 2→4 ASG scale-out evidence (Lab 10 Part C) — Eugene
 
-<!-- #7 -->
+- [#7](7-broker-and-tsdb.md) — Decide message broker (Mosquitto on EC2) and time-series DB (TimescaleDB on EC2) — Eugene
 
 <!-- #8 -->
 
@@ -48,9 +48,9 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#21](21-device-creds.md) — Per-device MQTT credentials and revocation drill (Lab 12 Part E) — Joseph
 
-<!-- #22 -->
+- [#22](22-storage-rollups.md) — Readings schema in db/, hourly rollups as continuous aggregates, 90-day retention; API reads the rollups — Joseph
 
-<!-- #23 -->
+- [#23 — AMA dashboard with a live chart that explains itself](23-dashboard-shell.md)
 
 - [#24](24-mobile-shell.md) — Citizen app shell with live readings — Perfect
 
@@ -60,17 +60,17 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #27 -->
 
-<!-- #28 -->
+- [#28](28-deploy-ingest.md) — Live AWS ingest tier deployment evidence (broker, bridge, alerts, per-device ACLs) — Eugene
 
 - [#29](29-aws-terraform-stack.md) — SmartCity AWS Terraform stack (VPC, TimescaleDB, ingest, API ASG, CloudWatch golden signals) — Eugene
 
-<!-- #30 -->
+- [#30](30-pm25-forecast.md) — PM2.5 forecast on 13 months of real Madina data: model beats the best naive baseline by 25%, registered in MLflow — Joseph
 
 - [#31](31-prediction-api.md) — SmartCity API, every contract endpoint, PM2.5 forecast on a naive baseline (Lab 13 Part D) — Joseph
 
-<!-- #32 -->
+- [#32 — Drift log for the PM2.5 forecast, with a replay of the test period](32-drift-log.md)
 
-<!-- #33 -->
+- [#33 — Bin fill prediction and the shortest collection round trip](33-waste-routes.md)
 
 - [#34](34-citizen-reports.md) — Residents report problems from the app, offline first — Perfect
 
@@ -80,7 +80,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #37 -->
 
-<!-- #38 -->
+- [#38](38-open-data.md) — /open-data follows the open data rule (completed hours, thin hours dropped, sources) and serves a public page — Joseph
 
 <!-- #39 -->
 
@@ -89,7 +89,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 - [#41](41-alert-flags-contract.md) — Contract: residents can flag an alert as wrong, officials can read the flags — Perfect
 - [#41](41-alert-flags-app.md) — App: why an alert was raised, and flag it as wrong — Perfect
 
-<!-- #42 -->
+- [#42 — Rule for what the open data portal may publish](42-open-data-rule.md)
 
 <!-- #43 -->
 
@@ -97,11 +97,11 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#45](45-what-if-replay.md) — Lab 14 Part A: what-if replay of the flood warning line — Joseph
 
-<!-- #46 -->
+- [#46](46-integration-design.md) — Capstone integration: SmartCity air-quality warnings for HealthConnect patients — Joseph (for Elise)
 
-- [#47](47-architecture-doc.md) — Final architecture document, first version (SmartCity AWS and integration design to follow) — Joseph
+- [#47](47-architecture-doc.md) — Final architecture document, first version (SmartCity AWS and integration design to follow); [SmartCity as deployed](47-architecture-smartcity-live.md) — Joseph
 
-<!-- #48 -->
+- [#48](48-presentation.md), [follow-up](48-demo-makola.md) — Final presentation outline and demo script — Joseph
 
 - [#49](49-decommissioning-plan.md) — Decommissioning plan across Prosits 1–3 with owner, schedule, and billing re-check (Lab 14 Part E) — Eugene
 
@@ -187,9 +187,9 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #90 -->
 
-<!-- #91 -->
+- [#91](91-broker-tls-wss.md) — Broker on AWS: repo Mosquitto config, gated TLS 8883, and ALB wss:// on 9001; [live AWS TLS/browser wss:// evidence & user_data fix](91-broker-live-wss.md) — Eugene
 
-<!-- #92 -->
+- [#92](92-terraform-hardening.md) — Terraform hardening: TimescaleDB in data subnets (with NACL), immutable ECR, and pinned image tag — Eugene
 
 <!-- #93 -->
 
@@ -197,7 +197,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #95 -->
 
-<!-- #96 -->
+- [#96](96-alert-flags-api.md) — Alert flags in the API, POST /alerts/{id}/flags and GET /alert-flags — Joseph
 
 <!-- #97 -->
 
@@ -213,7 +213,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #103 -->
 
-<!-- #104 -->
+- [#104](104-serve-pm25-model.md) — /predictions/pm25 serves the PM2.5 model, with the naive baseline as fallback — Joseph
 
 <!-- #105 -->
 
@@ -221,7 +221,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #107 -->
 
-<!-- #108 -->
+- [#108](108-open-data-contract.md) — Contract: /open-data returns completed, well-filled hours with their sources; public page at /open-data — Joseph
 
 <!-- #109 -->
 
@@ -235,7 +235,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #114 -->
 
-<!-- #115 -->
+- [#115](115-simulator-no-future-readings.md) — Simulator never publishes readings dated in the future — Joseph
 
 <!-- #116 -->
 

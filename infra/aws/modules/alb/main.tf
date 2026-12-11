@@ -59,6 +59,7 @@ resource "aws_lb" "app" {
   security_groups            = [aws_security_group.alb.id]
   subnets                    = var.public_subnet_ids
   drop_invalid_header_fields = true
+  idle_timeout               = 120 # Avoid dropping 60s MQTT-over-WebSockets keepalive (#91 review)
 }
 
 resource "aws_lb_target_group" "app" {
@@ -75,6 +76,25 @@ resource "aws_lb_target_group" "app" {
     timeout             = 5
     healthy_threshold   = 2
     unhealthy_threshold = 5
+  }
+}
+
+# Mosquitto WebSocket listener on port 9001, exposed ONLY over HTTPS (wss://) via the :443 listener (#91, decision #80).
+resource "aws_lb_target_group" "mqtt_ws" {
+  name     = "${var.name_prefix}-ws-tg"
+  port     = 9001
+  protocol = "HTTP"
+  vpc_id   = var.vpc_id
+
+  # Mosquitto's WebSocket listener drops plain HTTP unless http_dir is configured;
+  # modules/ingest mounts a static /mosquitto/health/index.html so GET / returns HTTP 200.
+  health_check {
+    path                = "/"
+    matcher             = "200"
+    interval            = 15
+    timeout             = 5
+    healthy_threshold   = 2
+    unhealthy_threshold = 3
   }
 }
 
@@ -111,6 +131,24 @@ resource "aws_lb_listener" "https" {
   default_action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.app.arn
+  }
+}
+
+# Serve dashboard MQTT over WebSockets exclusively as wss://<api_hostname>/mqtt on HTTPS :443 (#91).
+resource "aws_lb_listener_rule" "mqtt_ws" {
+  count        = local.https ? 1 : 0
+  listener_arn = aws_lb_listener.https[0].arn
+  priority     = 10
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.mqtt_ws.arn
+  }
+
+  condition {
+    path_pattern {
+      values = ["/mqtt", "/mqtt/*"]
+    }
   }
 }
 

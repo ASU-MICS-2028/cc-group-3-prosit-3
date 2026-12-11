@@ -86,7 +86,7 @@ resource "aws_ebs_volume" "data" {
 
 locals {
   awscli_arch    = var.cpu_arch == "arm64" ? "aarch64" : "x86_64"
-  dev_schema_b64 = base64encode(file("${path.root}/../../ingest/dev-schema.sql"))
+  dev_schema_b64 = base64encode(file("${path.root}/../../db/schema.sql"))
 
   user_data = <<-EOT
     #!/bin/bash

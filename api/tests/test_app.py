@@ -6,7 +6,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app import SEASON, HttpError, check_admin, check_body, check_report, forecast  # noqa: E402
+from app import ADMIN_GET, FLAG, SEASON, HttpError, as_uuid, check_admin, check_body, check_report, flag, forecast  # noqa: E402
+import pm25  # noqa: E402  (importing app puts ml/ on the path)
 
 T0 = datetime(2026, 11, 23, tzinfo=timezone.utc)
 
@@ -41,6 +42,18 @@ class ReportTest(unittest.TestCase):
             self.assertEqual(e.exception.status, 400)
 
 
+class OpenDataPageTest(unittest.TestCase):
+    """#38: the public page at GET /open-data links every dataset and states the licence."""
+
+    def test_page_lists_the_datasets_and_licence(self):
+        from app import DOMAINS, OPEN_DATA_PAGE
+        page = OPEN_DATA_PAGE.decode()
+        for d in DOMAINS:
+            self.assertIn(f'href="open-data/{d}"', page)
+        self.assertIn("CC BY 4.0", page)
+        self.assertNotIn("<script", page)
+
+
 class SeasonTest(unittest.TestCase):
     def test_accepts_the_four_seasons_only(self):
         for ok in ["auto", "rainy", "harmattan", "dry"]:
@@ -64,6 +77,54 @@ class SeasonTest(unittest.TestCase):
         for header in ["Bearer ", "Bearer None", None]:
             with self.subTest(header=header), self.assertRaises(HttpError):
                 check_admin(header)
+
+
+class Pm25FeaturesTest(unittest.TestCase):
+    """#104. CI has no scikit-learn, so this checks the features; ml/tests checks they match training."""
+
+    def test_features_from_the_hourly_means(self):
+        hourly = {T0 + timedelta(hours=h): float(h) for h in range(200)}
+        t = T0 + timedelta(hours=199)
+        row = dict(zip(pm25.FEATURES, pm25.features(hourly, t, 30)))
+        self.assertEqual((row["h"], row["now"], row["lag1"], row["lag2"]), (30, 199, 198, 197))
+        self.assertEqual(row["mean24"], sum(range(176, 200)) / 24)
+        self.assertEqual(row["same_hour_back"], 199 + 30 - 48)   # 25-48 h ahead: two days back
+        self.assertEqual(row["week_back"], 199 + 30 - 168)
+        self.assertEqual((row["hour"], row["month"]), ((T0 + timedelta(hours=229)).hour, 12))
+
+    def test_missing_hours_are_nan_not_errors(self):
+        row = pm25.features({T0: 10.0}, T0, 1)
+        self.assertEqual(row[3], 10.0)
+        self.assertTrue(all(v != v for v in row[4:]))  # NaN != NaN
+
+    def test_no_model_file_means_no_forecaster(self):
+        self.assertIsNone(pm25.Forecaster.load(Path(__file__).parent))  # the API then serves the naive baseline
+
+
+class FlagTest(unittest.TestCase):
+    """#96, decision 41-alert-flags. The database half is in evidence/lab13/96-flags-run.txt."""
+
+    def test_flag_body_is_an_optional_short_comment_only(self):
+        for ok in ['{}', '{"comment": "The drain is dry"}']:
+            check_body(ok, FLAG)  # no exception
+        for bad in ['{"comment": "' + "x" * 501 + '"}', '{"phone": "024..."}', '{"lat": 5.5, "lon": -0.2}', "dry"]:
+            with self.subTest(bad=bad[:30]), self.assertRaises(HttpError) as e:
+                check_body(bad, FLAG)
+            self.assertEqual(e.exception.status, 400)
+
+    def test_alert_ids_must_be_uuids(self):
+        u = "0b6f8a3e-5c1d-4b2a-9e7f-1a2b3c4d5e6f"
+        self.assertEqual(as_uuid(u.upper()), u)
+        for bad in ["", "42", "nima", "0b6f8a3e-5c1d", None]:
+            self.assertIsNone(as_uuid(bad))
+
+    def test_malformed_alert_id_is_404_before_the_database(self):
+        with self.assertRaises(HttpError) as e:
+            flag(None, "not-an-alert", "{}")  # cur=None: it must not be touched
+        self.assertEqual(e.exception.status, 404)
+
+    def test_only_officials_read_flags(self):
+        self.assertIn("/alert-flags", ADMIN_GET)
 
 
 if __name__ == "__main__":

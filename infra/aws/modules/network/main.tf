@@ -27,7 +27,9 @@ resource "aws_subnet" "private" {
   tags              = { Name = "${var.name_prefix}-private-${var.azs[count.index]}", Tier = "app" }
 }
 
-# Isolated data subnets (no default internet route; ready for managed RDS or air-gapped data nodes)
+# Data subnets host TimescaleDB (#92). Self-hosted EC2 needs outbound-only egress via fck-nat
+# for Docker/image pulls, Secrets Manager, CloudWatch Logs, and SSM (VPC endpoints would add ~$35/mo).
+# Inbound traffic is restricted at both the NACL (below) and TimescaleDB security group to TCP 5432 from the app tier.
 resource "aws_subnet" "data" {
   count             = length(var.data_subnet_cidrs)
   vpc_id            = aws_vpc.main.id
@@ -56,7 +58,11 @@ resource "aws_route_table" "private" {
 
 resource "aws_route_table" "data" {
   vpc_id = aws_vpc.main.id
-  tags   = { Name = "${var.name_prefix}-rt-data" }
+  route {
+    cidr_block           = "0.0.0.0/0"
+    network_interface_id = var.nat_eni_id
+  }
+  tags = { Name = "${var.name_prefix}-rt-data" }
 }
 
 resource "aws_route_table_association" "public" {
@@ -75,4 +81,43 @@ resource "aws_route_table_association" "data" {
   count          = length(aws_subnet.data)
   subnet_id      = aws_subnet.data[count.index].id
   route_table_id = aws_route_table.data.id
+}
+
+# Defense-in-depth NACL on the data tier (#92): only app-tier subnets may initiate TCP 5432 inbound.
+resource "aws_network_acl" "data" {
+  vpc_id     = aws_vpc.main.id
+  subnet_ids = aws_subnet.data[*].id
+
+  dynamic "ingress" {
+    for_each = var.private_subnet_cidrs
+    content {
+      rule_no    = 100 + ingress.key
+      protocol   = "tcp"
+      action     = "allow"
+      cidr_block = ingress.value
+      from_port  = 5432
+      to_port    = 5432
+    }
+  }
+
+  # Ephemeral return packets for outbound HTTPS/SSM/Docker pulls via fck-nat
+  ingress {
+    rule_no    = 200
+    protocol   = "tcp"
+    action     = "allow"
+    cidr_block = "0.0.0.0/0"
+    from_port  = 1024
+    to_port    = 65535
+  }
+
+  egress {
+    rule_no    = 100
+    protocol   = "tcp"
+    action     = "allow"
+    cidr_block = "0.0.0.0/0"
+    from_port  = 0
+    to_port    = 65535
+  }
+
+  tags = { Name = "${var.name_prefix}-data-nacl" }
 }

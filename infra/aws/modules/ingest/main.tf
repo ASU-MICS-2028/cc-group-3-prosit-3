@@ -37,8 +37,13 @@ data "aws_iam_policy_document" "ingest_access" {
     resources = [var.ecr_repository_arn]
   }
   statement {
-    actions   = ["secretsmanager:GetSecretValue"]
-    resources = [var.db_password_secret_arn, var.mqtt_bridge_password_secret_arn]
+    actions = ["secretsmanager:GetSecretValue"]
+    resources = [
+      var.db_password_secret_arn,
+      var.mqtt_bridge_password_secret_arn,
+      var.mqtt_dashboard_password_secret_arn,
+      var.mqtt_tls_cert_secret_arn,
+    ]
   }
   statement {
     actions   = ["logs:CreateLogStream", "logs:PutLogEvents", "logs:DescribeLogStreams"]
@@ -58,7 +63,9 @@ resource "aws_iam_instance_profile" "ingest" {
 }
 
 locals {
-  awscli_arch = var.cpu_arch == "arm64" ? "aarch64" : "x86_64"
+  awscli_arch        = var.cpu_arch == "arm64" ? "aarch64" : "x86_64"
+  image_ref          = startswith(var.image_tag, "sha256:") ? "${var.ecr_repository_url}@${var.image_tag}" : "${var.ecr_repository_url}:${var.image_tag}"
+  mosquitto_conf_b64 = base64encode(file("${path.root}/../../ingest/mosquitto/mosquitto.conf"))
 
   broker_user_data = <<-EOT
     #!/bin/bash
@@ -86,23 +93,19 @@ locals {
     unzip -q /tmp/awscliv2.zip -d /tmp
     /tmp/aws/install
 
-    mkdir -p /opt/mosquitto/config /var/lib/mosquitto
-    cat > /opt/mosquitto/config/mosquitto.conf <<'CONF'
-listener 1883 0.0.0.0
-listener 9001 0.0.0.0
-protocol websockets
-allow_anonymous false
-password_file /mosquitto/config/passwd
-acl_file /mosquitto/config/acl
-persistence true
-persistence_location /mosquitto/data/
-max_queued_messages 100000
-log_dest stdout
-log_type error
-log_type warning
-CONF
+    # Use ingest/mosquitto/mosquitto.conf from the repo as the single source of truth (#91)
+    mkdir -p /opt/mosquitto/config /opt/mosquitto/certs /opt/mosquitto/health /var/lib/mosquitto
+    printf 'ok\n' > /opt/mosquitto/health/index.html
+    echo '${local.mosquitto_conf_b64}' | base64 -d > /opt/mosquitto/config/mosquitto.conf
+    # Enable ALB HTTP 200 health checks on listener 9001 without changing the local-dev repo config
+    sed -i 's|^protocol websockets$|protocol websockets\nhttp_dir /mosquitto/health|' /opt/mosquitto/config/mosquitto.conf
+    if grep -q '^persistence false$' /opt/mosquitto/config/mosquitto.conf; then
+      sed -i 's|^persistence false$|persistence true\npersistence_location /mosquitto/data/|' /opt/mosquitto/config/mosquitto.conf
+    elif ! grep -q '^persistence true$' /opt/mosquitto/config/mosquitto.conf; then
+      printf '\npersistence true\npersistence_location /mosquitto/data/\n' >> /opt/mosquitto/config/mosquitto.conf
+    fi
 
-    # Bootstrap bridge user from Secrets Manager; add per-device creds/ACL via SSM (ingest/devices.py)
+    # Bootstrap bridge + read-only dashboard users from Secrets Manager; add per-device creds via SSM (ingest/devices.py)
     set +x
     RAW_MQTT=$(aws secretsmanager get-secret-value --region "${var.region}" --secret-id "${var.mqtt_bridge_password_secret_arn}" --query SecretString --output text)
     BRIDGE_PASS=$(printf '%s' "$RAW_MQTT" | jq -r 'if type=="object" and has("password") then .password else . end' 2>/dev/null || printf '%s' "$RAW_MQTT")
@@ -110,12 +113,30 @@ CONF
     touch /opt/mosquitto/config/passwd
     docker run --rm -v /opt/mosquitto/config:/mosquitto/config eclipse-mosquitto:2.0.20 \
       mosquitto_passwd -b /mosquitto/config/passwd bridge "$BRIDGE_PASS"
-    set -x
 
-    cat > /opt/mosquitto/config/acl <<'ACL'
-user bridge
-topic read accra/#
-ACL
+    printf 'user bridge\ntopic read accra/#\n' > /opt/mosquitto/config/acl
+
+    if RAW_DASH=$(aws secretsmanager get-secret-value --region "${var.region}" --secret-id "${var.mqtt_dashboard_password_secret_arn}" --query SecretString --output text 2>/dev/null); then
+      DASH_PASS=$(printf '%s' "$RAW_DASH" | jq -r 'if type=="object" and has("password") then .password else . end' 2>/dev/null || printf '%s' "$RAW_DASH")
+      if [ -n "$DASH_PASS" ]; then
+        docker run --rm -v /opt/mosquitto/config:/mosquitto/config eclipse-mosquitto:2.0.20 \
+          mosquitto_passwd -b /mosquitto/config/passwd dashboard "$DASH_PASS"
+        printf '\nuser dashboard\ntopic read accra/#\n' >> /opt/mosquitto/config/acl
+      fi
+    fi
+
+    TLS_ARGS=()
+    if [ "${var.mqtt_tls_enabled}" = "true" ]; then
+      RAW_CERT=$(aws secretsmanager get-secret-value --region "${var.region}" --secret-id "${var.mqtt_tls_cert_secret_arn}" --query SecretString --output text)
+      printf '%s\n' "$RAW_CERT" | jq -er '.fullchain_pem' > /opt/mosquitto/certs/fullchain.pem
+      printf '%s\n' "$RAW_CERT" | jq -er '.privkey_pem' > /opt/mosquitto/certs/privkey.pem
+      chown -R 1883:1883 /opt/mosquitto/certs
+      chmod 644 /opt/mosquitto/certs/fullchain.pem
+      chmod 600 /opt/mosquitto/certs/privkey.pem
+      printf '\nlistener 8883 0.0.0.0\ncertfile /mosquitto/certs/fullchain.pem\nkeyfile /mosquitto/certs/privkey.pem\ntls_version tlsv1.2\n' >> /opt/mosquitto/config/mosquitto.conf
+      TLS_ARGS=(-p 8883:8883 -v /opt/mosquitto/certs:/mosquitto/certs:ro)
+    fi
+    set -x
 
     chown -R 1883:1883 /opt/mosquitto/config /var/lib/mosquitto
     chmod 600 /opt/mosquitto/config/passwd /opt/mosquitto/config/acl
@@ -124,11 +145,13 @@ ACL
     docker run -d --restart=always --name mosquitto \
       -p 1883:1883 \
       -p 9001:9001 \
+      $${TLS_ARGS[@]+"$${TLS_ARGS[@]}"} \
       --log-driver=awslogs \
       --log-opt awslogs-group="${aws_cloudwatch_log_group.ingest.name}" \
       --log-opt awslogs-region="${var.region}" \
       --log-opt awslogs-stream="mosquitto" \
       -v /opt/mosquitto/config:/mosquitto/config \
+      -v /opt/mosquitto/health:/mosquitto/health:ro \
       -v /var/lib/mosquitto:/mosquitto/data \
       eclipse-mosquitto:2.0.20
   EOT
@@ -158,7 +181,7 @@ ACL
     chown 10001:10001 /var/lib/smartcity-spool
 
     REPO="${var.ecr_repository_url}"
-    IMAGE="$REPO:${var.image_tag}"
+    IMAGE="${local.image_ref}"
     aws ecr get-login-password --region "${var.region}" | docker login --username AWS --password-stdin "$REPO"
     for i in 1 2 3 4 5 6; do
       docker pull "$IMAGE" && break || sleep 15

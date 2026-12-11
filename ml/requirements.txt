@@ -1,0 +1,6 @@
+mlflow==2.19.0
+scikit-learn==1.7.2  # same as api/requirements.txt: the API loads the saved model
+pandas==2.2.3
+psycopg[binary]==3.2.3
+sqlalchemy==2.0.36  # mlflow 2.19 breaks on newer SQLAlchemy (FallbackAsyncAdaptedQueuePool removed)
+matplotlib==3.11.2  # drift chart (#32)

@@ -1,0 +1,23 @@
+$ ml/.venv/bin/python ml/train.py
+Station aq-madina-001: 2025-10-27 .. 2026-12-01, 6328 of 9601 hours have data (66%)
+Train: 166216 forecasts made before 2026-09-10 22:00. Test: 41598 forecasts made from 2026-09-13 01:00 (never seen in training)
+
+Mean absolute error on the test period, ug/m3 (lower is better):
+         forecasts  seasonal  persistence  day_mean  model
+horizon                                                   
+1-48 h       41598     10.75        12.40      9.62   7.23
+1-24 h       21119     10.41        12.14      9.48   7.20
+25-48 h      20479     11.11        12.66      9.76   7.27
+
+Model vs the best naive baseline over 1-48 h: +24.8% (model wins)
+
+MLflow run c20c4150ec854d4e9c50716c59882c56, registered as pm25-forecast version 1
+
+== Loaded back from the MLflow registry
+pm25-forecast version 1: run c20c4150ec854d4e9c50716c59882c56, status READY
+input example:
+   h  hour  month   now  lag1  lag2     mean24     mean7d  same_hour_back  week_back
+0  1     2      9   6.5   NaN   NaN  30.410417  23.721083             NaN       10.5
+1  1     3      9   8.4   6.5   NaN  29.115686  23.700083             NaN       11.1
+2  1     6      9  15.3   NaN   9.4  27.860784  23.795202             NaN       19.5
+predictions (ug/m3): [10.0, 8.7, 30.9]

@@ -19,14 +19,19 @@ variable "security_group_id" { type = string }
 variable "ecr_repository_url" { type = string }
 variable "ecr_repository_arn" { type = string }
 variable "image_tag" {
-  type    = string
-  default = "latest"
+  type = string
 }
 variable "db_host" { type = string }
 variable "db_name" { type = string }
 variable "db_user" { type = string }
 variable "db_password_secret_arn" { type = string }
 variable "mqtt_bridge_password_secret_arn" { type = string }
+variable "mqtt_dashboard_password_secret_arn" { type = string }
+variable "mqtt_tls_cert_secret_arn" { type = string }
+variable "mqtt_tls_enabled" {
+  type    = bool
+  default = false
+}
 variable "log_retention_days" {
   type    = number
   default = 14
