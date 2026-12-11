@@ -190,7 +190,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#92](92-terraform-hardening.md) — Terraform hardening: TimescaleDB in data subnets (with NACL), immutable ECR, and pinned image tag — Eugene
 
-<!-- #93 -->
+- [#93](93-redeploy-and-alarm-test.md) — Redeploy evidence, live data cleaned, SNS alarm test (fired and emailed, no readings lost) — Eugene
 
 <!-- #94 -->
 

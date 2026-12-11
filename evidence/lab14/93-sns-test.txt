@@ -1,0 +1,28 @@
+20:43:28 suspend ASG HealthCheck/ReplaceUnhealthy (no instance churn while the DB is down)
+20:43:29 before: 200
+20:43:29 docker stop timescaledb: timescaledb
+20:46:34 during outage: 131 requests, 131 answered 5xx
+20:46:34 docker start timescaledb: timescaledb
+20:46:38 API back: 200
+healthy
+20:47:40 resumed ASG processes
+20:47:41 alarm state: ALARM
+20:55:00 alarm state: OK
+== alarm history (UTC)
+2026-12-11T20:54:58.603000+00:00	Alarm updated from ALARM to OK
+2026-12-11T20:46:58.605000+00:00	Alarm updated from OK to ALARM
+2026-12-10T22:54:58.605000+00:00	Alarm updated from ALARM to OK
+2026-12-10T22:49:58.604000+00:00	Alarm updated from OK to ALARM
+None
+== latest reading after restore
+2026-12-11T20:54:23Z
+
+== readings per minute in air_quality across the outage (the bridge spool kept every one)
+ 2026-12-11 20:41  5
+ 2026-12-11 20:42  5
+ 2026-12-11 20:43  5   <- DB stopped 20:43:29
+ 2026-12-11 20:44  5
+ 2026-12-11 20:45  5
+ 2026-12-11 20:46  5   <- DB started 20:46:34
+ 2026-12-11 20:47  5
+devices reporting in the last 10 minutes: 11 of 12 (aq-madina-001 is OpenAQ, hourly and lagging)
