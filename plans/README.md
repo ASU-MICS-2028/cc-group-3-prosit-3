@@ -58,7 +58,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#26](26-l12-report.md) — Lab 12 report (300 words) — Joseph — stub
 
-- [#27](27-report-edge-paper.md) — Weekly report: edge/IoT paper review (1,000 words) — Perfect — stub
+- [#27](27-report-edge-paper.md) — Weekly report: edge/IoT paper review (1,000 words) — Perfect — in progress
 
 - [#28](28-deploy-ingest.md) — Deploy broker and bridge to AWS — Eugene — done
 
