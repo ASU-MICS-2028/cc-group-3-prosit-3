@@ -14,7 +14,7 @@ reviewed_by: (whoever approves this PR)
 - The outbox from #34 is now generic (`useOutbox`, `deliver`), used for reports and flags, so a flag made offline is kept and sent later. One flag per alert per phone; the card then shows *Waiting to send*, *Flag sent* or *Not accepted*.
 - While the API has no flag endpoint (404) the flag stays waiting with "The city server can't take flags yet" instead of being marked refused.
 - Fixed a bug from #34 found during the refactor: the queue is newest-first but the code claimed to send oldest-first, so two reports made offline would have gone in the wrong order. It now sends oldest first.
-- 49 tests pass (8 new for flags, 4 for the rule text). Evidence: `evidence/lab13/41-check.txt`.
+- 58 tests pass, 9 skipped (the live ones; 8 new for flags, 4 for the rule text). Evidence: `evidence/lab13/41-check.txt`.
 - **Live run against the real API** (#97, now on main): a flag with a comment, a flag without one, a flag for an unknown alert (kept waiting on the 404) and a report were sent with the app's own code; an official's `GET /alert-flags` returned the flags; a sent item keeps only its id and the alert id or category, not the comment, text or location. Output: `evidence/lab13/41-live-flags.txt`, test: `mobile/src/reports/liveFlag.test.ts`. The database was throwaway and the one alert was inserted by hand.
 - After Joseph's review of #94 (merged here): only 400, 413 and 422 refuse an item; an answer without the API's `id` keeps it waiting; sent items forget their text and location.
 
@@ -24,7 +24,7 @@ reviewed_by: (whoever approves this PR)
 
 ## How to check
 ```bash
-cd mobile && npm install && npm run check          # 49 tests pass
+cd mobile && npm install && npm run check          # 58 tests pass, 9 skipped (live)
 npm run dev:sample                                  # flood alert is shown: open "Why am I seeing this?", tap "This looks wrong"
 ```
 In sample mode the flag shows "Waiting to send" with the sample-data message. With `npm run dev:live` and the current API it shows "can't take flags yet" until the endpoint exists.
