@@ -24,7 +24,7 @@ Read the review next to the paper (https://doi.org/10.1109/JIOT.2016.2579198) an
 - **Tool:** Claude Code
 - **What it did:** fetched a copy of the paper, read it, **drafted the whole review**, including the weaknesses it argues (two identical references, the Boeing 787 figure against its cited title, no evaluation of its own) and the links to our pipeline; checked the quotes and sums.
 - **Prompts / session summary:** asked to start #27; asked why we were doing it; then to continue.
-- **What the person checked or changed:** (Perfect to complete: read the paper, what you verified, and what you rewrote in your own words)
+- **What the person checked or changed:** Perfect said they checked everything in this change before approval (told to Claude in the session on 11 Dec 2026). No specific changes were reported.
 
 ## Decisions made
 - none
