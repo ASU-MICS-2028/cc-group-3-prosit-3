@@ -12,7 +12,7 @@ export const NO_SERVER_FLAG =
   'This app is showing sample data, so it has no server to send to. Your flag is kept on this phone.';
 
 export const NOT_YET =
-  "The city server can't take flags yet. Your flag is kept on this phone and will be tried again.";
+  "The city server did not find this alert, or can't take flags yet. Your flag is kept on this phone and will be tried again.";
 
 export function sendFlag(
   item: WaitingItem<FlagPayload>,
