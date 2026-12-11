@@ -74,7 +74,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #34 -->
 
-<!-- #35 -->
+- [#35](35-dashboard-on-aws.md) — AMA dashboard live on AWS: private S3 behind CloudFront, HTTPS — Eugene
 
 <!-- #36 -->
 
