@@ -190,7 +190,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#92](92-terraform-hardening.md) — Terraform hardening: TimescaleDB in data subnets, pinned image tag — Eugene — done
 
-<!-- #93 -->
+- [#93](93-pre-demo-reapply.md) — Pre-demo re-apply: apply evidence and SNS email alert test — Eugene — done
 
 <!-- #94 -->
 

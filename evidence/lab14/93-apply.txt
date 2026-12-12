@@ -1,0 +1,49 @@
+module.observability.aws_sns_topic_subscription.email["<email>"]: Creating...
+module.api_asg.aws_launch_template.api: Modifying... [id=lt-0b95bc7c90a5c3f4a]
+module.observability.aws_sns_topic_subscription.email["<email>"]: Creation complete after 0s [id=arn:aws:sns:af-south-1:<account>:smartcity-dev-alarms:28c1400c-e44d-477f-aca3-d059a3ff97e1]
+module.api_asg.aws_launch_template.api: Modifications complete after 6s [id=lt-0b95bc7c90a5c3f4a]
+module.api_asg.aws_autoscaling_group.api: Modifying... [id=smartcity-dev-api-asg]
+module.api_asg.aws_autoscaling_group.api: Still modifying... [id=smartcity-dev-api-asg, 00m10s elapsed]
+module.api_asg.aws_autoscaling_group.api: Modifications complete after 17s [id=smartcity-dev-api-asg]
+
+Warning: Applied changes may be incomplete
+
+The plan was created with the -target option in effect, so some changes
+requested in the configuration may have been ignored and the output values
+may not be fully updated. Run the following command to verify that no other
+changes are pending:
+    terraform plan
+
+Note that the -target option is not suitable for routine use, and is provided
+only for exceptional situations such as recovering from errors or mistakes,
+or when Terraform specifically suggests to use it as part of an error
+message.
+
+Apply complete! Resources: 1 added, 2 changed, 0 destroyed.
+
+Outputs:
+
+acm_validation_records = toset([
+  {
+    "domain_name" = "api-sc.agroconnect.space"
+    "resource_record_name" = "_1f55622d6c84d60e86db2a13b6d89076.api-sc.agroconnect.space."
+    "resource_record_type" = "CNAME"
+    "resource_record_value" = "_247212d59337868104a0757e6eb2da6b.wzccmgtwzk.acm-validations.aws."
+  },
+])
+alarms_sns_topic_arn = "arn:aws:sns:af-south-1:<account>:smartcity-dev-alarms"
+alb_dns_name = "smartcity-dev-alb-294437244.af-south-1.elb.amazonaws.com"
+api_asg_name = "smartcity-dev-api-asg"
+bridge_instance_id = "i-0696f71c5930de10d"
+broker_instance_id = "i-002780b5ff6cd2928"
+broker_private_ip = "10.40.11.96"
+cloudwatch_dashboard_name = "smartcity-dev-golden-signals"
+db_password_secret_arn = "arn:aws:secretsmanager:af-south-1:<account>:secret:smartcity-dev-db-password-c8jA03"
+ecr_repository_url = "<account>.dkr.ecr.af-south-1.amazonaws.com/smartcity-dev-app"
+mqtt_bridge_password_secret_arn = "arn:aws:secretsmanager:af-south-1:<account>:secret:smartcity-dev-mqtt-bridge-password-862JJ1"
+mqtt_dashboard_password_secret_arn = "arn:aws:secretsmanager:af-south-1:<account>:secret:smartcity-dev-mqtt-dashboard-password-r1BkzZ"
+mqtt_tls_cert_secret_arn = "arn:aws:secretsmanager:af-south-1:<account>:secret:smartcity-dev-mqtt-tls-cert-1YDADZ"
+mqtt_wss_url = "wss://api-sc.agroconnect.space/mqtt"
+timescaledb_instance_id = "i-0b4895df1a7994513"
+timescaledb_private_ip = "10.40.21.81"
+vpc_id = "vpc-08c4e39030b32d5dc"
