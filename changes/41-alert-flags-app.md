@@ -1,7 +1,7 @@
 ---
 issue: 41
 title: App: why an alert was raised, and flag it as wrong
-date: 2026-12-03
+date: 2026-12-11
 pr: "(this PR)"
 in_charge: Perfect Elorm Avugla
 reviewed_by: (whoever approves this PR)
@@ -12,7 +12,7 @@ reviewed_by: (whoever approves this PR)
 - Every alert in `mobile/` has **Why am I seeing this?**: the rule in plain words (`mobile/src/lib/alertRules.ts`), and that a computer rule raised it and a person has not checked it. A test reads `api/alerts.py` so the numbers residents are told (60 cm, 50 cm, 15 cm in 15 minutes) can't drift from the real rule.
 - **This looks wrong** opens a form (optional comment, up to 500 characters) and sends `POST /alerts/{id}/flags` as proposed in `decisions/41-alert-flags.md`. The body is exactly the `AlertFlag` schema: only the comment, nothing that identifies the resident. A test checks it against the contract file.
 - The outbox from #34 is now generic (`useOutbox`, `deliver`), used for reports and flags, so a flag made offline is kept and sent later. One flag per alert per phone; the card then shows *Waiting to send*, *Flag sent* or *Not accepted*.
-- While the API has no flag endpoint (404) the flag stays waiting with "The city server can't take flags yet" instead of being marked refused.
+- A 404 (an API without the flag endpoint, or an alert it does not know) keeps the flag waiting with a plain message instead of marking it refused.
 - Fixed a bug from #34 found during the refactor: the queue is newest-first but the code claimed to send oldest-first, so two reports made offline would have gone in the wrong order. It now sends oldest first.
 - 59 tests pass, 9 skipped (the live ones; 8 new for flags, 4 for the rule text). Evidence: `evidence/lab13/41-check.txt`.
 - **Live run against the real API** (#97, now on main): a flag with a comment, a flag without one, a flag for an unknown alert (kept waiting on the 404) and a report were sent with the app's own code; an official's `GET /alert-flags` returned the flags; a sent item keeps only its id and the alert id or category, not the comment, text or location. Output: `evidence/lab13/41-live-flags.txt`, test: `mobile/src/reports/liveFlag.test.ts`. The database was throwaway and the one alert was inserted by hand.
