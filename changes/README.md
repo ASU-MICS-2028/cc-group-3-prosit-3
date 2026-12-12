@@ -74,7 +74,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#34](34-citizen-reports.md) — Residents report problems from the app, offline first — Perfect
 
-<!-- #35 -->
+- [#35](35-dashboard-on-aws.md) — AMA dashboard live on AWS: private S3 behind CloudFront, HTTPS — Eugene
 
 <!-- #36 -->
 
@@ -87,10 +87,11 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 - [#40](40-community-privacy.md) — Privacy and data-ownership note; API log no longer keeps IP addresses — Joseph
 
 - [#41](41-alert-flags-contract.md) — Contract: residents can flag an alert as wrong, officials can read the flags — Perfect
+- [#41](41-alert-flags-app.md) — App: why an alert was raised, and flag it as wrong — Perfect
 
 - [#42 — Rule for what the open data portal may publish](42-open-data-rule.md)
 
-- [#43](43-community-inclusion.md) — Inclusion check; the app now opens offline after one visit — Perfect
+- [#43](43-community-inclusion.md) — Inclusion check; the app now opens offline after one visit — Perfect; [shared-phones wording](43-shared-phones-wording.md)
 
 <!-- #44 -->
 
@@ -190,7 +191,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#92](92-terraform-hardening.md) — Terraform hardening: TimescaleDB in data subnets (with NACL), immutable ECR, and pinned image tag — Eugene
 
-<!-- #93 -->
+- [#93](93-redeploy-and-alarm-test.md) — Redeploy evidence, live data cleaned, SNS alarm test (fired and emailed, no readings lost) — Eugene
 
 <!-- #94 -->
 

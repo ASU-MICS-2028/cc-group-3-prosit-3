@@ -1,0 +1,12 @@
+# #41 live run: the app's own sendFlag/sendReport code against the real API (main at 4d47f24) on a throwaway database
+# Date: 2026-12-11T22:32:08Z. API image built from the repo's Dockerfile; one test alert inserted by hand (no sensors running).
+# Command: LIVE_API_URL=http://localhost:8099 LIVE_ALERT_ID=<alert> LIVE_ADMIN_TOKEN=<test token> npx vitest run src/reports/liveFlag.test.ts
+
+flag sent: {"localId":"1797028307089-ck32qo","createdAt":"2026-12-11T22:31:47.089Z","payload":{"alertId":"65dc09df-c3e1-4523-8e40-fecb32b17ee2"},"status":"sent","id":"2eeaa5cf-a70f-4f50-8c56-585ad020b3a7","sentAt":"2026-12-11T22:31:47.089Z"}
+flag without comment: {"localId":"1797028307140-tqchun","createdAt":"2026-12-11T22:31:47.140Z","payload":{"alertId":"65dc09df-c3e1-4523-8e40-fecb32b17ee2"},"status":"sent","id":"e34ab107-d9a8-4f76-9336-137b955c9d88","sentAt":"2026-12-11T22:31:47.140Z"}
+flag for unknown alert: {"localId":"1797028307153-nnppeg","payload":{"alertId":"00000000-0000-0000-0000-000000000000"},"createdAt":"2026-12-11T22:31:47.153Z","status":"waiting","lastError":"The city server can't take flags yet. Your flag is kept on this phone and will be tried again."}
+report sent: {"localId":"1797028307167-6he6mi","createdAt":"2026-12-11T22:31:47.167Z","payload":{"category":"flooding"},"status":"sent","id":"b8f4d8d1-d710-476b-a4d8-4c6159acba9a","sentAt":"2026-12-11T22:31:47.167Z"}
+GET /alert-flags: [{"id":"e34ab107-d9a8-4f76-9336-137b955c9d88","alert_id":"65dc09df-c3e1-4523-8e40-fecb32b17ee2","alert_kind":"flood_warning","neighbourhood":"Nima","created_at":"2026-12-11T22:31:47Z"},{"id":"2eeaa5cf-a70f-4f50-8c56-585ad020b3a7","alert_id":"65dc09df-c3e1-4523-8e40-fecb32b17ee2","alert_kind":"flood_warning","ne
+ ✓ src/reports/liveFlag.test.ts (5 tests) 102ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)

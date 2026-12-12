@@ -1,0 +1,13 @@
+# #93 live checks after the redeploy (image 645716f), 2026-12-10T03:36:06Z
+200 0.547629s /alerts
+   0 items
+200 0.408478s /readings/latest
+   12 items, newest 2026-12-10T03:35:23Z
+200 0.277913s /readings/latest?neighbourhood=madina
+   1 items, newest 2026-12-06T18:01:16Z
+200 0.331535s /predictions/pm25?station=aq-madina-001&horizon_h=48
+   model_version=pm25-hgb-v2, 48 points, first {'ts': '2026-12-06T19:00:00Z', 'pm25': 31.8}, last {'ts': '2026-12-08T18:00:00Z', 'pm25': 31.0}
+200 0.367135s /predictions/pm25?station=aq-makola-001&horizon_h=24
+   model_version=pm25-hgb-v2, 24 points, first {'ts': '2026-12-10T04:00:00Z', 'pm25': 30.7}, last {'ts': '2026-12-11T03:00:00Z', 'pm25': 30.5}
+200 0.346315s /settings/season
+   {"season": "auto"}

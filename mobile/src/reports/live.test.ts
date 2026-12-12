@@ -7,14 +7,14 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { CitizenReport } from '../api/types';
-import { newItem, type OutboxItem } from './outbox';
+import { newItem, type OutboxItem, type WaitingItem } from './outbox';
 import { sendReport } from './sendReport';
 
 const API = process.env.LIVE_API_URL ?? '';
 const PHASE = process.env.LIVE_PHASE ?? '';
 const STATE = process.env.LIVE_STATE ?? '/tmp/smartcity-live-outbox.json';
 
-type Waiting = Extract<OutboxItem, { status: 'waiting' }>;
+type Waiting = WaitingItem;
 
 const report = (description: string): CitizenReport => ({
   category: 'flooding',
@@ -27,13 +27,13 @@ const show = (label: string, item: OutboxItem) => console.log(`${label}: ${JSON.
 
 describe.skipIf(!API)('live: POST /reports on a running API', () => {
   it.runIf(PHASE === 'up')('sends a report and gets its id', async () => {
-    const result = await send(newItem(report('Live test: drain blocked (sent)'), new Date()) as Waiting);
+    const result = await send(newItem(report('Live test: drain blocked (sent)'), new Date()));
     show('sent', result);
     expect(result.status).toBe('sent');
   });
 
   it.runIf(PHASE === 'queue')('keeps the report waiting while the API is down', async () => {
-    const result = await send(newItem(report('Live test: made while offline'), new Date()) as Waiting);
+    const result = await send(newItem(report('Live test: made while offline'), new Date()));
     show('while API down', result);
     expect(result.status).toBe('waiting');
     writeFileSync(STATE, JSON.stringify(result));
@@ -49,7 +49,7 @@ describe.skipIf(!API)('live: POST /reports on a running API', () => {
   it.runIf(PHASE === 'refused')('marks a report the API refuses, with its reason', async () => {
     // The app's own check stops this before sending; this checks the app copes if the server refuses anyway.
     const bad = { ...report('Live test: bad category'), category: 'earthquake' } as unknown as CitizenReport;
-    const result = await send(newItem(bad, new Date()) as Waiting);
+    const result = await send(newItem(bad, new Date()));
     show('refused', result);
     expect(result.status).toBe('refused');
   });

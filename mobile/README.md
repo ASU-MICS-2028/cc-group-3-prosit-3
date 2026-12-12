@@ -22,6 +22,14 @@ npm run dev
 
 With `VITE_API_URL` empty the app shows built-in sample data and says "Sample data" on screen.
 
+## Questioning an alert (#41)
+
+Every alert has a **Why am I seeing this?** section: the rule in plain words (the same numbers as `api/alerts.py`, checked by a test), and that a computer raised it and no person has checked it yet. **This looks wrong** opens a small form (optional comment, up to 500 characters) and sends a flag with `POST /alerts/{id}/flags` ([decision 41-alert-flags](../decisions/41-alert-flags.md)).
+
+- Flags use the same save-first outbox as reports, so one made with no signal waits and is sent later. An alert can be flagged once from a phone; after that the card shows _Waiting to send_, _Flag sent_ or _Not accepted_.
+- A flag does not switch the alert off. Officials see it; people decide.
+- **Until the API has that endpoint** (Joseph, see the contract PR) the server answers 404 and the app keeps the flag waiting with "The city server can't take flags yet", rather than calling it refused.
+
 ## Shortcuts
 
 | Command                                   | What it does                                                                                                                        |

@@ -1,6 +1,7 @@
 import type { Alert, AlertKind } from '../api/types';
 import { neighbourhoodName } from '../lib/neighbourhood';
 import { timeAgo } from '../lib/time';
+import { AlertWhy, type FlagOutbox } from './AlertWhy';
 
 const TITLES: Record<AlertKind, string> = {
   flood_warning: 'Flood warning',
@@ -11,9 +12,10 @@ const TITLES: Record<AlertKind, string> = {
 interface AlertCardProps {
   alert: Alert;
   now: Date;
+  flags: FlagOutbox;
 }
 
-export function AlertCard({ alert, now }: AlertCardProps) {
+export function AlertCard({ alert, now, flags }: AlertCardProps) {
   const urgent = alert.kind !== 'bin_due';
 
   return (
@@ -25,6 +27,7 @@ export function AlertCard({ alert, now }: AlertCardProps) {
         </div>
         <div>{alert.reason}.</div>
         <div className="when">Opened {timeAgo(alert.opened_at, now)} ago. Raised by a computer rule.</div>
+        <AlertWhy alert={alert} flags={flags} />
       </div>
     </div>
   );

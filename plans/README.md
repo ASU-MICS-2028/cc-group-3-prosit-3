@@ -74,7 +74,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#34](34-citizen-reports.md) — Citizen issue reporting in the mobile app — Perfect — in progress
 
-- [#35](35-deploy-api-web.md) — Deploy API and web dashboard to AWS — Eugene — stub
+- [#35](35-deploy-api-web.md) — Deploy API and web dashboard to AWS — Eugene — done
 
 - [#36](36-l13-report.md) — Lab 13 report (300 words) — Elise — stub
 
@@ -190,7 +190,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#92](92-terraform-hardening.md) — Terraform hardening: TimescaleDB in data subnets, pinned image tag — Eugene — done
 
-<!-- #93 -->
+- [#93](93-pre-demo-reapply.md) — Pre-demo re-apply: apply evidence and SNS email alert test — Eugene — done
 
 <!-- #94 -->
 

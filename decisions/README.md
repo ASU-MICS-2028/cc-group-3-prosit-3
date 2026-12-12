@@ -74,7 +74,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #34 -->
 
-<!-- #35 -->
+- [#35: The AMA dashboard is served from a private S3 bucket behind CloudFront](35-dashboard-hosting.md) — accepted
 
 <!-- #36 -->
 
