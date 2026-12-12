@@ -33,7 +33,7 @@ In sample mode the flag shows "Waiting to send" with the sample-data message. Wi
 - **Tool:** Claude Code
 - **What it did:** wrote the plan, the Why view, flag form, the generic outbox refactor, tests and docs, and checked the screens at 390 and 320 px.
 - **Prompts / session summary:** chose #41 with a contract proposal first; asked for the contract as its own PR (#95) and the app on top.
-- **What the person checked or changed:** Perfect said they checked everything in this change before approval (told to Claude in the session on 11 Dec 2026). No specific changes were reported.
+- **What the person checked or changed:** Perfect said they checked all of it (told to Claude in the session on 11 Dec 2026) but gave no details of what they tried.
 
 ## Decisions made
 - none here; the endpoint is proposed in `decisions/41-alert-flags.md` (PR #95).
