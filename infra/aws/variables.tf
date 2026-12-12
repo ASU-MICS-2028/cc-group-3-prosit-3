@@ -185,3 +185,9 @@ variable "log_retention_days" {
   type    = number
   default = 14
 }
+
+variable "dashboard_hostname" {
+  description = "Optional name for the AMA dashboard on CloudFront, e.g. dashboard-sc.agroconnect.space (#35). Empty = the default *.cloudfront.net URL."
+  type        = string
+  default     = ""
+}

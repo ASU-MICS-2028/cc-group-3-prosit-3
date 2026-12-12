@@ -74,7 +74,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#34](34-citizen-reports.md) — Residents report problems from the app, offline first — Perfect
 
-<!-- #35 -->
+- [#35](35-dashboard-on-aws.md) — AMA dashboard live on AWS: private S3 behind CloudFront, HTTPS — Eugene
 
 <!-- #36 -->
 

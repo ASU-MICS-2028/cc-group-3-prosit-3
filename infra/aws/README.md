@@ -101,6 +101,27 @@ The stack only costs this while it runs: it was destroyed on 1 Dec 2026 and is r
    terraform destroy
    ```
 
+## Dashboard (#35)
+
+The AMA dashboard (`web/`, #23) is static files in a private S3 bucket behind CloudFront (`web.tf`, decision 35). It is at `https://dashboard-sc.agroconnect.space` when `dashboard_hostname` is set in `terraform.tfvars`. The certificate is in us-east-1 (CloudFront only takes those) and DNS is at Hostinger, so apply in two steps:
+
+1. `terraform apply -target=aws_acm_certificate.web`, then add the CNAMEs from `terraform output dashboard_dns_records` at Hostinger.
+2. `terraform apply`. The validation waits until the certificate is issued.
+
+With `dashboard_hostname` empty, the dashboard is on its `*.cloudfront.net` URL and no DNS is needed. Then build and upload from the repo root:
+
+```bash
+export AWS_PROFILE=ashesi-dev AWS_REGION=af-south-1
+cd web
+export VITE_API_URL=https://api-sc.agroconnect.space VITE_MQTT_URL=wss://api-sc.agroconnect.space/mqtt VITE_MQTT_USERNAME=dashboard
+export VITE_MQTT_PASSWORD="$(aws secretsmanager get-secret-value --secret-id smartcity-dev-mqtt-dashboard-password --query SecretString --output text)"
+npm ci && npm test && npm run build
+aws s3 sync dist "s3://$(terraform -chdir=../infra/aws output -raw web_bucket)" --delete
+aws cloudfront create-invalidation --distribution-id <id from the console or state> --paths '/*'
+```
+
+The dashboard password ends up in the browser code. That is by design (web/README.md): the `dashboard` broker login can only read. The URL is `terraform output dashboard_url`.
+
 ## Known pilot shortcuts (documented honestly)
 - Single-AZ TimescaleDB, single Mosquitto instance, and single `fck-nat` instance (each is a single point of failure to keep pilot spend inside student/AMA budget).
 - MQTT port `8883` stays closed in the security group by default (`mqtt_tls_enabled = false`) until a real certificate JSON is stored in `smartcity-dev-mqtt-tls-cert` and `mqtt_tls_enabled = true` is set (`#91`).
