@@ -22,5 +22,5 @@ Put the API and dashboard live on AWS.
 - `evidence/lab14/35-dashboard-live.jpg`: the dashboard on its CloudFront URL, live over `wss://`.
 
 ## Not doing
-- A custom domain for the dashboard: it needs an ACM certificate in us-east-1 and a DNS record, for a stack torn down on 12 Dec (decision 49).
+- A custom domain for the dashboard: it needs an ACM certificate in us-east-1 and a DNS record, for a stack torn down on 19 Dec (decision 49, #123).
 - Deploying from CI: the stack lives for days, and Eugene deploys by hand (runbook).

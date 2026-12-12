@@ -15,7 +15,7 @@ status: accepted
 1. **Serve it from the API image.** No new infrastructure, but it means a Node build stage in the shared Python image and a change to `api/app.py` (Joseph's file), all the day of the final.
 2. **S3 static website hosting.** The simplest option, but it is HTTP only, and officials paste the admin token into this page (decision 81).
 3. **Private S3 bucket behind CloudFront, default `*.cloudfront.net` certificate.** Five Terraform resources, HTTPS with no DNS or certificate work, and the bucket is never public.
-4. **Option 3 with `dashboard-sc.agroconnect.space`.** A nicer URL, but it needs an ACM certificate in us-east-1 and a Hostinger DNS record, for a stack destroyed on 12 Dec.
+4. **Option 3 with `dashboard-sc.agroconnect.space`.** A nicer URL, but it needs an ACM certificate in us-east-1 and a Hostinger DNS record, for a stack destroyed on 19 Dec (decision 49, #123).
 
 ## Decision
 
