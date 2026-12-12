@@ -25,7 +25,7 @@ reviewed_by: (whoever approves this PR)
 - **Tool:** Claude Code
 - **What it did:** chose the hosting from four options (decision 35), wrote `web.tf`, planned and applied it with targets, built and uploaded the dashboard, rolled the API image, checked both in a browser, and wrote these docs.
 - **Prompts / session summary:** Joseph asked for a redeploy from main so the dashboard and `/open-data` go live; Eugene passed it on.
-- **What the person checked or changed:** (Eugene fills in)
+- **What the person checked or changed:** Eugene passed on Joseph's request to put the dashboard and `/open-data` live, and asked for the S3 and CloudFront apply and the rolling API redeploy. He checked the AWS credit left before more work went ahead on the stack. He changed no code; the hosting choice is in decision 35 for the team to challenge.
 
 ## Decisions made
 - [The AMA dashboard is served from a private S3 bucket behind CloudFront](../decisions/35-dashboard-hosting.md)
