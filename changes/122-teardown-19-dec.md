@@ -8,6 +8,7 @@ reviewed_by: (whoever approves this PR)
 ---
 
 ## What changed
+- Follow-ups from merging #119, #124 and #125 on 12 Dec: removed `mobile/node_modules` (a symlink to a teammate's laptop committed in #124) and changed `.gitignore` to `node_modules` so links are caught too; corrected "Not done" in `changes/41-alert-flags-app.md` (the API endpoint exists and was tested live); decision 35 says "a few days before the final", not "the day before"; recommendation 5 in `docs/43-inclusion-check.md` covers flags again.
 - `docs/48-presentation.md`: the recording script opens the dashboard at https://dashboard-sc.agroconnect.space (#119); the `[check] #75` tag is gone, since #75 merged.
 - `decisions/49-teardown-schedule.md`: final teardown **Sat 19 Dec** (was 12 Dec), billing re-check **Sat 26 Dec** (was 19 Dec), with an update note on why and the cost (about 7 more days at ~$5 a day, roughly $35). Live screenshots can now be taken until 19 Dec.
 - `docs/49-decommissioning-plan.md`: the same dates; the presentation is listed as expected 14–16 Dec, to be confirmed.

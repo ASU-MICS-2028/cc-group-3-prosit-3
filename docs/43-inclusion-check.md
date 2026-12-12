@@ -52,7 +52,7 @@ The simulated fleet (`sensors/simulator.py`):
 2. **Add a warning channel that needs no smartphone** (SMS first).
 3. **Translate the warnings first**, then the rest, checked by native speakers.
 4. **Test on real low-end phones** with residents, on their own networks.
-5. **Add "delete from this phone"** for reports that are still waiting or were not accepted. Sent ones already forget their text and location.
+5. **Add "delete from this phone"** for reports and flags that are still waiting or were not accepted. Sent ones already forget their text, location and comment.
 
 ## What we did not do
 
