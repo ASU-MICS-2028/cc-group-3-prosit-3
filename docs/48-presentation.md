@@ -1,4 +1,4 @@
-# Final presentation and demo (Fri 11 Dec 2026)
+# Final presentation and demo (expected 14–16 Dec 2026, date to be confirmed)
 
 Issue #48. Presenter: Joseph, with every member ready to answer questions. The format is the lecturer's: **about 10 minutes of slides, then about 5 minutes of demo**, inside a 15–20 minute slot. The audience is the lecturer and classmates, who are technical and non-technical, and classmates grade each other's groups.
 
@@ -174,7 +174,7 @@ This section comes from the transcripts of the Prosit 1 and Prosit 2 presentatio
     - a standby database
     - weather inputs for the forecast
     - AIOps anomaly detection ([research proposal](50-research-proposal-aiops.md))
-  - **Teardown:** Sat 12 Dec, with a $0 billing check on 19 Dec ([plan](49-decommissioning-plan.md)).
+  - **Teardown:** Sat 19 Dec, with a $0 billing check on 26 Dec ([plan](49-decommissioning-plan.md)).
 - **Say:** "Now the system itself." Then play the video.
 
 ### 12. Try it yourself (stays up during questions)
@@ -183,7 +183,7 @@ This section comes from the transcripts of the Prosit 1 and Prosit 2 presentatio
   - `https://api-sc.agroconnect.space/readings/latest?domain=air_quality`
   - `https://api-sc.agroconnect.space/predictions/pm25?station=aq-makola-001&horizon_h=48`
   - `https://api-sc.agroconnect.space/open-data` **[check]**
-- **Up until:** Sat 12 Dec (teardown).
+- **Up until:** Sat 19 Dec (teardown).
 
 ### Likely questions (every member rehearses all of them)
 - **What metric triggers scaling, and why?**
@@ -232,7 +232,7 @@ This section comes from the transcripts of the Prosit 1 and Prosit 2 presentatio
 | Time | Screen | Voiceover |
 | --- | --- | --- |
 | 0:00 | The architecture diagram | "Here's the system running on AWS in Cape Town. We'll follow the data from sensors to the people who act on it." |
-| 0:20 | **Dashboard**, air tab, live lines moving **[check]** #75 | "This is what an AMA official sees. These readings arrived seconds ago over a secure WebSocket. The worst sensor is always at the top." |
+| 0:20 | **Dashboard** at https://dashboard-sc.agroconnect.space, air tab, live lines moving | "This is what an AMA official sees. These readings arrived seconds ago over a secure WebSocket. The worst sensor is always at the top." |
 | 0:50 | The **waste** tab, then **flood** | "Bins and drains the same way. The dashboard opens on the tab that matters: an open flood alert first, then the season." |
 | 1:20 | Terminal: `python3 sensors/simulator.py --host localhost --speed 600 --seed 25 --ticks 8640`, then `/alerts` refreshed | "Now a storm. This is a simulated day at 600 times speed. First a *rising fast* alert, then the 60 cm *flood warning*. In our tests the first alert came 7 to 23 minutes earlier." |
 | 2:10 | `/predictions/pm25?station=aq-makola-001&horizon_h=48` on the live URL | "The forecast for Makola, 48 hours from now. `model_version` says which model answered, and if the model ever fails to load, the API falls back to a simple forecast." |

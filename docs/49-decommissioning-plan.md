@@ -1,10 +1,10 @@
 # Decommissioning Plan: Prosits 1–3 (Lab 14 Part E)
 
 - **Issue:** #49 · **Owner responsible for teardown:** Eugene Sewor (`eugene-sew`)
-- **Final submission / demo:** Fri 11 Dec 2026
-- **Teardown date:** **Sat 12 Dec 2026**, the day after the final submission and demo.
-- **Current state (2 Dec 2026):** the SmartCity stack was already destroyed on 1 Dec to stop the ~$5/day spend; it is re-applied once for the demo (target Wed 9 Dec) and destroyed again on 12 Dec.
-- **Billing re-check date:** **Sat 19 Dec 2026**, 7 days after teardown, using AWS Cost Explorer (`evidence/lab11/10-audit-spend.sh` — confirm `$0.00/day` in `af-south-1` and across all course tags)
+- **Final presentation / demo:** expected Mon 14 – Wed 16 Dec 2026 (date to be confirmed by the lecturer; first planned as Fri 11 Dec)
+- **Teardown date:** **Sat 19 Dec 2026**, after the final presentation (moved from 12 Dec in #122).
+- **Current state (2 Dec 2026):** the SmartCity stack was already destroyed on 1 Dec to stop the ~$5/day spend; it is re-applied once for the demo (target Wed 9 Dec) and destroyed again on Sat 19 Dec.
+- **Billing re-check date:** **Sat 26 Dec 2026**, 7 days after teardown, using AWS Cost Explorer (`evidence/lab11/10-audit-spend.sh` — confirm `$0.00/day` in `af-south-1` and across all course tags)
 
 ## Complete Resource Inventory Across All Three Prosits
 
