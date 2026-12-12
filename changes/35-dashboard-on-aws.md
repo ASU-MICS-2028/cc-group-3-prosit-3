@@ -8,7 +8,8 @@ reviewed_by: (whoever approves this PR)
 ---
 
 ## What changed
-- **`infra/aws/web.tf`:** a private S3 bucket and a CloudFront distribution (origin access control, HTTP redirects to HTTPS, default `*.cloudfront.net` certificate). Outputs `dashboard_url` and `web_bucket`. Applied on 10 Dec: 5 added, 0 changed, 0 destroyed.
+- **`infra/aws/web.tf`:** a private S3 bucket and a CloudFront distribution (origin access control, HTTP redirects to HTTPS). Outputs `dashboard_url` and `web_bucket`. Applied on 10 Dec: 5 added, 0 changed, 0 destroyed.
+- **12 Dec: `https://dashboard-sc.agroconnect.space`.** New `dashboard_hostname` variable (in `variables.tf`, set in the gitignored `terraform.tfvars`): an ACM certificate in us-east-1, its validation, and the alias on CloudFront (TLS 1.2 minimum). The two CNAMEs were added at Hostinger. Applied: 2 added, 1 changed, 0 destroyed. Output `dashboard_dns_records` lists the CNAMEs.
 - **`infra/aws/README.md`:** a "Dashboard" section with the build and upload steps.
 - **Deployed:** `web/` from main (`4d47f24`) built with `VITE_API_URL=https://api-sc.agroconnect.space` and `VITE_MQTT_URL=wss://api-sc.agroconnect.space/mqtt`, 39 tests passing, uploaded and invalidated. The API was rolled to the same commit at the same time (instance refresh, no downtime), so `/open-data` and alert flags are live too.
 - **Docs:** `decisions/35-dashboard-hosting.md`, `plans/35-deploy-api-web.md` filled in, and this file.
@@ -17,7 +18,7 @@ reviewed_by: (whoever approves this PR)
 #35 is done only when the dashboard runs on AWS too. It merged on 10 Dec (#75), and Joseph asked for it live with `/open-data` for the final.
 
 ## How to check
-- Open the URL from `terraform -chdir=infra/aws output -raw dashboard_url`. The badge says "Live, instant" when the `wss://` feed is up.
+- Open https://dashboard-sc.agroconnect.space. The badge says "Live, instant" when the `wss://` feed is up.
 - `curl -I https://api-sc.agroconnect.space/open-data` gives 200.
 - Evidence: `evidence/lab14/35-dashboard-live.jpg`.
 
@@ -31,5 +32,4 @@ reviewed_by: (whoever approves this PR)
 - [The AMA dashboard is served from a private S3 bucket behind CloudFront](../decisions/35-dashboard-hosting.md)
 
 ## Not done
-- A custom domain for the dashboard (decision 35, option 4).
 - Deploying the dashboard from CI.

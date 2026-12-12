@@ -103,7 +103,12 @@ The stack only costs this while it runs: it was destroyed on 1 Dec 2026 and is r
 
 ## Dashboard (#35)
 
-The AMA dashboard (`web/`, #23) is static files in a private S3 bucket behind CloudFront (`web.tf`, decision 35). HTTPS comes from CloudFront's own `*.cloudfront.net` certificate, so no DNS record is needed. After `terraform apply`, build and upload from the repo root:
+The AMA dashboard (`web/`, #23) is static files in a private S3 bucket behind CloudFront (`web.tf`, decision 35). It is at `https://dashboard-sc.agroconnect.space` when `dashboard_hostname` is set in `terraform.tfvars`. The certificate is in us-east-1 (CloudFront only takes those) and DNS is at Hostinger, so apply in two steps:
+
+1. `terraform apply -target=aws_acm_certificate.web`, then add the CNAMEs from `terraform output dashboard_dns_records` at Hostinger.
+2. `terraform apply`. The validation waits until the certificate is issued.
+
+With `dashboard_hostname` empty, the dashboard is on its `*.cloudfront.net` URL and no DNS is needed. Then build and upload from the repo root:
 
 ```bash
 export AWS_PROFILE=ashesi-dev AWS_REGION=af-south-1
