@@ -22,7 +22,7 @@ reviewed_by: (whoever approves this PR)
 
 ## How to check
 - Read `evidence/lab14/93-*.txt` and `93-ok-email.png`.
-- `aws cloudwatch describe-alarm-history --alarm-name smartcity-dev-error-rate-over-5pct --history-item-type StateUpdate` (before the teardown on 12 Dec).
+- `aws cloudwatch describe-alarm-history --alarm-name smartcity-dev-error-rate-over-5pct --history-item-type StateUpdate` (before the teardown on 19 Dec, #123).
 
 ## AI use
 - **Tool:** Claude Code
@@ -34,4 +34,4 @@ reviewed_by: (whoever approves this PR)
 - None.
 
 ## Not done
-- **The alarm is noisy at pilot traffic.** On 10 Dec at 22:42, 1 error in 2 requests read as 50% and fired it. A minimum request count (for example `requests > 20`) would stop that. Not changed, because the stack is torn down on 12 Dec.
+- **The alarm is noisy at pilot traffic.** On 10 Dec at 22:42, 1 error in 2 requests read as 50% and fired it. A minimum request count (for example `requests > 20`) would stop that. Not changed, because the stack is torn down on 19 Dec (#123).
