@@ -27,7 +27,7 @@ The offline fault mattered most: someone who opened the app once and then lost s
 | **Needs a smartphone with a browser and some data** | People with basic phones or none | Flood warnings by SMS or USSD; sirens or a person who passes the word, agreed with the community |
 | **English only** | People who don't read English comfortably | Translations by fluent speakers, with community groups choosing the languages. We did not machine-translate: a wrong flood warning is worse than none |
 | **Needs reading** | The 2021 census put Greater Accra's literacy at 87.9% of people aged six and over, so roughly one in eight could not read and write ([GNA, 2022](https://gna.org.gh/2022/02/2021-phc-over-60-per-cent-ghanaian-population-is-literate/)) | Icons with every status (we do this), audio warnings, a short spoken version |
-| **Shared phones** | Households and kiosks where others use the same phone | "My reports" keeps report text on the phone with no way to clear it. Add a "delete from this phone" button |
+| **Shared phones** | Households and kiosks where others use the same phone | Since #94, a sent report keeps only its number, category and date, so its text and location are gone. A report still waiting to send, or not accepted, keeps its text and location on the phone, with no way to clear it. Add a "delete from this phone" button for those |
 | **No sign-in, no help line** | Anyone who gets stuck | A phone number or office to go to |
 
 ## Gaps in where the sensors are
@@ -52,7 +52,7 @@ The simulated fleet (`sensors/simulator.py`):
 2. **Add a warning channel that needs no smartphone** (SMS first).
 3. **Translate the warnings first**, then the rest, checked by native speakers.
 4. **Test on real low-end phones** with residents, on their own networks.
-5. **Add "delete from this phone"** for reports and flags.
+5. **Add "delete from this phone"** for reports that are still waiting or were not accepted. Sent ones already forget their text and location.
 
 ## What we did not do
 
