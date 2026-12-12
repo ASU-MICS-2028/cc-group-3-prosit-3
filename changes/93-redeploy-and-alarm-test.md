@@ -28,7 +28,7 @@ reviewed_by: (whoever approves this PR)
 - **Tool:** Claude Code
 - **What it did:** built and pushed the images, ran the targeted applies and instance refreshes, cleaned the data, wrote and ran the alarm test, and wrote these files.
 - **Prompts / session summary:** Joseph's pre-demo list (redeploy, clean data, OpenAQ backfill, SNS test), passed on by Eugene.
-- **What the person checked or changed:** (Eugene fills in)
+- **What the person checked or changed:** Eugene confirmed the SNS email subscription and checked the AWS credit left before allowing the 3-minute database outage. He gave the go-ahead for the test and took the screenshot of the alarm email; the account number and unsubscribe link were masked before commit. He changed no code.
 
 ## Decisions made
 - None.
