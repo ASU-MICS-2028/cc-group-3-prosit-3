@@ -232,7 +232,7 @@ This section comes from the transcripts of the Prosit 1 and Prosit 2 presentatio
 | Time | Screen | Voiceover |
 | --- | --- | --- |
 | 0:00 | The architecture diagram | "Here's the system running on AWS in Cape Town. We'll follow the data from sensors to the people who act on it." |
-| 0:20 | **Dashboard**, air tab, live lines moving **[check]** #75 | "This is what an AMA official sees. These readings arrived seconds ago over a secure WebSocket. The worst sensor is always at the top." |
+| 0:20 | **Dashboard** at https://dashboard-sc.agroconnect.space, air tab, live lines moving | "This is what an AMA official sees. These readings arrived seconds ago over a secure WebSocket. The worst sensor is always at the top." |
 | 0:50 | The **waste** tab, then **flood** | "Bins and drains the same way. The dashboard opens on the tab that matters: an open flood alert first, then the season." |
 | 1:20 | Terminal: `python3 sensors/simulator.py --host localhost --speed 600 --seed 25 --ticks 8640`, then `/alerts` refreshed | "Now a storm. This is a simulated day at 600 times speed. First a *rising fast* alert, then the 60 cm *flood warning*. In our tests the first alert came 7 to 23 minutes earlier." |
 | 2:10 | `/predictions/pm25?station=aq-makola-001&horizon_h=48` on the live URL | "The forecast for Makola, 48 hours from now. `model_version` says which model answered, and if the model ever fails to load, the API falls back to a simple forecast." |

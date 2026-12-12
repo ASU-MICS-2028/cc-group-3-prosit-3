@@ -8,6 +8,7 @@ reviewed_by: (whoever approves this PR)
 ---
 
 ## What changed
+- `docs/48-presentation.md`: the recording script opens the dashboard at https://dashboard-sc.agroconnect.space (#119); the `[check] #75` tag is gone, since #75 merged.
 - `decisions/49-teardown-schedule.md`: final teardown **Sat 19 Dec** (was 12 Dec), billing re-check **Sat 26 Dec** (was 19 Dec), with an update note on why and the cost (about 7 more days at ~$5 a day, roughly $35). Live screenshots can now be taken until 19 Dec.
 - `docs/49-decommissioning-plan.md`: the same dates; the presentation is listed as expected 14–16 Dec, to be confirmed.
 - `docs/architecture.md`, `docs/48-presentation.md`, `README.md` (final milestone) and the decisions index: the same dates.
