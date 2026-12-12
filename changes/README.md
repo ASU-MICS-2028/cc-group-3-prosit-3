@@ -87,6 +87,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 - [#40](40-community-privacy.md) — Privacy and data-ownership note; API log no longer keeps IP addresses — Joseph
 
 - [#41](41-alert-flags-contract.md) — Contract: residents can flag an alert as wrong, officials can read the flags — Perfect
+- [#41](41-alert-flags-app.md) — App: why an alert was raised, and flag it as wrong — Perfect
 
 - [#42 — Rule for what the open data portal may publish](42-open-data-rule.md)
 

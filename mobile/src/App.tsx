@@ -4,7 +4,8 @@ import { NeighbourhoodPicker } from './components/NeighbourhoodPicker';
 import { StatusBar } from './components/StatusBar';
 import { useNeighbourhood } from './hooks/useNeighbourhood';
 import { useNow } from './hooks/useNow';
-import { useOutbox } from './hooks/useOutbox';
+import { useFlagOutbox } from './hooks/useFlagOutbox';
+import { useReportOutbox } from './hooks/useReportOutbox';
 import { useSnapshot } from './hooks/useSnapshot';
 import { AlertsScreen } from './screens/AlertsScreen';
 import { HomeScreen } from './screens/HomeScreen';
@@ -14,7 +15,8 @@ export default function App() {
   const [neighbourhood, setNeighbourhood] = useNeighbourhood();
   const [screen, setScreen] = useState<Screen>('home');
   const { snapshot, loading, refresh } = useSnapshot(neighbourhood);
-  const outbox = useOutbox(); // here, not in ReportScreen, so waiting reports are sent from any screen
+  const outbox = useReportOutbox(); // here, not in ReportScreen, so waiting reports are sent from any screen
+  const flags = useFlagOutbox(); // here too, so a flag made offline is sent from any screen
   const now = useNow();
   const waitingReports = outbox.items.filter((item) => item.status === 'waiting').length;
 
@@ -41,9 +43,9 @@ export default function App() {
         <>
           <StatusBar snapshot={snapshot} now={now} />
           {screen === 'home' ? (
-            <HomeScreen snapshot={snapshot} now={now} />
+            <HomeScreen snapshot={snapshot} now={now} flags={flags} />
           ) : (
-            <AlertsScreen alerts={snapshot.alerts} neighbourhood={neighbourhood} now={now} />
+            <AlertsScreen alerts={snapshot.alerts} neighbourhood={neighbourhood} now={now} flags={flags} />
           )}
         </>
       ) : (
