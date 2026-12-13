@@ -1,8 +1,8 @@
-# Final presentation and demo (expected 14–16 Dec 2026, date to be confirmed)
+# Final presentation and demo (Tue 15 Dec 2026, 08:00–11:00 GMT, Google Meet)
 
 Issue #48. Presenter: Joseph, with every member ready to answer questions. The format is the lecturer's: **about 10 minutes of slides, then about 5 minutes of demo**, inside a 15–20 minute slot. The audience is the lecturer and classmates, who are technical and non-technical, and classmates grade each other's groups.
 
-Every number below comes from a file in this repo, linked in the notes. Items marked **[check]** depend on work that isn't merged or done yet. Check each one on 10 Dec, and if it isn't ready, use the fallback line.
+Every number below comes from a file in this repo, linked in the notes. Items marked **[check]** depend on work that isn't merged or done yet. Check each one by Mon 14 Dec, and if it isn't ready, use the fallback line.
 
 ## What the lecturer asked for, and where it's covered
 
@@ -16,7 +16,7 @@ This section comes from the transcripts of the Prosit 1 and Prosit 2 presentatio
 | Sense, communicate, compute, control. MQTT goes to a server, then the database, then ML. | 10, 12 | Slide 4 is drawn in exactly those four steps |
 | Focus on the architecture and how the parts talk to each other. Don't spend too long on one diagram: "we got the picture". | 12, 10 | Slide 5 gets 75 seconds and a script |
 | "Where is your security architecture?" (to another group) | 7, 13 | Slide 6: a dedicated security slide |
-| Testing only scripted scenarios won't catch other failures. "Human testing is a great benchmark." (to us) | 11 | Slide 7, plus a human test session on 10 Dec (checklist) |
+| Testing only scripted scenarios won't catch other failures. "Human testing is a great benchmark." (to us) | 11 | Slide 7, plus a human test session before the day (checklist) |
 | Scaling: our HealthConnect load test stored only 68.9% of records. Today's projects are "linear", and real city data needs Spark or MapReduce, with a partitioner that handles Accra's skew. | 11, 14 | Slide 8: what we measured, and how it would scale to city volume |
 | "68 or 86?" because we misspoke a number | 11 | Every number is written on its slide; read it, don't recall it |
 | Praised talking about the Data Protection Act. Liked logs and audit trails. | 14, 13 | Slide 9 (Act 843); slide 6 (CloudWatch, alarms) |
@@ -49,7 +49,7 @@ This section comes from the transcripts of the Prosit 1 and Prosit 2 presentatio
   - **Eugene:** AWS and Terraform, monitoring, load testing
   - **Elise:** the AMA dashboard, the drift log, bin routes, integration design
   - **Perfect:** the citizen app, UX and inclusion
-  - **[check]** Each person confirms their own line before 10 Dec.
+  - **[check]** Each person confirms their own line by Mon 14 Dec.
 - **Say:** "Sensors report on the city. Our platform stores the readings, forecasts what comes next, warns people, and shows it to AMA officials and residents."
 
 ### 2. The problem: the AMA finds out too late (0:45)
@@ -57,7 +57,7 @@ This section comes from the transcripts of the Prosit 1 and Prosit 2 presentatio
 - **Say:** "Today the AMA learns about a flooded drain, a full bin or a bad-air day after residents are already affected. Our goal is to act *before*: a warning while the water is still rising, a pickup before the bin overflows, and a forecast of tomorrow's air."
 
 ### 3. What the brief asked for, what we built, what's left (1:15)
-- **On the slide:** one table. Core features come first. Update the statuses on 10 Dec.
+- **On the slide:** one table. Core features come first. Update the statuses before the day.
 
   | The brief asked for | Status |
   | --- | --- |
@@ -118,7 +118,7 @@ This section comes from the transcripts of the Prosit 1 and Prosit 2 presentatio
   - We stopped the database mid-run: **289 readings sent, 289 stored**.
   - We revoked one device mid-run: it was cut off, and the other 10 kept reporting.
   - In a simulated storm, the **rising-fast alert came 7–23 minutes before** the 60 cm warning.
-  - **[check]** Add a fourth line from the human test session on 10 Dec: "A teammate used the dashboard as an official; they found N problems and we fixed M."
+  - **[check]** Add a fourth line from the human test session: "A teammate used the dashboard as an official; they found N problems and we fixed M."
 - **Say:** "Scripted tests only catch what you expect. So we also broke things on purpose, and had a person use the system cold."
 - **Sources:**
   - [`20-outage-timeline.txt`](../evidence/lab12/20-outage-timeline.txt)
@@ -219,7 +219,7 @@ This section comes from the transcripts of the Prosit 1 and Prosit 2 presentatio
 
 **The video is the demo.** Show it on a slide and play it. Run things live only if he asks during questions, using the links on slide 12.
 
-### Before the day (10 Dec)
+### Before the day (by Mon 14 Dec)
 - [ ] Eugene has redeployed from `main`, so the forecast model and the `/open-data` page are live.
 - [ ] The simulator and the OpenAQ feeder are publishing to AWS. `/readings/latest` shows timestamps from the last few minutes.
 - [ ] **Human test session (30 min):** a teammate who didn't build the dashboard uses it, then the citizen app, as an official would. Log every problem, fix what's quick, and put the count on slide 7.
@@ -227,7 +227,7 @@ This section comes from the transcripts of the Prosit 1 and Prosit 2 presentatio
 - [ ] **One full timed run** of the slides plus the video, under 15:00.
 - [ ] Upload the slides and report to Canvas. Put the video on a USB stick and play it on a second laptop.
 
-### Recording script (record on 10 Dec, after the redeploy)
+### Recording script (record by Mon 14 Dec)
 
 | Time | Screen | Voiceover |
 | --- | --- | --- |

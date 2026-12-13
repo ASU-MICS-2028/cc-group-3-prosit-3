@@ -23,6 +23,7 @@ The SmartCity stack costs about $5 a day (≈ $151 a month, [`infra/aws/README.m
 - **Final teardown: Sat 19 Dec 2026**, after the final presentation.
 - **Billing re-check: Sat 26 Dec 2026**, then delete the state bucket.
 - *Update (11 Dec, #122):* the first version said teardown on Sat 12 Dec and billing check on Sat 19 Dec, assuming the final was on 11 Dec. The presentation is now expected on 14, 15 or 16 Dec, so the stack stays up until Sat 19 Dec. That is about 7 more days at ~$5 a day, roughly $35.
+- *Update (13 Dec, #122):* the lecturer set the presentation for Tue 15 Dec, 08:00–11:00 GMT. The dates above stay.
 
 ## Consequences
 
