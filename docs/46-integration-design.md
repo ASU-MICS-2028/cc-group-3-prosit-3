@@ -63,4 +63,4 @@ HealthConnect would be using a patient's **diagnosis** (asthma) and **home neigh
 
 ## Not done
 - **Building it.** Both stacks are being torn down after the final (decision 49).
-- **Stakeholder review.** Presenting this to an outside stakeholder is #44 (Eugene).
+- **Stakeholder review.** Presenting this to an outside stakeholder was #44 (Eugene). The session didn't happen, and #44 was closed.

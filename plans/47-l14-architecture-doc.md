@@ -3,7 +3,7 @@
 - **Issue:** #47
 - **Owner:** Joseph (`josetseph`)
 - **Milestone:** Lab 14 / final
-- **Status:** in progress (SmartCity as deployed is in; the integration design waits for #46)
+- **Status:** done (13 Dec: SmartCity statuses as live or merged, and the integration design in section 4)
 
 ## Goal
 Lab 14 Part C (20%): the core of the final submission.

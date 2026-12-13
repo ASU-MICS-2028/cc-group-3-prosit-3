@@ -98,7 +98,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#46](46-l14-integration.md) — Capstone integration design (L14-B) — Elise (drafted by Joseph) — in review
 
-- [#47](47-l14-architecture-doc.md) — Consolidated architecture document — Joseph — in progress
+- [#47](47-l14-architecture-doc.md) — Consolidated architecture document — Joseph — done
 
 - [#48](48-l14-presentation.md) — Presentation and backup demo video (L14-D) — Joseph — in progress
 

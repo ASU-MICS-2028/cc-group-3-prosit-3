@@ -2,10 +2,10 @@
 
 Lab 14 Part C (#47). This document brings together the three systems Group 3 (Highlanders) built in ICS 534 in 2026. For each system it covers the final architecture, what it actually runs on, and what it doesn't do. It ends with the integration design and what we learned.
 
-**State as of 9 Dec 2026.**
+**State as of 13 Dec 2026**, before the final presentation on Tue 15 Dec.
 - AgroConnect and HealthConnect are finished. Their sections describe what was deployed.
-- SmartCity is live on AWS since 5 Dec. Its section marks each part as live, merged, or still in review.
-- The integration design (#46) isn't written yet.
+- SmartCity is live on AWS since 5 Dec. Its section marks each part as live or merged.
+- The integration design (#46) is section 4.
 
 ## The three systems at a glance
 
@@ -13,7 +13,7 @@ Lab 14 Part C (#47). This document brings together the three systems Group 3 (Hi
 | --- | --- | --- | --- |
 | Serves | Extension agents and smallholder farmers in northern Ghana | Community health volunteers, patients, clinicians, pharmacists, GHS officials: 8 roles | AMA officials and Accra residents |
 | Hard part | Offline field work, subsidy-window bursts (≈50 → 500 req/s) | Health records under Act 843, video visits, audit | Continuous sensor streams, forecasts, early warning |
-| Client | Offline-first PWA (React 19, IndexedDB) | Offline-first PWA, encrypted IndexedDB | AMA web dashboard (in review, #75) and citizen PWA (#24) |
+| Client | Offline-first PWA (React 19, IndexedDB) | Offline-first PWA, encrypted IndexedDB | AMA web dashboard on CloudFront (#75, #119) and citizen PWA (#24) |
 | Back end | One Node/Express API on EC2 Auto Scaling (1–3) behind an ALB | One Node/Express API on EC2 Auto Scaling (2–4) behind an ALB, plus SNS → SQS → Lambda | MQTT broker → bridge → TimescaleDB; Python API on EC2 Auto Scaling (1–4) behind an ALB; forecast model |
 | Data | RDS PostgreSQL 16, single-AZ | RDS PostgreSQL 16, single-AZ, audit triggers | TimescaleDB on EC2 (RDS lacks the extension), single-AZ, hourly rollups |
 | Region | AWS `af-south-1` (Cape Town), PWA via Amplify in `eu-west-1` | AWS `af-south-1`, PWA via CloudFront | AWS `af-south-1` |
@@ -113,7 +113,7 @@ We went deep on three sensor domains rather than thin on all of the brief. What 
 
 ### As deployed on AWS (live since 5 Dec 2026)
 
-Drawn from the Terraform in [`infra/aws/`](../infra/aws/README.md) and the live checks in [`evidence/lab12/28-aws-ingest-deploy.txt`](../evidence/lab12/28-aws-ingest-deploy.txt) and [`91-aws-live-wss.txt`](../evidence/lab12/91-aws-live-wss.txt). Dashed boxes are built and in review, not yet live.
+Drawn from the Terraform in [`infra/aws/`](../infra/aws/README.md) and the live checks in [`evidence/lab12/28-aws-ingest-deploy.txt`](../evidence/lab12/28-aws-ingest-deploy.txt) and [`91-aws-live-wss.txt`](../evidence/lab12/91-aws-live-wss.txt). Dashed boxes are merged but not deployed on AWS.
 
 ```mermaid
 flowchart LR
@@ -141,9 +141,9 @@ flowchart LR
   API <--> DB
   ALB --> API
   ALB -- "wss, read-only login" --> MQ
-  ALB --> WEB["AMA dashboard (#75)"]:::review
-  ALB --> APP["Citizen app PWA (#24)"]
-  ALB --> OPEN["/open-data + public page (#110)"]:::review
+  WEB["AMA dashboard (#75)<br/>CloudFront + private S3<br/>dashboard-sc.agroconnect.space"] --> ALB
+  APP["Citizen app PWA (#24)"]:::review --> ALB
+  ALB --> OPEN["/open-data + public page (#110)"]
   CW["CloudWatch golden signals<br/>5xx > 5% → SNS email"] -.-> ALB
   classDef review stroke-dasharray: 5 5
 ```
@@ -162,13 +162,13 @@ flowchart LR
 | Storage ([`db/`](../db/README.md)) | One hypertable per domain, hourly rollups as continuous aggregates, raw deleted after 90 days, rollups kept | A 100-day-old reading is dropped while its hourly row stays ([`22-storage-run.txt`](../evidence/lab12/22-storage-run.txt)) | Live |
 | API ([`api/`](../api/README.md)) | Every path in [`contracts/api.openapi.yaml`](../contracts/api.openapi.yaml), behind an ALB, Auto Scaling 1–4 | k6 ramp to 100 users: 23,712 requests, 0 errors, p95 903 ms; scaled 2 → 4 on request count while API CPU stayed under 28% ([`6-loadtest-report.md`](../evidence/lab10/6-loadtest-report.md)) | Live |
 | Flood alerts (`api/alerts.py`) | Warning at 60 cm, clearing under 50 cm; rising-fast alert at 15 cm in 15 min | 24 h simulated: the rising-fast alert came 7–23 min before the warning. The what-if replay kept 60 cm ([report](what-if-test-report.md)). | Live |
-| PM2.5 forecast ([`ml/`](../ml/README.md)) | Gradient-boosted model 1–48 h ahead, registered in MLflow, served by `/predictions/pm25` with the naive baseline as fallback | Error 7.2 µg/m³ on unseen months, against 9.6 for the best naive forecast and 10.8 for what the API served before ([`30-train-run.txt`](../evidence/lab13/30-train-run.txt)) | Merged; live at the next redeploy |
-| Drift log | Every forecast served is scored against what was measured later | | In review (#111) |
-| Bin fill and routes | When each bin reaches 90%, which neighbourhoods need a pickup this shift, shortest round trip from the depot | | In review (#112) |
-| AMA dashboard (`web/`) | Live readings over `wss://`, polling when the socket drops, worst sensor first, charts per domain | | In review (#75) |
-| Citizen app (`mobile/`) | PWA with live readings ([decision 24](../decisions/24-mobile-stack.md)); reporting and alert flags next | | Shell merged (#90); reports #94, flags #95/#97 in review |
-| Open data | Completed hours per neighbourhood, thin hours hidden, CC BY 4.0, public page (decision 42, in #107) | | In review (#107, #109, #110) |
-| Monitoring (`infra/aws/modules/observability`) | CloudWatch dashboard of the four golden signals; SNS email when 5xx exceed 5% for 5 min | Alarm created and moved to OK on 30 Nov ([`5-error-rate-alarm-history.txt`](../evidence/lab10/5-error-rate-alarm-history.txt)); email test still to do (#93) | Live |
+| PM2.5 forecast ([`ml/`](../ml/README.md)) | Gradient-boosted model 1–48 h ahead, registered in MLflow, served by `/predictions/pm25` with the naive baseline as fallback | Error 7.2 µg/m³ on unseen months, against 9.6 for the best naive forecast and 10.8 for what the API served before ([`30-train-run.txt`](../evidence/lab13/30-train-run.txt)) | Live (`pm25-hgb-v2`) since 10 Dec |
+| Drift log | Every forecast served is scored against what was measured later | | Merged (#111) |
+| Bin fill and routes | When each bin reaches 90%, which neighbourhoods need a pickup this shift, shortest round trip from the depot | | Merged (#112) |
+| AMA dashboard (`web/`) | Live readings over `wss://`, polling when the socket drops, worst sensor first, charts per domain | Live at `https://dashboard-sc.agroconnect.space` from a private S3 bucket behind CloudFront ([decision 35](../decisions/35-dashboard-hosting.md)) | Live (#75, #119) |
+| Citizen app (`mobile/`) | PWA with live readings ([decision 24](../decisions/24-mobile-stack.md)), issue reports that wait offline, "why am I seeing this?" on each alert and a "this looks wrong" flag; opens offline after one visit | Flags sent to the real API and read back by an official ([`41-live-flags.txt`](../evidence/lab13/41-live-flags.txt)) | Merged (#90, #94, #121, #124); not deployed on AWS |
+| Open data | Completed hours per neighbourhood, thin hours hidden, CC BY 4.0, public page ([decision 42](../decisions/42-open-data-rule.md)) | `/open-data` answers 200 on AWS | Live (#107, #109, #110) |
+| Monitoring (`infra/aws/modules/observability`) | CloudWatch dashboard of the four golden signals; SNS email when 5xx exceed 5% for 5 min | Alarm created and moved to OK on 30 Nov ([`5-error-rate-alarm-history.txt`](../evidence/lab10/5-error-rate-alarm-history.txt)); on 11 Dec the database was stopped for 3 minutes: the alarm fired, emailed, and cleared 8 minutes later, with no readings lost ([`93-sns-test.txt`](../evidence/lab14/93-sns-test.txt)) | Live |
 
 **Contracts first.** Every part is built against [`contracts/`](../contracts/README.md): the reading schema, MQTT topics, the API and the storage layout. Each person could build with fake data without waiting for the others. This is also what let work change hands late: the storage, the forecast and open data moved from one owner to another in December without anyone waiting for anyone else.
 
@@ -179,12 +179,18 @@ flowchart LR
 - **The API opens one database connection per request.** The load test pointed at the database, not the API, as the limit (DB CPU up to 98% while API CPU stayed under 28%). A connection pool is the first fix.
 - **Scaling is slow for short bursts.** New servers came about 6 minutes after load started, after a 4.5-minute test had ended.
 - **One forecast model for every station.** It was trained only on Madina, with no weather inputs.
-- **The live site lags `main`** until Eugene redeploys. Today it serves the naive forecast.
+- **The error alarm is noisy at pilot traffic.** On 10 Dec, 1 error in 2 requests counted as 50% and fired it. A minimum request count would fix that; not done, since the stack is torn down on 19 Dec.
+- **Flags don't show on the dashboard.** The app sends them and the API serves them to officials, but the dashboard has no list yet.
 - **Reports may need to stay in Ghana,** or be cleared with the Data Protection Commission, before going live.
 
 ## 4. Integration design (Lab 14 Part B)
 
-*Waiting for #46 (Elise).* That one page links two of the prosits, with a data flow, the event or API that carries it, and one data-sovereignty or consent issue. It will be linked here when it lands.
+Full design: [`46-integration-design.md`](46-integration-design.md) (#46, Elise). It is a design only; nothing is built.
+
+- **The link:** SmartCity (Prosit 3) warns HealthConnect (Prosit 2) patients. When the PM2.5 forecast for a neighbourhood crosses a threshold, HealthConnect texts its own patients with breathing conditions who live there and agreed to health advisories, and gives their community health volunteer a task.
+- **What carries it:** an SNS topic in SmartCity's account, subscribed across accounts by an SQS queue (with a dead-letter queue) and a Lambda in HealthConnect's. That is the pattern HealthConnect already uses for appointment events. Neither side calls the other's API.
+- **What flows:** one message per neighbourhood per forecast that crosses the threshold, SmartCity to HealthConnect only: a place, a time, a number and the model version. No personal data, and nothing flows back.
+- **The consent question:** this uses a diagnosis and a home neighbourhood for a new purpose, which Act 843 treats as special personal data. HealthConnect's per-purpose consent covers part of it (`health_advisory`), but a plainly worded separate consent may be needed, and counts for small neighbourhoods should not be published.
 
 ## 5. Lessons learned
 
@@ -193,7 +199,7 @@ These are the honest ones, including where we repeated a mistake.
 1. **The same single points of failure, twice.** AgroConnect and HealthConnect both shipped with a single-AZ database and a single NAT instance. Both times we documented it as a known shortcut to save money, and neither time did we fix it. Writing a shortcut down isn't the same as having a plan to remove it.
 2. **The first limit wasn't CPU, twice.** HealthConnect's load test ran out of database connections (10 per server) while CPU was low. SmartCity's load test (#6) showed the same pattern: API CPU stayed under 28% while the database reached 98%, because the API opens a new connection for every request. We knew this from Prosit 2 and still shipped without a connection pool. Scaling on request count saved the test, not the design.
 3. **Deploying was a bottleneck every time.** Each prosit had one person who could apply AWS changes. SmartCity reached AWS on 30 Nov for the load test, was destroyed on 1 Dec to save money, and came back on 5 Dec for the demo. The planned multi-cloud test had to become a replay (Part A). Contracts let people build in parallel, but deployment still waited on one person, and the live site lags `main` between redeploys.
-4. **Diagrams drift.** HealthConnect had to redraw its diagram on 9 Nov to match what was really running. So SmartCity's AWS diagram was drawn only after the stack was live, from the Terraform and the live checks, and it marks what is still in review instead of drawing it as if it were running.
+4. **Diagrams drift.** HealthConnect had to redraw its diagram on 9 Nov to match what was really running. So SmartCity's AWS diagram was drawn only after the stack was live, from the Terraform and the live checks, and it marks what isn't deployed instead of drawing it as if it were running.
 5. **Breadth cost us depth.** Prosits 1 and 2 tried to cover the whole brief, so several features ended up simulated or in sandbox mode (payments, NHIS, USSD). In Prosit 3 we chose three domains and said, item by item, what we're leaving out (decision 54). That made it possible to measure each part properly.
 6. **Testing what happens when things fail paid off.** Tests that break something on purpose and count the result told us more than the happy path. These include:
    - stopping the database while data is being written (289 of 289 readings kept)
