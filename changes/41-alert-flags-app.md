@@ -39,7 +39,7 @@ In sample mode the flag shows "Waiting to send" with the sample-data message. Wi
 - none here; the endpoint is proposed in `decisions/41-alert-flags.md` (PR #95).
 
 ## Not done
-- **Flags don't show on the dashboard yet.** The API endpoint and `GET /alert-flags` exist (#97), but the dashboard has no list of flags, so the issue's second "done when" is not met. (Corrected on 12 Dec in #122: this used to say the endpoint didn't exist and nothing was tested against a real API. The live run is in `evidence/lab13/41-live-flags.txt`.)
+- ~~Flags don't show on the dashboard yet.~~ Done on 14 Dec in #127: officials read them in the dashboard's "Resident flags" panel. (Corrected on 12 Dec in #122: this used to say the endpoint didn't exist and nothing was tested against a real API. The live run is in `evidence/lab13/41-live-flags.txt`.)
 - No AI *routes* exist to question (decision 54: waste routes are a simple rule, #33); the same view would cover them.
 - No rate limit: anyone can flag from many phones (before #35).
 - Real low-end phone test (needs a person).

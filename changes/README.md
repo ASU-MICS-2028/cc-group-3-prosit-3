@@ -102,7 +102,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#47](47-architecture-doc.md) — Final architecture document, first version (SmartCity AWS and integration design to follow); [SmartCity as deployed](47-architecture-smartcity-live.md); [final state before the presentation](47-architecture-final.md) — Joseph
 
-- [#48](48-presentation.md), [follow-up](48-demo-makola.md), [human test fixes](48-human-test-fixes.md) — Final presentation outline and demo script — Joseph
+- [#48](48-presentation.md), [follow-up](48-demo-makola.md), [flags and SDG live](48-flags-sdg-live.md), [human test fixes](48-human-test-fixes.md) — Final presentation outline and demo script — Joseph
 
 - [#49](49-decommissioning-plan.md) — Decommissioning plan across Prosits 1–3 with owner, schedule, and billing re-check (Lab 14 Part E) — Eugene
 
