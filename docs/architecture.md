@@ -165,7 +165,7 @@ flowchart LR
 | PM2.5 forecast ([`ml/`](../ml/README.md)) | Gradient-boosted model 1–48 h ahead, registered in MLflow, served by `/predictions/pm25` with the naive baseline as fallback | Error 7.2 µg/m³ on unseen months, against 9.6 for the best naive forecast and 10.8 for what the API served before ([`30-train-run.txt`](../evidence/lab13/30-train-run.txt)) | Live (`pm25-hgb-v2`) since 10 Dec |
 | Drift log | Every forecast served is scored against what was measured later | | Merged (#111) |
 | Bin fill and routes | When each bin reaches 90%, which neighbourhoods need a pickup this shift, shortest round trip from the depot | | Merged (#112) |
-| AMA dashboard (`web/`) | Live readings over `wss://`, polling when the socket drops, worst sensor first, charts per domain | Live at `https://dashboard-sc.agroconnect.space` from a private S3 bucket behind CloudFront ([decision 35](../decisions/35-dashboard-hosting.md)) | Live (#75, #119) |
+| AMA dashboard (`web/`) | Live readings over `wss://`, polling when the socket drops, worst sensor first, charts per domain | Live at `https://dashboard-sc.agroconnect.space` from a private S3 bucket behind CloudFront ([decision 35](../decisions/35-dashboard-hosting.md)). Officials read resident flags there with the admin token (#127), and an SDG 11 panel says which indicators our data can and can't show (#128) | Live (#75, #119, #127, #128) |
 | Citizen app (`mobile/`) | PWA with live readings ([decision 24](../decisions/24-mobile-stack.md)), issue reports that wait offline, "why am I seeing this?" on each alert and a "this looks wrong" flag; opens offline after one visit | Flags sent to the real API and read back by an official ([`41-live-flags.txt`](../evidence/lab13/41-live-flags.txt)) | Merged (#90, #94, #121, #124); not deployed on AWS |
 | Open data | Completed hours per neighbourhood, thin hours hidden, CC BY 4.0, public page ([decision 42](../decisions/42-open-data-rule.md)) | `/open-data` answers 200 on AWS | Live (#107, #109, #110) |
 | Monitoring (`infra/aws/modules/observability`) | CloudWatch dashboard of the four golden signals; SNS email when 5xx exceed 5% for 5 min | Alarm created and moved to OK on 30 Nov ([`5-error-rate-alarm-history.txt`](../evidence/lab10/5-error-rate-alarm-history.txt)); on 11 Dec the database was stopped for 3 minutes: the alarm fired, emailed, and cleared 8 minutes later, with no readings lost ([`93-sns-test.txt`](../evidence/lab14/93-sns-test.txt)) | Live |
@@ -180,7 +180,6 @@ flowchart LR
 - **Scaling is slow for short bursts.** New servers came about 6 minutes after load started, after a 4.5-minute test had ended.
 - **One forecast model for every station.** It was trained only on Madina, with no weather inputs.
 - **The error alarm is noisy at pilot traffic.** On 10 Dec, 1 error in 2 requests counted as 50% and fired it. A minimum request count would fix that; not done, since the stack is torn down on 19 Dec.
-- **Flags don't show on the dashboard.** The app sends them and the API serves them to officials, but the dashboard has no list yet.
 - **Reports may need to stay in Ghana,** or be cleared with the Data Protection Commission, before going live.
 
 ## 4. Integration design (Lab 14 Part B)
