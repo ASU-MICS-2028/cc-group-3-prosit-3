@@ -87,3 +87,28 @@ export async function saveSeason(season: Season, adminToken: string): Promise<vo
 export function cleanToken(pasted: string): string {
   return pasted.trim().replace(/^ADMIN_TOKEN=/, '').replace(/^["']|["']$/g, '').trim();
 }
+
+// A resident's "this looks wrong" flag on an alert, shaped like AlertFlagRecord in the API contract (decision 41-alert-flags).
+export interface AlertFlag {
+  id: string;
+  alert_id: string;
+  alert_kind: Alert['kind'];
+  neighbourhood: string;
+  comment?: string;
+  created_at: string;
+}
+
+// Flags residents have raised, newest first. Only officials may read them, so this needs the admin token,
+// typed in by the official and passed straight through like saveSeason's (decision 81).
+export async function fetchFlags(adminToken: string): Promise<AlertFlag[]> {
+  const response = await fetch(`${API_URL}/alert-flags`, {
+    headers: { Authorization: `Bearer ${cleanToken(adminToken)}` },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (response.status === 401) throw new Error('That admin token was not accepted.');
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.error ?? `API returned ${response.status}`);
+  }
+  return response.json() as Promise<AlertFlag[]>;
+}

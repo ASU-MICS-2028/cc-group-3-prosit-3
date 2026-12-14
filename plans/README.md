@@ -86,7 +86,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#40](40-community-privacy.md) — Community: privacy and data-ownership note — Joseph — done
 
-- [#41](41-community-question-ai.md) — Community: citizens can see and question an AI alert or route — Perfect — in progress
+- [#41](41-community-question-ai.md) — Community: citizens can see and question an AI alert or route — Perfect — done
 
 - [#42](42-community-open-data-rule.md) — Community: open data "non-sensitive only" rule — Elise — done
 
@@ -98,7 +98,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#46](46-l14-integration.md) — Capstone integration design (L14-B) — Elise (drafted by Joseph) — in review
 
-- [#47](47-l14-architecture-doc.md) — Consolidated architecture document — Joseph — in progress
+- [#47](47-l14-architecture-doc.md) — Consolidated architecture document — Joseph — done
 
 - [#48](48-l14-presentation.md) — Presentation and backup demo video (L14-D) — Joseph — in progress
 
@@ -248,7 +248,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #121 -->
 
-<!-- #122 -->
+- [#122](122-teardown-19-dec.md) — Final teardown moves to Sat 19 Dec; presentation expected 14–16 Dec — Joseph — done
 
 <!-- #123 -->
 

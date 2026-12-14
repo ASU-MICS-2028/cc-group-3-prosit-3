@@ -28,7 +28,7 @@ tfplan
 # python / node
 __pycache__/
 .venv/
-node_modules/
+node_modules
 dist/
 mlruns/
 

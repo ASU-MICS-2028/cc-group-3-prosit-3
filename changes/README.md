@@ -88,6 +88,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#41](41-alert-flags-contract.md) — Contract: residents can flag an alert as wrong, officials can read the flags — Perfect
 - [#41](41-alert-flags-app.md) — App: why an alert was raised, and flag it as wrong — Perfect
+- [#41](41-flags-on-dashboard.md) — Dashboard: officials can read resident flags — Joseph
 
 - [#42 — Rule for what the open data portal may publish](42-open-data-rule.md)
 
@@ -99,7 +100,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#46](46-integration-design.md) — Capstone integration: SmartCity air-quality warnings for HealthConnect patients — Joseph (for Elise)
 
-- [#47](47-architecture-doc.md) — Final architecture document, first version (SmartCity AWS and integration design to follow); [SmartCity as deployed](47-architecture-smartcity-live.md) — Joseph
+- [#47](47-architecture-doc.md) — Final architecture document, first version (SmartCity AWS and integration design to follow); [SmartCity as deployed](47-architecture-smartcity-live.md); [final state before the presentation](47-architecture-final.md) — Joseph
 
 - [#48](48-presentation.md), [follow-up](48-demo-makola.md) — Final presentation outline and demo script — Joseph
 
@@ -249,7 +250,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #121 -->
 
-<!-- #122 -->
+- [#122](122-teardown-19-dec.md) — Final teardown moves to Sat 19 Dec; presentation expected 14–16 Dec — Joseph
 
 <!-- #123 -->
 
