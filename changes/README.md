@@ -82,7 +82,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#38](38-open-data.md) — /open-data follows the open data rule (completed hours, thin hours dropped, sources) and serves a public page — Joseph
 
-<!-- #39 -->
+- [#39](39-sdg11-view.md) — Dashboard: SDG 11 view, what our data can and can't show — Joseph
 
 - [#40](40-community-privacy.md) — Privacy and data-ownership note; API log no longer keeps IP addresses — Joseph
 

@@ -82,7 +82,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 - [#38](38-open-data.md) — Open data endpoint and portal page — Joseph — done
 
-- [#39](39-sdg11-view.md) — SDG 11 dashboard view — Elise — stub
+- [#39](39-sdg11-view.md) — SDG 11 dashboard view — Elise (built by Joseph) — done
 
 - [#40](40-community-privacy.md) — Community: privacy and data-ownership note — Joseph — done
 
