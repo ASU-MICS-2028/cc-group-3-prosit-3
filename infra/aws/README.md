@@ -122,6 +122,22 @@ aws cloudfront create-invalidation --distribution-id <id from the console or sta
 
 The dashboard password ends up in the browser code. That is by design (web/README.md): the `dashboard` broker login can only read. The URL is `terraform output dashboard_url`.
 
+## Citizen app (#24)
+
+The residents' PWA (`mobile/`) is hosted the same way as the dashboard, in `app.tf`: its own private S3 bucket and CloudFront distribution, at `https://app-sc.agroconnect.space` when `app_hostname` is set. Same two-step apply: `terraform apply -target=aws_acm_certificate.app`, add the CNAMEs from `terraform output app_dns_records` at Hostinger, then apply the rest. Build and upload from the repo root:
+
+```bash
+export AWS_PROFILE=ashesi-dev
+cd mobile
+npm ci && npm test && VITE_API_URL=https://api-sc.agroconnect.space npm run build
+B="s3://$(terraform -chdir=../infra/aws output -raw app_bucket)"
+aws s3 sync dist "$B" --delete --exclude index.html --exclude sw.js --exclude manifest.webmanifest
+for f in index.html sw.js manifest.webmanifest; do aws s3 cp "dist/$f" "$B/$f" --cache-control no-cache; done
+aws cloudfront create-invalidation --distribution-id <id from the console or state> --paths '/*'
+```
+
+`index.html`, `sw.js` and the manifest go up with `no-cache`, so phones pick up a new version on their next visit; the hashed files in `assets/` cache normally. The app needs no secret: it reads the public API, and the API accepts any origin.
+
 ## Known pilot shortcuts (documented honestly)
 - Single-AZ TimescaleDB, single Mosquitto instance, and single `fck-nat` instance (each is a single point of failure to keep pilot spend inside student/AMA budget).
 - MQTT port `8883` stays closed in the security group by default (`mqtt_tls_enabled = false`) until a real certificate JSON is stored in `smartcity-dev-mqtt-tls-cert` and `mqtt_tls_enabled = true` is set (`#91`).

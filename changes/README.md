@@ -52,7 +52,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#23 — AMA dashboard with a live chart that explains itself](23-dashboard-shell.md)
 
-- [#24](24-mobile-shell.md) — Citizen app shell with live readings — Perfect
+- [#24](24-mobile-shell.md), [hosted on AWS](24-citizen-app-hosting.md) — Citizen app shell with live readings — Perfect
 
 - [#25](25-flood-alerts.md) — Flood alerts: warning line and rising-fast rule behind GET /alerts — Joseph
 

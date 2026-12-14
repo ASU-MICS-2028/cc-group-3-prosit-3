@@ -191,3 +191,9 @@ variable "dashboard_hostname" {
   type        = string
   default     = ""
 }
+
+variable "app_hostname" {
+  description = "Optional name for the citizen app on CloudFront, e.g. app-sc.agroconnect.space (#24). Empty = the default *.cloudfront.net URL."
+  type        = string
+  default     = ""
+}

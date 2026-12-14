@@ -236,7 +236,7 @@ This section comes from the transcripts of the Prosit 1 and Prosit 2 presentatio
 | 0:50 | The **waste** tab, then **flood** | "Bins and drains the same way. The dashboard opens on the tab that matters: an open flood alert first, then the season." |
 | 1:20 | Terminal: `python3 sensors/simulator.py --host localhost --speed 600 --seed 25 --ticks 8640`, then `/alerts` refreshed | "Now a storm. This is a simulated day at 600 times speed. First a *rising fast* alert, then the 60 cm *flood warning*. In our tests the first alert came 7 to 23 minutes earlier." |
 | 2:10 | `/predictions/pm25?station=aq-makola-001&horizon_h=48` on the live URL | "The forecast for Makola, 48 hours from now. `model_version` says which model answered, and if the model ever fails to load, the API falls back to a simple forecast." |
-| 2:40 | Citizen app on a phone screen **[check]** #94/#95 | "Residents see the same readings, can report a problem, and keep the last readings when they lose signal." |
+| 2:40 | Citizen app at https://app-sc.agroconnect.space on a phone screen **[check]** #94/#95 | "Residents see the same readings, can report a problem, and keep the last readings when they lose signal." |
 | 3:20 | `/open-data` **[check]** #110 | "Anyone can download hourly figures per neighbourhood under an open licence. Thin hours are hidden so a gap doesn't mislead." |
 | 3:50 | CloudWatch dashboard | "And this is how we'd know it's unwell: latency, traffic, errors and saturation, with an email alarm on errors." |
 | 4:20 | Back to slides | "That's SmartCity Accra." |
