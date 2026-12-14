@@ -88,6 +88,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#41](41-alert-flags-contract.md) — Contract: residents can flag an alert as wrong, officials can read the flags — Perfect
 - [#41](41-alert-flags-app.md) — App: why an alert was raised, and flag it as wrong — Perfect
+- [#41](41-flags-on-dashboard.md) — Dashboard: officials can read resident flags — Joseph
 
 - [#42 — Rule for what the open data portal may publish](42-open-data-rule.md)
 

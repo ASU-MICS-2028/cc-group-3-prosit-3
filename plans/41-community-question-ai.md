@@ -3,7 +3,7 @@
 - **Issue:** #41
 - **Owner:** Perfect (`PeaElorm`)
 - **Milestone:** Lab 13
-- **Status:** in progress
+- **Status:** done (app #124, contract and API #95 #97, dashboard list in this PR)
 
 ## Goal
 Community engagement: citizen input into AI decisions. A resident can see why an alert was raised, in plain words, and say it looks wrong. Officials see those flags next to the alert.
