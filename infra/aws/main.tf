@@ -91,6 +91,12 @@ resource "aws_secretsmanager_secret" "mqtt_dashboard_password" {
   recovery_window_in_days = 0
 }
 
+resource "aws_secretsmanager_secret" "admin_token" {
+  name                    = "${local.name}-admin-token"
+  description             = "Bearer token for PUT /settings/season and GET /alert-flags (#81, #96); value set with the CLI, never in state"
+  recovery_window_in_days = 0
+}
+
 resource "aws_secretsmanager_secret" "mqtt_tls_cert" {
   name                    = "${local.name}-mqtt-tls-cert"
   description             = "Real TLS cert/key JSON {fullchain_pem, privkey_pem} for Mosquitto listener 8883 (#91)"
@@ -228,6 +234,7 @@ module "api_asg" {
   db_name                          = var.db_name
   db_user                          = var.db_user
   db_password_secret_arn           = aws_secretsmanager_secret.db_password.arn
+  admin_token_secret_arn           = aws_secretsmanager_secret.admin_token.arn
   min_size                         = var.api_min_size
   desired_capacity                 = var.api_desired_capacity
   max_size                         = var.api_max_size

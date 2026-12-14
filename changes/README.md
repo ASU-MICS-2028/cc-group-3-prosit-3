@@ -198,7 +198,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #95 -->
 
-- [#96](96-alert-flags-api.md) — Alert flags in the API, POST /alerts/{id}/flags and GET /alert-flags — Joseph
+- [#96](96-alert-flags-api.md), [admin token on AWS](96-admin-token-on-aws.md) — Alert flags in the API, POST /alerts/{id}/flags and GET /alert-flags — Joseph
 
 <!-- #97 -->
 
