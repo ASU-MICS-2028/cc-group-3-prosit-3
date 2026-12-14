@@ -244,3 +244,10 @@ body { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antiali
 .flags-form { display: grid; gap: var(--space-3); }
 .flags-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); max-height: 50vh; overflow-y: auto; }
 .flags-list li { padding-bottom: var(--space-2); border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); font-size: 0.875rem; }
+
+/* SDG 11 view (#39): same panel as the season setting */
+.sdg-panel { width: min(420px, 92vw); }
+.sdg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); max-height: 55vh; overflow-y: auto; }
+.sdg-list li { padding-bottom: var(--space-2); border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); font-size: 0.875rem; }
+.sdg-partly { color: var(--ink); font-weight: 500; }
+.sdg-no { color: var(--ink-muted); }

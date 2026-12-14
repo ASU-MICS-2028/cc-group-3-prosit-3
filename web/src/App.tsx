@@ -7,6 +7,7 @@ import { DOMAINS, TAB_ORDER, TREND_TONE, accraTime, levelOf, sensorLabels, summa
 import { SEASON_NAMES, chooseTab } from './season';
 import { SeasonControl } from './SeasonControl';
 import { FlagsPanel } from './FlagsPanel';
+import { SdgPanel } from './SdgPanel';
 import { FloodAlertBanner, useOpenFloodAlerts } from './FloodAlertBanner';
 import { WeatherCorner, useWeather } from './WeatherCorner';
 import { fetchWeather, rainExpected } from './weather';
@@ -74,6 +75,7 @@ export function App() {
         <div className="header-tools">
           <WeatherCorner weather={weather} />
           <FlagsPanel />
+          <SdgPanel />
           <SeasonControl season={season} onSaved={(s) => chooseOpeningTab(s)} />
           <SkyToggle dark={theme === 'dark'} onToggle={() => setTheme(theme === 'light' ? 'dark' : 'light')} />
         </div>
