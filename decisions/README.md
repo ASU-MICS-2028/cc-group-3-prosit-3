@@ -102,7 +102,7 @@ Entry: `- [#<n>: <decision>](<file>.md) — <status>`
 
 <!-- #48 -->
 
-- [#49: Destroy the SmartCity stack between uses; final teardown 12 Dec, billing re-check 19 Dec](49-teardown-schedule.md) — proposed
+- [#49: Destroy the SmartCity stack between uses; final teardown 19 Dec, billing re-check 26 Dec](49-teardown-schedule.md) — proposed
 
 <!-- #50 -->
 

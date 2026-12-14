@@ -148,7 +148,7 @@ flowchart LR
   classDef review stroke-dasharray: 5 5
 ```
 
-**Monthly cost** as built: **about $152**, against the $137.39 pilot budget. The extra $14 is the separate bridge server and the public IPv4 addresses the budget left out. We kept both rather than make one server a single point of failure for receiving and storing readings ([`infra/aws/README.md`](../infra/aws/README.md#cost-vs-the-budget-decision-12)). The stack runs only when used ([decision 49](../decisions/49-teardown-schedule.md)): it was destroyed on 1 Dec, re-applied for the demo on 5 Dec, and is torn down on 12 Dec.
+**Monthly cost** as built: **about $152**, against the $137.39 pilot budget. The extra $14 is the separate bridge server and the public IPv4 addresses the budget left out. We kept both rather than make one server a single point of failure for receiving and storing readings ([`infra/aws/README.md`](../infra/aws/README.md#cost-vs-the-budget-decision-12)). The stack runs only when used ([decision 49](../decisions/49-teardown-schedule.md)): it was destroyed on 1 Dec, re-applied for the demo on 5 Dec, and is torn down on Sat 19 Dec, after the final presentation.
 
 **Region:** [decision 13](../decisions/13-region-choice-carbon.md) keeps it in `af-south-1`. That costs more and emits about twice the CO₂ of `us-east-1` (14.5 kg a month against 7.0). In return it halves latency, which matters for flood warnings, and keeps the data in Africa.
 

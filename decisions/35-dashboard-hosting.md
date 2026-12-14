@@ -8,7 +8,7 @@ status: accepted
 
 ## Context
 
-#35 is done when the API and the dashboard both run on AWS behind HTTPS. The API had been live since 30 Nov. The dashboard (#23, PR #75) merged on 10 Dec, the day before the final, and Joseph asked for it to go live. It is static files after `npm run build`. It talks to the API over HTTPS and to the broker over `wss://`, so it needs HTTPS itself (web/README.md).
+#35 is done when the API and the dashboard both run on AWS behind HTTPS. The API had been live since 30 Nov. The dashboard (#23, PR #75) merged on 10 Dec, a few days before the final, and Joseph asked for it to go live. It is static files after `npm run build`. It talks to the API over HTTPS and to the broker over `wss://`, so it needs HTTPS itself (web/README.md).
 
 ## Options
 
