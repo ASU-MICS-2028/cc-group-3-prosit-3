@@ -38,7 +38,7 @@ data "aws_iam_policy_document" "api_access" {
   }
   statement {
     actions   = ["secretsmanager:GetSecretValue"]
-    resources = [var.db_password_secret_arn]
+    resources = [var.db_password_secret_arn, var.admin_token_secret_arn]
   }
   statement {
     actions   = ["logs:CreateLogStream", "logs:PutLogEvents", "logs:DescribeLogStreams"]
@@ -97,6 +97,7 @@ locals {
     set +x
     RAW_DB=$(aws secretsmanager get-secret-value --region "$REGION" --secret-id "${var.db_password_secret_arn}" --query SecretString --output text)
     DB_PASS=$(printf '%s' "$RAW_DB" | jq -r 'if type=="object" and has("password") then .password else . end' 2>/dev/null || printf '%s' "$RAW_DB")
+    ADMIN_TOKEN=$(aws secretsmanager get-secret-value --region "$REGION" --secret-id "${var.admin_token_secret_arn}" --query SecretString --output text || true)
     DB_URL="postgresql://${var.db_user}:$DB_PASS@${var.db_host}:5432/${var.db_name}"
 
     docker rm -f api 2>/dev/null || true
@@ -108,6 +109,7 @@ locals {
       --log-opt awslogs-stream="$INSTANCE_ID" \
       -e PORT="${var.app_port}" \
       -e DATABASE_URL="$DB_URL" \
+      -e ADMIN_TOKEN="$ADMIN_TOKEN" \
       "$IMAGE"
     set -x
   EOT

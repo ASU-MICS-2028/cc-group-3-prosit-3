@@ -178,6 +178,11 @@ resource "aws_instance" "db" {
   }
 
   tags = { Name = "${var.name_prefix}-timescaledb" }
+
+  # A new Ubuntu AMI in SSM must never rebuild the database server (found 14 Dec, adding the admin token).
+  lifecycle {
+    ignore_changes = [ami]
+  }
 }
 
 resource "aws_volume_attachment" "data" {
