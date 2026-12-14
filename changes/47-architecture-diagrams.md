@@ -12,6 +12,7 @@ reviewed_by: (whoever approves this PR)
 - `docs/architecture-smartcity.png`, `docs/architecture-smartcity-dataflow.png`: both pages exported from draw.io at 2×.
 - `scripts/architecture_diagram.py`: generates the `.drawio`, so the diagram can be changed and redrawn the same way.
 - `docs/architecture.md`: the SmartCity section shows both images in place of the mermaid sketch.
+- Updated the same day for the citizen app going live (#133): resident → CloudFront `app-sc`, two buckets, data-flow page no longer dashed.
 
 ## Why
 Prosits 1 and 2 each have a proper draw.io diagram in the architecture document; SmartCity only had a mermaid sketch, the day before the presentation.
@@ -30,5 +31,4 @@ Prosits 1 and 2 each have a proper draw.io diagram in the architecture document;
 - None.
 
 ## Not done
-- Updated the same day for the citizen app going live (#133): resident → CloudFront `app-sc`, two buckets, data-flow page no longer dashed.
 - No delivery-pipeline page (CI runs tests only; images are pushed by hand).
