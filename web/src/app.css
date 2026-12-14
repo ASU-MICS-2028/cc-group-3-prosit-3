@@ -251,3 +251,10 @@ body { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antiali
 .sdg-list li { padding-bottom: var(--space-2); border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); font-size: 0.875rem; }
 .sdg-partly { color: var(--ink); font-weight: 500; }
 .sdg-no { color: var(--ink-muted); }
+
+/* Level and trend legend above the sensor list (human test, 14 Dec: the levels and arrows weren't clear) */
+.legend { display: flex; flex-wrap: wrap; gap: 4px var(--space-2); padding: 0 var(--space-3) var(--space-2); font-size: 0.75rem; color: var(--ink-muted); }
+.legend .level-normal { color: var(--ok); }
+.legend .level-watch { color: var(--warn); }
+.legend .level-danger { color: var(--danger); }
+.legend-trend { margin-left: auto; }

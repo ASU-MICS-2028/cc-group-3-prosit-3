@@ -1,7 +1,8 @@
 // Shows the season every dashboard follows, and lets an admin change it (decision 81).
 // The admin token is typed in each time and lives only in this component while the panel is open:
 // it is never saved to the browser or built into the code.
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
+import { useDismiss } from './useDismiss';
 import { saveSeason, type Season } from './api';
 import { SEASON_NAMES, seasonOfMonth } from './season';
 
@@ -20,6 +21,7 @@ export function SeasonControl({ season, onSaved }: Props) {
   const [error, setError] = useState<string | null>(null);
   const panelId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const monthSeason = SEASON_NAMES[seasonOfMonth(new Date().getUTCMonth() + 1)];
   const current = season === 'auto' ? `${monthSeason} (by month)` : `${SEASON_NAMES[season]} (set by admin)`;
@@ -31,12 +33,7 @@ export function SeasonControl({ season, onSaved }: Props) {
     buttonRef.current?.focus();
   }
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
+  useDismiss(rootRef, open, close);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -54,7 +51,7 @@ export function SeasonControl({ season, onSaved }: Props) {
   }
 
   return (
-    <div className="season">
+    <div className="season" ref={rootRef}>
       <button
         ref={buttonRef}
         type="button"
@@ -78,6 +75,7 @@ export function SeasonControl({ season, onSaved }: Props) {
               </label>
             ))}
           </div>
+          <p className="season-hint">Saving needs the admin token from the AMA's system admin (kept in AWS Secrets Manager).</p>
           <label className="season-token">
             Admin token
             <input type="password" autoComplete="off" required value={token} onChange={(e) => setToken(e.target.value)} />

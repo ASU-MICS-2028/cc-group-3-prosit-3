@@ -1,6 +1,7 @@
 // Lists the "this looks wrong" flags residents send from the citizen app (#41, decision 41-alert-flags).
 // Reading them needs the admin token. Like the season panel, it is typed in each time and forgotten on close.
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
+import { useDismiss } from './useDismiss';
 import { fetchFlags, type AlertFlag } from './api';
 
 const KIND_WORDS: Record<AlertFlag['alert_kind'], string> = {
@@ -22,6 +23,7 @@ export function FlagsPanel() {
   const [error, setError] = useState<string | null>(null);
   const panelId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   function close() {
     setOpen(false);
@@ -31,12 +33,7 @@ export function FlagsPanel() {
     buttonRef.current?.focus();
   }
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
+  useDismiss(rootRef, open, close);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -52,7 +49,7 @@ export function FlagsPanel() {
   }
 
   return (
-    <div className="season">
+    <div className="season" ref={rootRef}>
       <button ref={buttonRef} type="button" className="season-button" aria-expanded={open} aria-controls={panelId}
         onClick={() => (open ? close() : setOpen(true))}>
         <strong>Resident flags</strong>
@@ -63,7 +60,7 @@ export function FlagsPanel() {
           <p className="season-title">Alerts residents say look wrong</p>
           {flags === null ? (
             <form className="flags-form" onSubmit={submit} aria-label="Show resident flags">
-              <p className="season-hint">Sent from the citizen app. Only officials can read them.</p>
+              <p className="season-hint">Sent from the citizen app. Only officials can read them, with the admin token from the AMA's system admin (kept in AWS Secrets Manager).</p>
               <label className="season-token">
                 Admin token
                 <input type="password" autoComplete="off" required value={token} onChange={(e) => setToken(e.target.value)} />

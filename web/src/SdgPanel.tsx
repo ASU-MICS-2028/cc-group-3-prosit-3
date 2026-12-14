@@ -1,6 +1,7 @@
 // The SDG 11 view (#39): the indicators our data supports, the ones it can't, and today's air against the WHO guideline.
 import { useEffect, useId, useRef, useState } from 'react';
 import { fetchLatest } from './api';
+import { useDismiss } from './useDismiss';
 import { SDG11, WHO_ANNUAL_PM25, airNow } from './sdg';
 
 const SUPPORT_WORDS = { partly: 'Partly', no: 'Can’t measure' } as const;
@@ -10,6 +11,7 @@ export function SdgPanel() {
   const [air, setAir] = useState<ReturnType<typeof airNow> | 'error' | undefined>(undefined);
   const panelId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   function close() {
     setOpen(false);
@@ -20,13 +22,11 @@ export function SdgPanel() {
     if (!open) return;
     setAir(undefined);
     fetchLatest('air_quality').then((r) => setAir(airNow(r, Date.now())), () => setAir('error'));
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
   }, [open]);
+  useDismiss(rootRef, open, close);
 
   return (
-    <div className="season">
+    <div className="season" ref={rootRef}>
       <button ref={buttonRef} type="button" className="season-button" aria-expanded={open} aria-controls={panelId}
         onClick={() => (open ? close() : setOpen(true))}>
         <strong>SDG 11</strong>
