@@ -101,15 +101,15 @@ p.v("Auto Scaling group · 1–4 × t4g.small<br><span style='font-weight:normal
 
 # clients and outside services (left column)
 official = p.v(b("AMA official", "dashboard in the browser"), shp("users", "#232F3D"), 88, 118, 64, 64)
-resident = p.v(b("Resident / public", "citizen app PWA", "(not hosted on AWS yet)", "open-data page, CC BY 4.0"),
+resident = p.v(b("Resident / public", "citizen app PWA (app-sc)", "open-data page, CC BY 4.0"),
                shp("mobile_client", "#232F3D"), 101, 335, 38, 60)
-dns = p.v(b("Hostinger DNS", "agroconnect.space CNAMEs:", "dashboard-sc → CloudFront", "api-sc → ALB"),
+dns = p.v(b("Hostinger DNS", "agroconnect.space CNAMEs:", "dashboard-sc, app-sc → CloudFront", "api-sc → ALB"),
           shp("internet_alt2", "#232F3D"), 96, 560, 48, 48)
 openaq = p.v(b("OpenAQ API", "real PM2.5 readings,", "Madina station"), shp("internet_alt2", "#232F3D"), 96, 800, 48, 48)
 
 # edge-of-AWS services
-cf = p.v(b("Amazon CloudFront", "dashboard-sc · HTTPS only", "TLS cert from ACM (us-east-1)"), res("cloudfront", "#8C4FFF"), 300, 126, 48, 48)
-s3 = p.v(b("S3: dashboard files", "private, read via OAC"), res("s3", "#7AA116"), 640, 126, 48, 48)
+cf = p.v(b("Amazon CloudFront", "dashboard-sc, app-sc · HTTPS only", "certs from ACM (us-east-1)"), res("cloudfront", "#8C4FFF"), 300, 126, 48, 48)
+s3 = p.v(b("S3: dashboard + app files", "two private buckets, read via OAC"), res("s3", "#7AA116"), 640, 126, 48, 48)
 budgets = p.v(b("AWS Budgets", "$75 warning, $140 limit"), res("budgets", "#7AA116"), 300, 1060, 48, 48)
 iam = p.v(b("IAM", "one role per server,", "least privilege"), res("identity_and_access_management", "#DD344C"), 300, 900, 48, 48)
 
@@ -138,6 +138,7 @@ email = p.v(b("Email to the team"), "rounded=1;whiteSpace=wrap;html=1;fillColor=
 # ---- edges (requests) ----
 p.e(official, cf, "HTTPS dashboard-sc", exit=(1, 0.5), entry=(0, 0.5))
 p.e(cf, s3, "OAC", exit=(1, 0.5), entry=(0, 0.5))
+p.e(resident, cf, "HTTPS app-sc", exit=(0, 0.5), entry=(0.5, 0), pts=[(40, 365), (40, 74), (324, 74)], lx=0.55)
 p.e(official, igw, "HTTPS + wss api-sc", exit=(1, 0.8), entry=(0.5, 0), pts=[(200, 169), (200, 290), (560, 290)])
 p.e(resident, igw, "HTTPS api-sc", exit=(1, 0.5), entry=(0, 0.5))
 p.e(igw, alb, "HTTPS :443", exit=(1, 0.5), entry=(0, 0.5))
@@ -160,7 +161,7 @@ p.e(sns, email, "", style=ASYNC, exit=(1, 0.5), entry=(0, 0.5))
 p.v("<b>Security controls</b>"
     "<br>• Security groups: the ALB accepts 80/443 from the internet; API servers accept :8000 and the broker :9001 only from the ALB; TimescaleDB accepts 5432 only from the app servers."
     "<br>• Data subnets have no route to the internet and a NACL that allows 5432 from the app subnets only; app subnets reach out only through the NAT instance."
-    "<br>• Encrypted in transit (TLS on every public endpoint, MQTT TLS on 8883) and at rest (EBS volumes, S3). The dashboard bucket blocks all public access."
+    "<br>• Encrypted in transit (TLS on every public endpoint, MQTT TLS on 8883) and at rest (EBS volumes, S3). Both buckets block all public access."
     "<br>• No keys in code: servers read Secrets Manager at start-up through their IAM role. Admin endpoints need a bearer token; the dashboard's MQTT login is read-only.",
     "rounded=1;arcSize=4;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fillColor=#FFFFFF;strokeColor=#DD344C;" + FONT,
     560, 1145, 1300, 112)
@@ -182,7 +183,7 @@ p.v("Everything runs in af-south-1 except CloudFront, IAM and Budgets (global) a
 # =====================================================================
 d = Page("flow", "SmartCity data flow", 1920, 790)
 d.v(b("SmartCity Accra: how a reading becomes an alert, a forecast and open data") +
-    "<br><span style='font-size:13px;font-weight:normal'>Every box is running on AWS today unless it is dashed.</span>",
+    "<br><span style='font-size:13px;font-weight:normal'>Every box runs on AWS today.</span>",
     "text;html=1;align=left;verticalAlign=top;fontSize=20;fontColor=#232F3E;fontFamily=Helvetica;", 20, 14, 1200, 56)
 
 LANES = [("1 · Collect", 30, "#7AA116", "#F2F6E8"), ("2 · Move", 400, "#8C4FFF", "#F4EFFF"),
@@ -212,7 +213,7 @@ api = node(3, 290, 250, b("API", "GET /readings, /readings/latest", "GET /alerts
                           "&nbsp;&nbsp;naive forecast as fallback", "GET /open-data (+ public page)", "POST /reports, /alerts/{id}/flags",
                           "GET /alert-flags, PUT /settings/season", "&nbsp;&nbsp;(admin token)"))
 dash = node(4, 130, 120, b("AMA dashboard", "live readings, worst sensor first,", "polls the API if the socket drops,", "resident flags · SDG 11 · season"))
-citizen = node(4, 330, 120, b("Citizen app (PWA)", "air, bins, drains per neighbourhood,", "reports and flags wait offline,", "\"why am I seeing this?\""), dashed=True)
+citizen = node(4, 330, 120, b("Citizen app (PWA)", "air, bins, drains per neighbourhood,", "reports and flags wait offline,", "\"why am I seeing this?\""))
 opendata = node(4, 530, 100, b("Open data users", "completed hours only, thin hours", "hidden, CC BY 4.0"))
 
 d.e(sensors, mq, "publish", exit=(1, 0.5), entry=(0, 0.25), pts=[(390, 220), (390, 280)])
