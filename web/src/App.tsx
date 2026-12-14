@@ -144,6 +144,10 @@ function SensorList({ info, rows, selected, onSelect, now }: {
   return (
     <div className="sensor-box">
     <p className="list-head" aria-hidden="true"><span>Latest</span><span>{info.unit}</span></p>
+    <p className="legend" aria-hidden="true">
+      <span className="level-normal">{info.levelWords.normal}</span> · <span className="level-watch">{info.levelWords.watch}</span> · <span className="level-danger">{info.levelWords.danger}</span>
+      <span className="legend-trend">↑ worse · → steady · ↓ better</span>
+    </p>
     <ul className="sensor-list" aria-label={`${info.sensor[1]}, worst first, in ${info.unit}. Pick one to show it in the chart.`}>
       {rows.map(({ id, readings, newest, stale }) => {
         const level = levelOf(info, newest.value);

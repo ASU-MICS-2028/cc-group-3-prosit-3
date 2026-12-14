@@ -118,7 +118,7 @@ This section comes from the transcripts of the Prosit 1 and Prosit 2 presentatio
   - We stopped the database mid-run: **289 readings sent, 289 stored**.
   - We revoked one device mid-run: it was cut off, and the other 10 kept reporting.
   - In a simulated storm, the **rising-fast alert came 7–23 minutes before** the 60 cm warning.
-  - **[check]** Add a fourth line from the human test session: "A teammate used the dashboard as an official; they found N problems and we fixed M."
+  - Fourth line, from the human test session: "I used the dashboard and the app cold, as an official would: 6 problems found, 4 fixed. The biggest one left: officials can't see citizen reports on the dashboard yet."
 - **Say:** "Scripted tests only catch what you expect. So we also broke things on purpose, and had a person use the system cold."
 - **Sources:**
   - [`20-outage-timeline.txt`](../evidence/lab12/20-outage-timeline.txt)
@@ -222,7 +222,7 @@ This section comes from the transcripts of the Prosit 1 and Prosit 2 presentatio
 ### Before the day (by Mon 14 Dec)
 - [ ] Eugene has redeployed from `main`, so the forecast model and the `/open-data` page are live.
 - [ ] The simulator and the OpenAQ feeder are publishing to AWS. `/readings/latest` shows timestamps from the last few minutes.
-- [ ] **Human test session (30 min):** a teammate who didn't build the dashboard uses it, then the citizen app, as an official would. Log every problem, fix what's quick, and put the count on slide 7.
+- [x] **Human test session (done 14 Dec, Joseph: 6 problems, 4 fixed, [`48-human-test.md`](../evidence/lab14/48-human-test.md)):** a teammate who didn't build the dashboard uses it, then the citizen app, as an official would. Log every problem, fix what's quick, and put the count on slide 7.
 - [ ] **Every member rehearses:** each person answers every "Likely question" out loud at least once, and can explain any box on slide 5.
 - [ ] **One full timed run** of the slides plus the video, under 15:00.
 - [ ] Upload the slides and report to Canvas. Put the video on a USB stick and play it on a second laptop.
