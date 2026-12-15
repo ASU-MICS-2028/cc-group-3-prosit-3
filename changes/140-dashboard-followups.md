@@ -2,7 +2,7 @@
 issue: 140
 title: Bin times follow waste.py, Madina's real position, privacy line, old-forecast note
 date: 2026-12-15
-pr: "#141"
+pr: "#142"
 in_charge: Joseph
 reviewed_by: see the PR's approvals
 ---
