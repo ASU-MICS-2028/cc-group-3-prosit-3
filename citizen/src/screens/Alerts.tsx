@@ -194,7 +194,7 @@ function AdviceCard({ advice: a, compact }: { advice: Advisory; compact?: boolea
         <div>
           <h3>{a.title}</h3>
           <p className="muted small">
-            {areaName(a.area)} · <Chip tone="fair">Advice from this app</Chip>
+            {areaName(a.area)} · <Chip tone="muted">Advice from this app</Chip>
           </p>
         </div>
       </header>

@@ -236,7 +236,7 @@ export function ReportScreen({
                   <span className="muted small"> · {ago(r.createdAt, now)}</span>
                   {r.note && <span className="muted small block">{r.note}</span>}
                 </span>
-                <Chip tone={r.status === 'sent' ? 'good' : r.status === 'refused' ? 'bad' : 'fair'}>
+                <Chip tone={r.status === 'sent' ? 'good' : r.status === 'refused' ? 'bad' : 'muted'}>
                   {r.status === 'sent'
                     ? 'Sent'
                     : r.status === 'refused'

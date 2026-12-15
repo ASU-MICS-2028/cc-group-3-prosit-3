@@ -154,7 +154,8 @@ export function TodayScreen({
             max={80}
           />
           <p className="note">
-            <Icon name="clock" size={16} /> Cleanest air: {clock(fs.best.from)} to {clock(fs.best.to)}
+            <Icon name="clock" size={16} /> Cleanest air: {dayAndClock(fs.best.from, now)} to{' '}
+            {clock(fs.best.to)}
             {fs.trend !== 'steady' && <> · Getting {fs.trend} over the next 3 hours</>}
           </p>
         </section>

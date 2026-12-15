@@ -271,6 +271,10 @@ button {
   --hero-a: #4c1d95;
   --hero-b: #7e22ce;
 }
+.tone-muted {
+  --tone: var(--ink-2);
+  --tone-bg: var(--surface-2);
+}
 .tone-accent {
   --tone: var(--brand-2);
   --tone-bg: var(--surface-2);
@@ -532,6 +536,13 @@ fieldset.card {
 
 /* ---------- Ring ---------- */
 
+.ring-box {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
 .ring {
   position: relative;
   flex: none;
@@ -570,11 +581,13 @@ fieldset.card {
   color: var(--ink-2);
 }
 .ring-label {
-  margin-top: 0.25rem;
+  margin-top: -0.75rem;
   font-size: 0.75rem;
   font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
   color: var(--tone);
-  max-width: 6.5rem;
+  max-width: 9rem;
 }
 
 /* ---------- Charts ---------- */
@@ -869,8 +882,28 @@ fieldset.card {
   min-height: 2.75rem;
   display: flex;
   align-items: center;
+  gap: 0.5rem;
   font-weight: 600;
   cursor: pointer;
+  list-style: none;
+}
+.why summary::-webkit-details-marker {
+  display: none;
+}
+.why summary::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+.why[open] summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+.why p {
+  margin-top: 0;
 }
 .why p {
   color: var(--ink-2);
@@ -922,6 +955,14 @@ textarea[aria-invalid='true'] {
   padding: 0;
   font-weight: 700;
   font-size: 1.0625rem;
+}
+/* Keep a fieldset's legend inside the card instead of on its border. */
+legend.step {
+  float: left;
+  width: 100%;
+}
+legend.step + * {
+  clear: both;
 }
 .step span {
   display: grid;

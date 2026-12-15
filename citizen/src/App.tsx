@@ -8,7 +8,7 @@ import { useOutbox } from './data/useOutbox';
 import { airBand } from './logic/air';
 import { readingsIn } from './logic/devices';
 import { summarise } from './logic/summary';
-import { ago, greeting } from './logic/time';
+import { ago, greeting, isStale } from './logic/time';
 import { AboutScreen } from './screens/About';
 import { AlertsScreen } from './screens/Alerts';
 import { ExploreScreen, type ExploreTab } from './screens/Explore';
@@ -181,7 +181,12 @@ export default function App() {
                     <strong>{a.name}</strong>
                     <span className="muted small">{a.about}</span>
                   </span>
-                  {air && <Chip tone={airBand(air.value).tone}>Air {Math.round(air.value)}</Chip>}
+                  {air && (
+                    <Chip tone={isStale(air.ts, now) ? 'muted' : airBand(air.value).tone}>
+                      Air {Math.round(air.value)}
+                      {isStale(air.ts, now) ? ', old' : ''}
+                    </Chip>
+                  )}
                 </button>
               </li>
             );

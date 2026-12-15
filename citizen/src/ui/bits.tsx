@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import type { Tone } from '../logic/air';
 import { Icon, type IconName } from './Icon';
 
-export function Chip({ tone, children }: { tone: Tone; children: ReactNode }) {
+/** A small pill. `muted` is for things that carry no level, like an old reading or a label. */
+export function Chip({ tone, children }: { tone: Tone | 'muted'; children: ReactNode }) {
   return (
     <span className={`chip tone-${tone}`}>
       <span className="chip-dot" aria-hidden="true" />

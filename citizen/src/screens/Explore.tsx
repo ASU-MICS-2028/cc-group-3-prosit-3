@@ -117,7 +117,7 @@ function Air({ summary: s, detail, now }: Props) {
               <li>
                 <span>Cleanest</span>
                 <strong>
-                  {clock(fs.best.from)} to {clock(fs.best.to)}
+                  {dayAndClock(fs.best.from, now)} to {clock(fs.best.to)}
                 </strong>
               </li>
               <li>
@@ -342,7 +342,7 @@ function City({ city, now, summary, onPickArea }: Props) {
                     {r.name}
                     {r.stale && <span className="muted small"> · last reading {ago(r.reading.ts, now)}</span>}
                   </span>
-                  <Chip tone={r.stale ? 'fair' : band.tone}>{Math.round(r.reading.value)}</Chip>
+                  <Chip tone={r.stale ? 'muted' : band.tone}>{Math.round(r.reading.value)}</Chip>
                 </button>
               </li>
             );
