@@ -1,11 +1,12 @@
 // SmartCity Accra — 3D AMA Digital Twin & Live Operations Dashboard.
 // Full-viewport Three.js Ghana/Accra map + dual-mode collapsible sidebar + location-reactive
-// 3-domain Overview cards + 8 detail & operations views.
+// 3-domain Overview cards + 8 editorial detail & operations views.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   fetchAlerts,
   fetchSeason,
   type Alert,
+  type Domain,
   type Season,
 } from './api';
 import type { AccraPlaceId, SelectedLocation } from './accraPlaces';
@@ -36,17 +37,23 @@ import { useWeather } from './WeatherCorner';
 import { fetchWeather, rainExpected } from './weather';
 
 type Theme = 'light' | 'dark';
+export type ThemePref = 'light' | 'dark' | 'system';
 
 const VALID_VIEWS = new Set<NavView>(NAV_ITEMS.map((i) => i.id));
 
-function initialTheme(): Theme {
+function initialThemePref(): ThemePref {
   try {
-    const saved = localStorage.getItem('theme');
-    if (saved === 'light' || saved === 'dark') return saved;
+    const saved = localStorage.getItem('themePref') ?? localStorage.getItem('theme');
+    if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
   } catch {
     // storage blocked
   }
-  return 'light'; // Default to bright architectural clay daylight theme; user can toggle dark anytime
+  return 'light';
+}
+
+function resolveTheme(pref: ThemePref, systemDark: boolean): Theme {
+  if (pref === 'system') return systemDark ? 'dark' : 'light';
+  return pref;
 }
 
 function viewFromHash(): NavView | null {
@@ -64,7 +71,12 @@ function useNow(everyMs = 30000): number {
 }
 
 export function App() {
-  const [theme, setTheme] = useState<Theme>(initialTheme);
+  const [themePref, setThemePref] = useState<ThemePref>(initialThemePref);
+  const [systemDark, setSystemDark] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+      : false,
+  );
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [activeView, setActiveView] = useState<NavView>(() => viewFromHash() ?? 'overview');
   const [selectedLocation, setSelectedLocation] = useState<SelectedLocation>('all');
@@ -82,15 +94,27 @@ export function App() {
   const weather = useWeather();
   const now = useNow();
 
+  // Watch OS color scheme when themePref === 'system'
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const theme = resolveTheme(themePref, systemDark);
+
   // Persist theme on <html>
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try {
+      localStorage.setItem('themePref', themePref);
       localStorage.setItem('theme', theme);
     } catch {
       // ignore
     }
-  }, [theme]);
+  }, [theme, themePref]);
 
   // Keep URL hash in sync with activeView
   useEffect(() => {
@@ -165,7 +189,6 @@ export function App() {
               ? 'Rain expected in 24 h · Flood watch'
               : `${SEASON_NAMES[effectiveSeason]} · ${DOMAINS[chosen].tab} priority`,
       );
-      // If a flood alert is already open on first load with no explicit hash, surface Flood immediately
       if (!override && reason === 'flood-alert' && !viewFromHash()) {
         setActiveView('flood');
       }
@@ -197,11 +220,16 @@ export function App() {
     const drainFlagged = Object.values(live.lastSeenByDomain.flood).filter(
       (r) => !isStale(r, now) && levelOf(DOMAINS.flood, r.value) !== 'normal',
     ).length;
+    const staleDevices = Object.values(live.lastSeenByDomain).reduce(
+      (sum, bucket) => sum + Object.values(bucket).filter((r) => isStale(r, now)).length,
+      0,
+    );
+    const totalAlerts = alerts.open.length + airFlagged + staleDevices;
     return {
       air_quality: airFlagged,
       flood: Math.max(openFlood, drainFlagged),
       waste: wastePlan.dueCount,
-      alerts: alerts.open.length,
+      alerts: totalAlerts,
     };
   }, [live.lastSeenByDomain, alerts.open, wastePlan.dueCount, now]);
 
@@ -228,6 +256,11 @@ export function App() {
     flashToast(`Focused map on ${loc.replace('-', ' ')}`);
   }, [flashToast]);
 
+  const handleOpenDomain = useCallback((domain: Domain, loc?: AccraPlaceId) => {
+    if (loc) setSelectedLocation(loc);
+    setActiveView(domain === 'air_quality' ? 'air_quality' : domain === 'flood' ? 'flood' : 'waste');
+  }, []);
+
   const handleShowRouteOnMap = useCallback(() => {
     setActiveLayers((prev) => new Set([...prev, 'waste', 'route']));
     setSelectedLocation('all');
@@ -251,10 +284,17 @@ export function App() {
     if (loc === 'all') flashToast('Showing All Accra');
   }, [flashToast]);
 
+  const handleToggleTheme = useCallback(() => {
+    setThemePref((prev) => {
+      const current = resolveTheme(prev, systemDark);
+      return current === 'light' ? 'dark' : 'light';
+    });
+  }, [systemDark]);
+
   return (
-    <div className={`app-shell${sidebarExpanded ? ' sidebar-expanded' : ''}`}>
+    <div className={`app-shell${sidebarExpanded ? ' sidebar-expanded' : ''}${isMapCentric ? '' : ' editorial-mode'}`}>
       {/* Full-viewport 3D Ghana / Greater Accra WebGL Canvas (stays mounted across views) */}
-      <div className={`map-stage${isMapCentric ? '' : ' dimmed'}`}>
+      <div className={`map-stage${isMapCentric ? '' : ' hidden-behind-editorial'}`}>
         <AccraMap3D
           theme={theme}
           selectedLocation={selectedLocation}
@@ -283,11 +323,15 @@ export function App() {
           activeView={activeView}
           selectedLocation={selectedLocation}
           onSelectLocation={handleSelectLocation}
+          onSelectView={setActiveView}
           weather={weather}
+          season={season}
+          live={live}
+          alertCount={badges.alerts}
           mode={live.mode}
           offline={offline}
           theme={theme}
-          onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+          onToggleTheme={handleToggleTheme}
           activeLayers={activeLayers}
           onToggleLayer={handleToggleLayer}
           why={why}
@@ -355,12 +399,14 @@ export function App() {
 
         {/* DETAIL & OPERATIONS WORKSPACES (#3–#10) */}
         {!isMapCentric && (
-          <main className={`workspace-stage${sidebarExpanded ? ' shifted' : ''}`}>
+          <main className={`workspace-stage editorial-stage${sidebarExpanded ? ' shifted' : ''}`}>
             {activeView === 'air_quality' && (
               <AirQualityPage
                 live={live}
                 now={now}
                 selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
+                weather={weather}
                 onFocusLocation={handleFocusLocation}
               />
             )}
@@ -368,7 +414,10 @@ export function App() {
               <FloodPage
                 live={live}
                 alerts={alerts}
+                weather={weather}
                 now={now}
+                selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
                 onFocusLocation={handleFocusLocation}
               />
             )}
@@ -376,32 +425,49 @@ export function App() {
               <WastePage
                 live={live}
                 now={now}
+                selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
                 onFocusLocation={handleFocusLocation}
                 onShowRouteOnMap={handleShowRouteOnMap}
               />
             )}
             {activeView === 'alerts' && (
               <AlertsPage
+                live={live}
                 alerts={alerts}
                 loading={alertsLoading}
+                now={now}
+                selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
                 onRefresh={() => void loadAlerts()}
                 onFocusLocation={handleFocusLocation}
+                onOpenView={setActiveView}
               />
             )}
             {activeView === 'sensors' && (
               <SensorsPage
                 live={live}
                 now={now}
+                selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
                 onFocusLocation={handleFocusLocation}
+                onOpenDomain={handleOpenDomain}
               />
             )}
             {activeView === 'flags' && (
-              <FlagsPage onFocusLocation={handleFocusLocation} />
+              <FlagsPage
+                selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
+                onFocusLocation={handleFocusLocation}
+                onOpenAlerts={() => setActiveView('alerts')}
+              />
             )}
             {activeView === 'reports_sdg' && (
               <ReportsSdgPage
                 live={live}
                 now={now}
+                selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
                 onFocusLocation={handleFocusLocation}
                 onReportsLoaded={handleReportsLoaded}
               />
@@ -413,8 +479,10 @@ export function App() {
                   evaluateSeasonPriority(s);
                   flashToast(`Season updated to ${SEASON_NAMES[s]}`);
                 }}
-                theme={theme}
-                onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+                themePref={themePref}
+                onChangeThemePref={setThemePref}
+                selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
                 live={live}
               />
             )}
