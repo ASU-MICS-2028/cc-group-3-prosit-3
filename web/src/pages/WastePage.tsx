@@ -13,7 +13,7 @@ import { fetchOpenData, type OpenDataRow, type Reading } from '../api';
 import { DOMAINS, levelOf, sensorLabels, trendOf, type Trend } from '../domains';
 import { ago, isStale, smooth } from '../readings';
 import type { AllDomainsLive } from '../shell/nav';
-import { FULL_PCT, SHIFT_H, WATCH_PCT, planWasteRoute, type BinPrediction } from '../wasteRoute';
+import { FULL_PCT, MIN_RATE_PCT_PER_HOUR, SHIFT_H, WATCH_PCT, planWasteRoute, type BinPrediction } from '../wasteRoute';
 import {
   TIMEFRAMES,
   accraClockShort,
@@ -107,7 +107,7 @@ function formatTo90Eta(pred: BinPrediction | null, pct: number, stale: boolean):
     if (pred.hoursToFull < 1) return { text: `~${Math.max(0.1, pred.hoursToFull).toFixed(1)} h (est.)`, urgent: true };
     return { text: `~${Math.round(pred.hoursToFull)} h (est.)`, urgent: pred.hoursToFull <= SHIFT_H };
   }
-  if (pred.fillRatePctPerHour !== null && pred.fillRatePctPerHour <= 0.1) {
+  if (pred.fillRatePctPerHour !== null && pred.fillRatePctPerHour <= MIN_RATE_PCT_PER_HOUR) {
     return { text: '> 1 day', urgent: false };
   }
   return { text: '—', urgent: false };
