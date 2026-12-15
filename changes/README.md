@@ -302,7 +302,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #147 -->
 
-<!-- #148 -->
+- [#148](148-citizen-reports-page.md) — Citizen reports get their own dashboard page — Eugene
 
 <!-- #149 -->
 

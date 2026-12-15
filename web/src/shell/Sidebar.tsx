@@ -86,6 +86,13 @@ function NavIcon({ id }: { id: NavView }) {
           <path d="M4.93 19.07a10 10 0 0 1 0-14.14" />
         </svg>
       );
+    case 'citizen_reports':
+      return (
+        <svg {...common}>
+          <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+      );
     case 'flags':
       return (
         <svg {...common}>

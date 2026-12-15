@@ -19,6 +19,7 @@ import { FloodAlertBanner } from './FloodAlertBanner';
 import { AccraMap3D } from './map/AccraMap3D';
 import { AirQualityPage } from './pages/AirQualityPage';
 import { AlertsPage } from './pages/AlertsPage';
+import { CitizenReportsPage } from './pages/CitizenReportsPage';
 import { FlagsPage } from './pages/FlagsPage';
 import { FloodPage } from './pages/FloodPage';
 import { ReportsSdgPage } from './pages/ReportsSdgPage';
@@ -542,6 +543,12 @@ export function App() {
               <ReportsSdgPage
                 live={live}
                 now={now}
+                selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
+              />
+            )}
+            {activeView === 'citizen_reports' && (
+              <CitizenReportsPage
                 selectedLocation={selectedLocation}
                 onSelectLocation={handleSelectLocation}
                 onFocusLocation={handleFocusLocation}

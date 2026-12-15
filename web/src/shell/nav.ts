@@ -12,6 +12,7 @@ export type NavView =
   | 'alerts'
   | 'sensors'
   | 'flags'
+  | 'citizen_reports'
   | 'reports_sdg'
   | 'settings';
 
@@ -29,6 +30,7 @@ export const NAV_ITEMS: NavItemSpec[] = [
   { id: 'waste', label: 'Waste bins', section: 'monitor' },
   { id: 'alerts', label: 'Alerts', section: 'operations' },
   { id: 'sensors', label: 'Sensors & devices', section: 'operations' },
+  { id: 'citizen_reports', label: 'Citizen reports', section: 'operations' },
   { id: 'flags', label: 'Resident flags', section: 'operations' },
   { id: 'reports_sdg', label: 'Reports & SDG 11', section: 'operations' },
   { id: 'settings', label: 'Thresholds & settings', section: 'operations' },
