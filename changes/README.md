@@ -100,7 +100,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 - [#46](46-integration-design.md) — Capstone integration: SmartCity air-quality warnings for HealthConnect patients — Joseph (for Elise)
 
-- [#47](47-architecture-doc.md) — Final architecture document, first version (SmartCity AWS and integration design to follow); [SmartCity as deployed](47-architecture-smartcity-live.md); [final state before the presentation](47-architecture-final.md); [draw.io diagrams](47-architecture-diagrams.md), [complete redraw](47-architecture-diagram-complete.md) — Joseph
+- [#47](47-architecture-doc.md) — Final architecture document, first version (SmartCity AWS and integration design to follow); [SmartCity as deployed](47-architecture-smartcity-live.md); [final state before the presentation](47-architecture-final.md); [draw.io diagrams](47-architecture-diagrams.md), [complete redraw](47-architecture-diagram-complete.md), [GET /reports live](47-diagram-reports-live.md) — Joseph
 
 - [#48](48-presentation.md), [follow-up](48-demo-makola.md), [flags and SDG live](48-flags-sdg-live.md), [human test fixes](48-human-test-fixes.md), [final README](48-final-readme.md), [3D Accra dashboard & GET /reports](48-web-3d-dashboard.md), [MapLibre 3D skyline & polish](48-web-3d-maplibre-polish.md), [human test: reports fixed](48-human-test-reports-fixed.md) — Final presentation outline, demo script, and 3D AMA dashboard — Joseph & Eugene
 
