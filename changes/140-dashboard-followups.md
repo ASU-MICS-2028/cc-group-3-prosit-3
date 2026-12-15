@@ -27,7 +27,7 @@ The two new tests ("counts time to full from now", "borrows the previous fill ra
 - **Tool:** Claude Code
 - **What it did:** compared #138 with the closed #137 and #139, wrote the changes and tests above, and checked the two new cases against `ml/waste.py`.
 - **Prompts / session summary:** "close mine and do the follow-up on #138".
-- **What the person checked or changed:** <filled in by Joseph before approval>
+- **What the person checked or changed:** Joseph read the comparison of #138 with #137 and #139, chose to keep #138 and close his own two PRs, and picked these four fixes for the follow-up. The code itself goes to Eugene's review.
 
 ## Decisions made
 - none
