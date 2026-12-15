@@ -23,7 +23,7 @@ Compare the pilot rows with the [calculator export](../evidence/lab11/12-budget-
 - **Tool:** Codex for the completion pass, following a prior AI handoff.
 - **What it did:** Codex wrote the city-wide projection, draft journal, decision, learning note and change record, and clarified the pilot cost split.
 - **Prompts / session summary:** Complete the prior agent's city-wide cost comparison and journal update for issue #12.
-- **What the person checked or changed:**
+- **What the person checked or changed:** Made the budget decisions: the Makola pilot as the scope, the sensor count, 20 GB storage and option A for the broker; questioned the t3 instance sizes; asked for the notes to Eugene in the plan and a PR tag.
 
 ## Decisions made
 

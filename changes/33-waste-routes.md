@@ -35,7 +35,7 @@ Result on 10 Dec 2026 (`evidence/lab13/33-waste-run.txt`), just after a simulato
 - **Tool:** Claude Code
 - **What it did:** laid out the options, wrote the script, tests, maps and docs, and ran them. The first real run was wrong (Jamestown at 0.29 %/h, a backtest error of 82 h, a 72 h window that missed the only completed fill, a skipped backtest): it traced these to simulator restarts and a 30-hour gap in the data and to its own loop, and fixed them. It also added the 24 h plan when the 12 h one had no route to show.
 - **Prompts / session summary:** Elise chose all four recommendations and reviewed the rule for gaps and restarts and the honest backtest.
-- **What the person checked or changed:**
+- **What the person checked or changed:** Chose the recommended options (fill rate from the last emptying, 30-minute silence rule, shortest round trip); reviewed the results and the route map before the PR; asked for Joseph's review fixes to be applied.
 
 ## Decisions made
 - [Bins due within one shift; shortest round trip in every order](../decisions/33-waste-routes.md)
