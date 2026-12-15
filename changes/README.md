@@ -276,7 +276,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #134 -->
 
-<!-- #135 -->
+- [#135](135-reports-auto-refresh.md) — Dashboard picks up new citizen reports without a manual Refresh — Eugene
 
 <!-- #136 -->
 
