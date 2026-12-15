@@ -76,163 +76,231 @@ OUTBOUND = "dashed=1;strokeColor=#879196;strokeWidth=1.2;fontColor=#5A6C86;endAr
 def b(title, *lines):
     return f"<b>{title}</b>" + "".join(f"<br>{l}" for l in lines)
 
+BOX = "rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#FFFFFF;" + FONT
+EXT = "rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F7F8F8;strokeColor=#879196;" + FONT
+EC2GRP = group("group_ec2_instance_contents", "#D86613", "#D86613")
+CONTAINER = BOX + "strokeColor=#D86613;fontSize=11;"
+MID = TEXT.replace("verticalAlign=top", "verticalAlign=middle")
 
 # =====================================================================
 # Page 1: AWS architecture as deployed
 # =====================================================================
-p = Page("aws", "SmartCity AWS", 1920, 1390)
+p = Page("aws", "SmartCity AWS", 2760, 2080)
 p.v(b("SmartCity Accra: AWS architecture") + "<br><span style='font-size:13px;font-weight:normal'>dev environment, af-south-1 (Cape Town) · "
-    "Terraform in infra/aws/ · as deployed December 2026</span>",
-    "text;html=1;align=left;verticalAlign=top;fontSize=20;fontColor=#232F3E;fontFamily=Helvetica;", 20, 14, 1000, 56)
+    "Terraform in infra/aws/ · containers as running on 15 Dec 2026 · every port, protocol and MQTT topic as built</span>",
+    "text;html=1;align=left;verticalAlign=top;fontSize=22;fontColor=#232F3E;fontFamily=Helvetica;", 20, 14, 1600, 60)
 
-p.v("AWS Cloud · account 315224414532", group("group_aws_cloud_alt", "#232F3E", "#232F3E"), 240, 80, 1660, 1210)
-p.v("Region af-south-1", group("group_region", "#00A4A6", "#147EBA", dashed=1), 470, 112, 1410, 1158)
-p.v("VPC 10.40.0.0/16", group("group_vpc2", "#8C4FFF", "#8C4FFF"), 560, 250, 900, 880)
-p.v("Availability Zone af-south-1a", AZ, 580, 280, 420, 835)
-p.v("Availability Zone af-south-1b", AZ, 1020, 280, 420, 835)
-p.v("Public subnet 10.40.1.0/24", subnet(True), 595, 315, 390, 185)
-p.v("Public subnet 10.40.2.0/24", subnet(True), 1035, 315, 390, 185)
-p.v("Private app subnet 10.40.11.0/24", subnet(False), 595, 515, 390, 415)
-p.v("Private app subnet 10.40.12.0/24", subnet(False), 1035, 515, 390, 415)
-p.v("Data subnet 10.40.21.0/24", subnet(False) + "verticalAlign=bottom;spacingBottom=6;", 595, 945, 390, 155)
-p.v("Data subnet 10.40.22.0/24", subnet(False) + "verticalAlign=bottom;spacingBottom=6;", 1035, 945, 390, 155)
-p.v("Auto Scaling group · 1–4 × t4g.small<br><span style='font-weight:normal'>scales on requests per target</span>",
-    ASG, 800, 760, 625, 155)
+# ---- groups (drawn first, so they sit underneath) ----
+p.v("AWS Cloud · account 315224414532", group("group_aws_cloud_alt", "#232F3E", "#232F3E"), 360, 200, 2380, 1660)
+p.v("Region af-south-1", group("group_region", "#00A4A6", "#147EBA", dashed=1), 660, 235, 2060, 1600)
+p.v("VPC 10.40.0.0/16", group("group_vpc2", "#8C4FFF", "#8C4FFF"), 940, 560, 1320, 1220)
+p.v("Availability Zone af-south-1a", AZ, 960, 600, 630, 1160)
+p.v("Availability Zone af-south-1b", AZ, 1610, 600, 630, 1160)
+p.v("Public subnet 10.40.1.0/24", subnet(True), 975, 640, 600, 160)
+p.v("Public subnet 10.40.2.0/24", subnet(True), 1625, 640, 600, 160)
+BOTTOM = "verticalAlign=bottom;spacingBottom=6;"
+p.v("Private app subnet 10.40.11.0/24", subnet(False) + BOTTOM, 975, 830, 600, 590)
+p.v("Private app subnet 10.40.12.0/24", subnet(False), 1625, 830, 600, 590)
+p.v("Data subnet 10.40.21.0/24 · no route to the internet", subnet(False) + BOTTOM, 975, 1450, 600, 295)
+p.v("Data subnet 10.40.22.0/24", subnet(False) + BOTTOM, 1625, 1450, 600, 295)
+bridge_srv = p.v("Bridge server · t4g.micro · four containers from the one ECR image", EC2GRP, 990, 990, 570, 300)
+asg = p.v("Auto Scaling group · 1–4 × t4g.small across both zones · scales on requests per target", ASG, 1300, 1325, 925, 90)
 
-# clients and outside services (left column)
-official = p.v(b("AMA official", "dashboard in the browser"), shp("users", "#232F3D"), 88, 118, 64, 64)
-resident = p.v(b("Resident / public", "citizen app PWA (app-sc)", "open-data page, CC BY 4.0"),
-               shp("mobile_client", "#232F3D"), 101, 335, 38, 60)
+# ---- people and outside services (left column) ----
+meteo = p.v(b("Open-Meteo", "weather"), EXT, 30, 120, 135, 50)
+tiles = p.v(b("OpenFreeMap, CARTO", "map tiles"), EXT, 180, 120, 135, 50)
+official = p.v(b("AMA official", "dashboard in the browser"), shp("users", "#232F3D"), 118, 262, 64, 64)
+resident = p.v(b("Resident", "citizen app on a phone (PWA)"), shp("mobile_client", "#232F3D"), 131, 420, 38, 60)
+public = p.v(b("Public, researchers", "open-data page, CSV / JSON", "CC BY 4.0"), shp("users", "#232F3D"), 118, 800, 64, 64)
+openaq = p.v(b("OpenAQ archive", "public S3, no API key", "station 3025587, Madina"), shp("internet_alt2", "#232F3D"), 126, 1076, 48, 48)
 dns = p.v(b("Hostinger DNS", "agroconnect.space CNAMEs:", "dashboard-sc, app-sc → CloudFront", "api-sc → ALB"),
-          shp("internet_alt2", "#232F3D"), 96, 560, 48, 48)
-openaq = p.v(b("OpenAQ API", "real PM2.5 readings,", "Madina station"), shp("internet_alt2", "#232F3D"), 96, 800, 48, 48)
+          shp("internet_alt2", "#232F3D"), 126, 1290, 48, 48)
 
-# edge-of-AWS services
-cf = p.v(b("Amazon CloudFront", "dashboard-sc, app-sc · HTTPS only", "certs from ACM (us-east-1)"), res("cloudfront", "#8C4FFF"), 300, 126, 48, 48)
-s3 = p.v(b("S3: dashboard + app files", "two private buckets, read via OAC"), res("s3", "#7AA116"), 640, 126, 48, 48)
-budgets = p.v(b("AWS Budgets", "$75 warning, $140 limit"), res("budgets", "#7AA116"), 300, 1060, 48, 48)
-iam = p.v(b("IAM", "one role per server,", "least privilege"), res("identity_and_access_management", "#DD344C"), 300, 900, 48, 48)
+# ---- global edge (inside the cloud, outside the region) ----
+cf_dash = p.v(b("CloudFront · dashboard-sc", "HTTPS only, TLS 1.2+"), res("cloudfront", "#8C4FFF"), 486, 270, 48, 48)
+cf_app = p.v(b("CloudFront · app-sc", "HTTPS only, TLS 1.2+"), res("cloudfront", "#8C4FFF"), 486, 426, 48, 48)
+p.v(b("ACM (us-east-1)", "certificates for", "both CloudFront names"), res("certificate_manager", "#DD344C"), 486, 900, 48, 48)
+p.v(b("IAM", "one role per server,", "least privilege"), res("identity_and_access_management", "#DD344C"), 486, 1280, 48, 48)
+p.v(b("AWS Budgets", "$75 warning, $140 limit"), res("budgets", "#7AA116"), 486, 1450, 48, 48)
 
-# VPC contents
-igw = p.v(b("Internet", "gateway"), shp("internet_gateway", "#8C4FFF"), 536, 341, 48, 48)
-nat = p.v(b("NAT instance (fck-nat)", "t4g.nano · outbound only"), shp("instance2", "#ED7100", "right"), 620, 400, 48, 48)
-alb = p.v(b("Application Load Balancer", "HTTPS :443 · ACM, TLS 1.2+", "/mqtt → broker :9001", ":80 redirects to :443"),
-          shp("application_load_balancer", "#8C4FFF"), 1280, 341, 48, 48)
-broker = p.v(b("Mosquitto broker · t4g.micro", ":1883 inside the VPC · :8883 TLS", ":9001 WebSockets, from the ALB only",
-               "one login per device + topic ACL"), shp("instance2", "#ED7100", "right"), 700, 575, 48, 48)
-bridge = p.v(b("Bridge server · t4g.micro", "bridge (spools to disk if the DB is down)", "alert checker",
-               "simulator + OpenAQ feeder (pilot)"), shp("instance2", "#ED7100", "right"), 700, 665, 48, 48)
-api_a = p.v(b("API server", "Docker :8000", "forecast model"), shp("instance2", "#ED7100", "right"), 830, 790, 48, 48)
-api_b = p.v(b("API server", "same image"), shp("instance2", "#ED7100", "left"), 1150, 790, 48, 48)
-db = p.v(b("TimescaleDB server · t4g.medium", "PostgreSQL 16 + TimescaleDB :5432", "EBS data volume, daily snapshots"),
-         shp("instance2", "#ED7100"), 700, 965, 48, 48)
+s3_web = p.v(b("S3: dashboard build (web/)", "private, read only via OAC"), res("s3", "#7AA116"), 760, 270, 48, 48)
+s3_app = p.v(b("S3: citizen app build (mobile/)", "private, read only via OAC"), res("s3", "#7AA116"), 760, 426, 48, 48)
 
-# regional services (right of the VPC)
-ecr = p.v(b("Amazon ECR", "API + ingest image"), res("ecr", "#ED7100"), 1520, 560, 48, 48)
-ssm = p.v(b("Systems Manager", "Session Manager (no SSH)"), res("systems_manager", "#E7157B"), 1720, 560, 48, 48)
-secrets = p.v(b("Secrets Manager", "DB + MQTT passwords,", "TLS cert, admin token"), res("secrets_manager", "#DD344C"), 1560, 778, 48, 48)
-cw = p.v(b("CloudWatch", "logs, golden", "signals, 4 alarms"), res("cloudwatch_2", "#E7157B"), 1560, 910, 48, 48)
-sns = p.v(b("SNS: alarms", "email if 5xx > 5%"), res("sns", "#E7157B"), 1690, 910, 48, 48)
-email = p.v(b("Email to the team"), "rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E7157B;" + FONT, 1775, 917, 100, 34)
+# ---- VPC: public row ----
+igw = p.v(b("Internet", "gateway"), shp("internet_gateway", "#8C4FFF").replace(
+    "verticalLabelPosition=bottom;verticalAlign=top;", "verticalLabelPosition=top;verticalAlign=bottom;"), 908, 668, 64, 64)
+nat = p.v(b("NAT instance (fck-nat) · t4g.nano", "outbound only: OpenAQ, ECR, Secrets Manager"),
+          shp("instance2", "#ED7100", "right"), 1000, 724, 48, 48)
+alb = p.v(b("Application Load Balancer", "HTTPS :443 api-sc (ACM cert, TLS 1.2+)", "/mqtt → broker :9001 · rest → API :8000",
+            "health check GET /alerts · :80 → :443"), shp("application_load_balancer", "#8C4FFF", "right"), 1890, 676, 48, 48)
 
-# ---- edges (requests) ----
-p.e(official, cf, "HTTPS dashboard-sc", exit=(1, 0.5), entry=(0, 0.5))
-p.e(cf, s3, "OAC", exit=(1, 0.5), entry=(0, 0.5))
-p.e(resident, cf, "HTTPS app-sc", exit=(0, 0.5), entry=(0.5, 0), pts=[(40, 365), (40, 74), (324, 74)], lx=0.55)
-p.e(official, igw, "HTTPS + wss api-sc", exit=(1, 0.8), entry=(0.5, 0), pts=[(200, 169), (200, 290), (560, 290)])
-p.e(resident, igw, "HTTPS api-sc", exit=(1, 0.5), entry=(0, 0.5))
+# ---- VPC: app row, zone a ----
+broker = p.v(b("Mosquitto broker · t4g.micro", "eclipse-mosquitto 2.0.20 in Docker", ":1883 MQTT inside the VPC · :8883 MQTT + TLS",
+               ":9001 MQTT over WebSockets, ALB only", "one password per device + topic ACL", "queue up to 100,000 messages per client"),
+             shp("instance2", "#ED7100", "left"), 1480, 870, 48, 48)
+sim = p.v(b("simulator", "11 devices, one MQTT login each", "every 60 s; drains every 10 s when rising"), CONTAINER, 1010, 1030, 240, 70)
+feeder = p.v(b("OpenAQ feeder", "real PM2.5 as aq-madina-001", "14-day backfill, then every hour"), CONTAINER, 1290, 1030, 240, 70)
+bridge = p.v(b("bridge", "checks each reading against the contract", "and its topic, spools, batch INSERT"), CONTAINER, 1010, 1150, 240, 70)
+checker = p.v(b("alert checker", "every 30 s: drain ≥ 60 cm, or", "rising ≥ 15 cm in 15 min"), CONTAINER, 1290, 1150, 240, 70)
+spool = p.v(b("EBS spool /data"), res("elastic_block_store", "#7AA116").replace(
+    "verticalLabelPosition=bottom;verticalAlign=top;align=center;", "labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=4;"),
+    1026, 1238, 40, 40)
+
+# ---- app row: API servers ----
+api_a = p.v(b("API server"), shp("instance2", "#ED7100", "left"), 1420, 1335, 48, 48)
+api_b = p.v(b("API server", "Docker :8000", "PM2.5 model inside"), shp("instance2", "#ED7100", "left"), 1904, 1335, 48, 48)
+
+# ---- data row ----
+db = p.v(b("TimescaleDB server · t4g.medium · PostgreSQL 16 + TimescaleDB :5432",
+           "hypertables air_quality, waste, flood (raw kept 90 days) + hourly rollups",
+           "alerts · alert_flags · citizen_reports · predictions · settings · drift views",
+           "encrypted EBS data volume · daily snapshots (DLM, 7 kept)"),
+         shp("instance2", "#ED7100"), 1246, 1520, 48, 48)
+
+# ---- regional services, right of the VPC ----
+p.v(b("Amazon ECR", "smartcity-dev-app image", "(API, bridge, alerts, simulator,", "feeder) · linux/arm64"), res("ecr", "#ED7100"), 2380, 640, 48, 48)
+p.v(b("Systems Manager", "Session Manager, no SSH"), res("systems_manager", "#E7157B"), 2560, 640, 48, 48)
+p.v(b("ACM (af-south-1)", "api-sc certificate", "for the ALB"), res("certificate_manager", "#DD344C"), 2380, 900, 48, 48)
+p.v(b("CloudWatch dashboard", "golden signals: latency,", "traffic, errors, saturation"), res("cloudwatch_2", "#E7157B"), 2560, 900, 48, 48)
+secrets = p.v(b("Secrets Manager", "DB, MQTT bridge + dashboard", "passwords, TLS cert, admin token"), res("secrets_manager", "#DD344C"), 2380, 1323, 48, 48)
+cw = p.v(b("CloudWatch Logs + alarms", "4 alarms: 5xx > 5%, p95 latency,", "unhealthy hosts, NAT status"), res("cloudwatch_2", "#E7157B"), 2380, 1476, 48, 48)
+sns = p.v(b("SNS: alarms"), res("sns", "#E7157B"), 2530, 1476, 48, 48)
+email = p.v(b("Email to the team"), "rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E7157B;" + FONT, 2615, 1483, 95, 34)
+
+# ---- requests from people ----
+p.e(official, meteo, "", exit=(0.25, 0), entry=(0.5, 1), pts=[(134, 200), (97, 200)])
+p.e(official, tiles, "", exit=(0.75, 0), entry=(0.5, 1), pts=[(166, 200), (247, 200)])
+p.e(official, cf_dash, "HTTPS dashboard-sc", exit=(1, 0.5), entry=(0, 0.5))
+p.e(resident, cf_app, "HTTPS app-sc", exit=(1, 0.5), entry=(0, 0.5))
+p.e(cf_dash, s3_web, "OAC", exit=(1, 0.5), entry=(0, 0.5))
+p.e(cf_app, s3_app, "OAC", exit=(1, 0.5), entry=(0, 0.5))
+p.e(official, igw, "", exit=(0, 0.85), entry=(0, 0.35), pts=[(40, 316), (40, 690)])
+p.e(resident, igw, "HTTPS api-sc (REST) · wss api-sc/mqtt (dashboard)", exit=(0, 0.5), entry=(0, 0.35), pts=[(40, 450), (40, 690)], lx=0.3)
+p.e(public, igw, "HTTPS api-sc/open-data", exit=(1, 0.5), entry=(0, 0.75), pts=[(870, 832), (870, 716)])
 p.e(igw, alb, "HTTPS :443", exit=(1, 0.5), entry=(0, 0.5))
-p.e(alb, broker, "wss /mqtt → :9001", exit=(1, 0.7), entry=(0.5, 0), pts=[(1395, 375), (1395, 552), (724, 552)])
-p.e(alb, api_b, ":8000", exit=(1, 0.3), entry=(0.5, 0), pts=[(1410, 355), (1410, 750), (1174, 750)])
-p.e(alb, api_a, "", exit=(1, 0.3), entry=(0.5, 0), pts=[(1410, 355), (1410, 750), (854, 750)])
-p.e(bridge, broker, "MQTT :1883", exit=(0.5, 0), entry=(0.5, 1), style="startArrow=block;startFill=1;")
-p.e(bridge, db, "SQL :5432 · readings, alerts", exit=(0.5, 1), entry=(0.5, 0))
-p.e(api_a, db, "SQL :5432", exit=(0.5, 1), entry=(1, 0.5), pts=[(854, 989)])
-p.e(api_b, secrets, "read secrets at start-up", exit=(1, 0.25), entry=(0, 0.5))
-p.e(api_b, cw, "logs + metrics", exit=(1, 0.75), entry=(0, 0.5), pts=[(1480, 826), (1480, 934)])
 
-# ---- outbound via NAT, and async alarm path ----
-p.e(bridge, nat, "", style=OUTBOUND, exit=(0, 0.5), entry=(0.5, 1), pts=[(610, 689), (610, 475), (644, 475)])
-p.e(nat, igw, "", style=OUTBOUND, exit=(0, 0.5), entry=(1, 0.85), pts=[(600, 424), (600, 382)])
-p.e(igw, openaq, "OpenAQ API (outbound)", style=OUTBOUND, exit=(0.5, 1), entry=(1, 0.5), pts=[(560, 824)])
+# ---- inside the VPC ----
+p.e(alb, broker, "wss /mqtt → :9001 · read-only 'dashboard' login", exit=(0.2, 1), entry=(0.5, 0), pts=[(1900, 815), (1504, 815)])
+p.e(alb, api_b, ":8000", exit=(0.8, 1), entry=(0.5, 0), pts=[(1928, 1335)])
+p.e(alb, api_a, "", exit=(0.8, 1), entry=(0.5, 0), pts=[(1928, 1308), (1444, 1308)])
+p.e(sim, broker, "MQTT :1883 · publish accra/‹area›/‹domain›/‹device› · QoS 1", exit=(0.5, 0), entry=(0.5, 1), pts=[(1130, 975), (1504, 975)], lx=-0.2)
+p.e(feeder, broker, "", exit=(0.5, 0), entry=(0.5, 1), pts=[(1410, 975), (1504, 975)])
+p.e(broker, bridge, "subscribe accra/+/+/+ · QoS 1, persistent session", exit=(1, 0.5), entry=(0.5, 0),
+    pts=[(1550, 894), (1550, 1125), (1130, 1125)], lx=0.55)
+p.e(bridge, spool, "", exit=(0.15, 1), entry=(0.5, 0))
+p.e(bridge, db, "INSERT :5432", exit=(0, 0.5), entry=(0, 0.5), pts=[(1000, 1185), (1000, 1544)])
+p.e(checker, db, "read flood · write alerts", style="startArrow=block;startFill=1;", exit=(0, 0.5), entry=(0.5, 0),
+    pts=[(1270, 1185)], lx=0.3)
+p.e(api_a, db, "SQL :5432", exit=(0.5, 1), entry=(1, 0.5), pts=[(1444, 1544)])
+
+# ---- outbound and managed services ----
+p.e(bridge_srv, nat, "outbound", style=OUTBOUND, exit=(0.0596, 0), entry=(0.5, 1))
+p.e(nat, igw, "", style=OUTBOUND, exit=(0, 0.5), entry=(1, 0.8), pts=[(986, 748), (986, 719)])
+p.e(igw, openaq, "OpenAQ archive, hourly (via NAT)", style=OUTBOUND, exit=(0.5, 1), entry=(1, 0.5),
+    pts=[(940, 760), (905, 760), (905, 1100)])
+p.e(api_b, secrets, "read secrets at boot", exit=(1, 0.25), entry=(0, 0.5))
+p.e(api_b, cw, "logs + metrics", exit=(1, 0.75), entry=(0, 0.5), pts=[(2290, 1371), (2290, 1500)])
 p.e(cw, sns, "alarm", style=ASYNC, exit=(1, 0.5), entry=(0, 0.5))
 p.e(sns, email, "", style=ASYNC, exit=(1, 0.5), entry=(0, 0.5))
 
 p.v("<b>Security controls</b>"
-    "<br>• Security groups: the ALB accepts 80/443 from the internet; API servers accept :8000 and the broker :9001 only from the ALB; TimescaleDB accepts 5432 only from the app servers."
-    "<br>• Data subnets have no route to the internet and a NACL that allows 5432 from the app subnets only; app subnets reach out only through the NAT instance."
-    "<br>• Encrypted in transit (TLS on every public endpoint, MQTT TLS on 8883) and at rest (EBS volumes, S3). Both buckets block all public access."
-    "<br>• No keys in code: servers read Secrets Manager at start-up through their IAM role. Admin endpoints need a bearer token; the dashboard's MQTT login is read-only.",
-    "rounded=1;arcSize=4;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fillColor=#FFFFFF;strokeColor=#DD344C;" + FONT,
-    560, 1145, 1300, 112)
+    "<br>• Only the ALB and the two CloudFront names face the internet. Every server is in a private subnet; the data subnets have no route out "
+    "and a NACL that lets in only 5432 from the app subnets."
+    "<br>• Security groups: API :8000 and broker :9001 only from the ALB; broker :1883 only from inside the VPC; TimescaleDB :5432 only from the app servers."
+    "<br>• TLS on every public endpoint; EBS volumes and S3 encrypted; both buckets block all public access."
+    "<br>• MQTT: no anonymous clients; a device may write only its own topic and read nothing; the bridge and the dashboard may only read accra/#."
+    "<br>• No keys in code or images: every server reads Secrets Manager at boot through its IAM role. Admin endpoints need a bearer token.",
+    "rounded=1;arcSize=3;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fillColor=#FFFFFF;strokeColor=#DD344C;" + FONT,
+    2290, 1600, 420, 225)
 
-# legend
-p.v("", "rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#AAB7B8;", 240, 1306, 1660, 46)
-p.v("<b>Legend</b>", TEXT.replace("verticalAlign=top", "verticalAlign=middle"), 256, 1314, 70, 30)
-for i, (style, words) in enumerate([("", "request (HTTPS / MQTT / SQL)"), (ASYNC, "asynchronous alarm"), (OUTBOUND, "outbound internet (via NAT)")]):
-    x = 360 + i * 330
-    a = p.v("", "text;", x, 1329, 1, 1)
-    z = p.v("", "text;", x + 80, 1329, 1, 1)
+# ---- how code and the model reach AWS (outside the cloud) ----
+p.v("<b>How code and the model reach AWS</b> (by hand from a laptop; CI checks but doesn't deploy)",
+    TEXT.replace("fontColor=#232F3E", "fontColor=#232F3E;fontSize=13"), 360, 1885, 1200, 24)
+STEP = BOX + "strokeColor=#5A6C86;"
+s1 = p.v(b("1 · Pull request on GitHub", "checks.yml: contract, sensor, ingest and API", "tests; web tests + build; change-file check"), STEP, 360, 1915, 330, 72)
+s2 = p.v(b("2 · Build the image", "docker buildx, linux/arm64,", "tagged with the commit → push to ECR"), STEP, 740, 1915, 300, 72)
+s3 = p.v(b("3 · terraform apply (state in S3)", "new image_tag → launch template →", "ASG instance refresh, one server at a time"), STEP, 1090, 1915, 330, 72)
+s4 = p.v(b("Dashboard and citizen app", "npm test + build → aws s3 sync →", "CloudFront invalidation"), STEP, 1520, 1915, 300, 72)
+s5 = p.v(b("PM2.5 model", "train.py on 13 months of real hourly rollups → MLflow (local)", "→ pm25-forecast.joblib committed → copied into the image"), STEP, 1870, 1915, 420, 72)
+p.e(s1, s2, "merge", exit=(1, 0.5), entry=(0, 0.5))
+p.e(s2, s3, "", exit=(1, 0.5), entry=(0, 0.5))
+
+# ---- legend ----
+p.v("", "rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#AAB7B8;", 360, 2015, 2380, 46)
+p.v("<b>Legend</b>", MID, 376, 2023, 70, 30)
+for i, (style, words) in enumerate([("", "request or data (HTTPS / MQTT / SQL)"), (ASYNC, "asynchronous alarm"), (OUTBOUND, "outbound internet (via NAT)")]):
+    x = 470 + i * 360
+    a = p.v("", "text;", x, 2038, 1, 1)
+    z = p.v("", "text;", x + 80, 2038, 1, 1)
     p.e(a, z, "", style=style)
-    p.v(words, TEXT.replace("verticalAlign=top", "verticalAlign=middle"), x + 92, 1314, 220, 30)
-p.v("Everything runs in af-south-1 except CloudFront, IAM and Budgets (global) and the CloudFront certificate (us-east-1).",
-    TEXT.replace("verticalAlign=top", "verticalAlign=middle").replace("fontColor=#232F3E", "fontColor=#5A6C86"), 1350, 1310, 540, 40)
+    p.v(words, MID, x + 92, 2023, 250, 30)
+p.v("Orange boxes inside the bridge server are Docker containers. Everything runs in af-south-1 except CloudFront, IAM, Budgets and the "
+    "CloudFront certificates (us-east-1).", MID.replace("fontColor=#232F3E", "fontColor=#5A6C86"), 1560, 2017, 1170, 42)
 
 # =====================================================================
 # Page 2: data flow, left to right
 # =====================================================================
-d = Page("flow", "SmartCity data flow", 1920, 790)
+d = Page("flow", "SmartCity data flow", 1920, 890)
 d.v(b("SmartCity Accra: how a reading becomes an alert, a forecast and open data") +
-    "<br><span style='font-size:13px;font-weight:normal'>Every box runs on AWS today.</span>",
-    "text;html=1;align=left;verticalAlign=top;fontSize=20;fontColor=#232F3E;fontFamily=Helvetica;", 20, 14, 1200, 56)
+    "<br><span style='font-size:13px;font-weight:normal'>Every box runs on AWS today, except the dashed one, which runs on a laptop.</span>",
+    "text;html=1;align=left;verticalAlign=top;fontSize=20;fontColor=#232F3E;fontFamily=Helvetica;", 20, 14, 1400, 56)
 
 LANES = [("1 · Collect", 30, "#7AA116", "#F2F6E8"), ("2 · Move", 400, "#8C4FFF", "#F4EFFF"),
          ("3 · Store and check", 770, "#C925D1", "#FBEFFC"), ("4 · Serve", 1140, "#ED7100", "#FDF3EA"),
          ("5 · Use", 1510, "#147EBA", "#EAF4FA")]
-LW, LY, LH = 350, 90, 610
+LW, LY, LH = 350, 90, 760
 for name, x, stroke, fill in LANES:
     d.v(name, f"rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=14;spacingTop=8;"
               f"fillColor={fill};strokeColor={stroke};fontColor={stroke};fontFamily=Helvetica;", x, LY, LW, LH)
 
-def node(lane, y, h, html, dashed=False):
-    _, x, stroke, _ = LANES[lane]
+def node(lane, y, h, html, dashed=False, x=None, w=None):
+    _, lx, stroke, _ = LANES[lane]
     st = (f"rounded=1;arcSize=6;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#FFFFFF;"
           f"strokeColor={stroke};strokeWidth=1.5;" + FONT + ("dashed=1;" if dashed else ""))
-    return d.v(html, st, x + 25, y, LW - 50, h)
+    return d.v(html, st, x if x is not None else lx + 25, y, w or LW - 50, h)
 
-sensors = node(0, 160, 120, b("Simulated sensors", "5 PM2.5 monitors, 4 bin-fill sensors,", "2 drain gauges in 5 neighbourhoods",
-                               "one MQTT login each"))
-feeder = node(0, 380, 100, b("OpenAQ feeder", "real PM2.5 from the Madina station,", "same topics as a sensor"))
-openaq2 = node(0, 590, 80, b("OpenAQ API", "public air-quality archive"))
-mq = node(1, 250, 120, b("Mosquitto broker", "MQTT, QoS 1 (at least once)", "per-device login + topic ACL", "TLS :8883 · wss :9001"))
-br = node(1, 480, 110, b("Bridge", "checks each reading,", "spools to disk if the DB is down,", "inserts in batches"))
-tsdb = node(2, 250, 160, b("TimescaleDB", "readings (raw kept 90 days)", "hourly rollups (kept)", "alerts · alert flags", "reports · season setting"))
-checker = node(2, 520, 110, b("Alert checker", "compares new readings with", "each domain's levels for the season,", "writes alerts"))
-wss = node(3, 130, 80, b("ALB /mqtt (wss)", "read-only live stream"))
-api = node(3, 290, 250, b("API", "GET /readings, /readings/latest", "GET /alerts", "GET /predictions/pm25", "&nbsp;&nbsp;forecast 1–48 h (pm25-hgb-v2),",
-                          "&nbsp;&nbsp;naive forecast as fallback", "GET /open-data (+ public page)", "POST /reports, /alerts/{id}/flags",
-                          "GET /alert-flags, PUT /settings/season", "&nbsp;&nbsp;(admin token)"))
-dash = node(4, 130, 120, b("AMA dashboard", "live readings, worst sensor first,", "polls the API if the socket drops,", "resident flags · SDG 11 · season"))
-citizen = node(4, 330, 120, b("Citizen app (PWA)", "air, bins, drains per neighbourhood,", "reports and flags wait offline,", "\"why am I seeing this?\""))
-opendata = node(4, 530, 100, b("Open data users", "completed hours only, thin hours", "hidden, CC BY 4.0"))
+sensors = node(0, 150, 150, b("Simulated sensors", "11 devices in 5 neighbourhoods:", "5 PM2.5, 4 bin fill, 2 drain level",
+                               "JSON reading (contracts/sensor-reading)", "every 60 s; drains every 10 s when rising"))
+feeder = node(0, 380, 120, b("OpenAQ feeder", "real PM2.5, Madina (station 3025587)", "reads the public S3 archive hourly,",
+                             "publishes as device aq-madina-001"))
+archive = node(0, 600, 80, b("OpenAQ archive", "public, no API key, a few days behind"))
+mq = node(1, 230, 160, b("Mosquitto broker", "topic accra/‹area›/‹domain›/‹device›", "QoS 1 (at least once)",
+                         "a device may write only its own topic", "bridge + dashboard may only read accra/#", ":1883 · :8883 TLS · :9001 wss"))
+br = node(1, 470, 150, b("Bridge", "subscribes accra/+/+/+ (persistent session)", "rejects readings that break the contract",
+                         "or claim another device's topic", "appends to the spool on disk, then", "batch INSERT; replays after a DB outage"))
+tsdb = node(2, 230, 190, b("TimescaleDB", "air_quality · waste · flood", "&nbsp;&nbsp;raw readings, kept 90 days", "&nbsp;&nbsp;hourly rollups, kept",
+                           "alerts · alert_flags · citizen_reports", "predictions · settings (season)", "drift views: forecast vs measured"))
+checker = node(2, 500, 120, b("Alert checker (every 30 s)", "flood warning: drain ≥ 60 cm, clears < 50", "anomaly: rose ≥ 15 cm in 15 min,",
+                              "clears < 5 · writes alerts"), x=830, w=265)
+learn = node(2, 720, 95, b("Forecast model (offline, on a laptop)", "train.py on 13 months of real Madina hourly rollups → MLflow registry → pm25-forecast.joblib, committed and copied into the API image.",
+                            "ml/drift.py scores served forecasts against what was measured."), dashed=True, x=795, w=670)
+wss = node(3, 130, 80, b("ALB /mqtt (wss)", "→ broker :9001, read-only login"))
+api = node(3, 260, 360, b("API (api-sc)", "GET /readings, /readings/latest", "GET /alerts", "GET /predictions/pm25",
+                          "&nbsp;&nbsp;1–48 h, pm25-hgb-v2; naive forecast", "&nbsp;&nbsp;as fallback; every forecast logged",
+                          "GET /open-data/{domain}", "&nbsp;&nbsp;completed hours, thin hours hidden",
+                          "POST /reports, /alerts/{id}/flags", "GET /alert-flags, PUT /settings/season", "&nbsp;&nbsp;(admin token)",
+                          "GET /reports (admin; on main, not yet", "&nbsp;&nbsp;deployed)"))
+dash = node(4, 130, 130, b("AMA dashboard", "live readings over wss; polls the API", "if the socket drops · alerts, flags,",
+                           "season, SDG 11 · weather from", "Open-Meteo, map tiles"))
+citizen = node(4, 330, 120, b("Citizen app (PWA)", "readings per neighbourhood, alerts", "and why they fired · reports and flags",
+                              "wait offline (service worker)"))
+opendata = node(4, 520, 100, b("Open data users", "CSV / JSON per domain, CC BY 4.0"))
 
-d.e(sensors, mq, "publish", exit=(1, 0.5), entry=(0, 0.25), pts=[(390, 220), (390, 280)])
-d.e(openaq2, feeder, "poll", exit=(0.5, 0), entry=(0.5, 1))
-d.e(feeder, mq, "publish", exit=(1, 0.5), entry=(0, 0.75), pts=[(390, 430), (390, 340)])
-d.e(mq, br, "subscribe", exit=(0.5, 1), entry=(0.5, 0))
-d.e(br, tsdb, "INSERT", exit=(1, 0.5), entry=(0, 0.75), pts=[(760, 535), (760, 370)])
-d.e(tsdb, checker, "new readings", exit=(0.3, 1), entry=(0.3, 0))
-d.e(checker, tsdb, "alerts", exit=(0.7, 0), entry=(0.7, 1))
+d.e(sensors, mq, "MQTT publish", exit=(1, 0.5), entry=(0, 0.3), pts=[(390, 225), (390, 278)])
+d.e(archive, feeder, "HTTPS, hourly", exit=(0.5, 0), entry=(0.5, 1))
+d.e(feeder, mq, "MQTT publish", exit=(1, 0.5), entry=(0, 0.7), pts=[(390, 440), (390, 342)])
+d.e(mq, br, "deliver, QoS 1", exit=(0.5, 1), entry=(0.5, 0))
+d.e(br, tsdb, "INSERT", exit=(1, 0.5), entry=(0, 0.75), pts=[(760, 545), (760, 372)])
+d.e(tsdb, checker, "flood readings", exit=(0.4, 1), entry=(0.3208, 0))
+d.e(checker, tsdb, "alerts", exit=(0.9, 0), entry=(0.9117, 1))
+d.e(tsdb, learn, "hourly rollups", style="dashed=1;", exit=(0.08, 1), entry=(0.036, 0), lx=0.75)
+d.e(learn, api, "model file in the image", style="dashed=1;", exit=(0.776, 0), entry=(0.5, 1))
 d.e(mq, wss, "live", exit=(0.5, 0), entry=(0, 0.5), pts=[(575, 170)])
-d.e(tsdb, api, "SQL", style="startArrow=block;startFill=1;", exit=(1, 0.5), entry=(0, 0.16))
-d.e(wss, dash, "", exit=(1, 0.5), entry=(0, 0.333))
-d.e(api, dash, "HTTPS", exit=(1, 0.15), entry=(0, 0.75), pts=[(1500, 327), (1500, 220)])
-d.e(api, citizen, "HTTPS", exit=(1, 0.45), entry=(0, 0.5), pts=[(1500, 402), (1500, 390)])
-d.e(api, opendata, "HTTPS", exit=(1, 0.85), entry=(0, 0.5), pts=[(1500, 502), (1500, 580)])
-
-d.v("<b>Not shown:</b> CloudWatch watches every box (logs, golden signals, SNS email on errors). "
-    "Bin pickup routes (#112) and the forecast drift log (#111) are merged but not drawn.",
-    TEXT.replace("fontColor=#232F3E", "fontColor=#5A6C86"), 30, 715, 1830, 40)
+d.e(tsdb, api, "SQL", style="startArrow=block;startFill=1;", exit=(1, 0.3), entry=(0, 0.075))
+d.e(wss, dash, "wss", exit=(1, 0.5), entry=(0, 0.3077))
+d.e(api, dash, "HTTPS", exit=(1, 0.12), entry=(0, 0.8), pts=[(1500, 303), (1500, 234)])
+d.e(api, citizen, "HTTPS", exit=(1, 0.36), entry=(0, 0.5), pts=[(1500, 390)])
+d.e(api, opendata, "HTTPS", exit=(1, 0.75), entry=(0, 0.5), pts=[(1500, 530), (1500, 570)])
 
 out = sys.argv[1]
 open(out, "w").write('<mxfile host="drawio">' + p.xml() + d.xml() + "</mxfile>")

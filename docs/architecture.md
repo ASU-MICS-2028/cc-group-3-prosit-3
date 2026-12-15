@@ -115,7 +115,7 @@ We went deep on three sensor domains rather than thin on all of the brief. What 
 
 Drawn from the Terraform in [`infra/aws/`](../infra/aws/README.md) and the live checks in [`evidence/lab12/28-aws-ingest-deploy.txt`](../evidence/lab12/28-aws-ingest-deploy.txt) and [`91-aws-live-wss.txt`](../evidence/lab12/91-aws-live-wss.txt).
 
-![SmartCity Accra AWS architecture: officials reach the dashboard through CloudFront and a private S3 bucket; officials and residents reach the API and live MQTT stream through the internet gateway and load balancer; in a two-zone VPC, the Mosquitto broker and bridge server feed TimescaleDB in a data subnet, and an Auto Scaling group of API servers reads it; Secrets Manager, ECR, CloudWatch and SNS sit beside the VPC](architecture-smartcity.png)
+![SmartCity Accra AWS architecture: officials and residents load the dashboard and citizen app from CloudFront and private S3 buckets, and reach the API and live MQTT stream through the internet gateway and load balancer. In a two-zone VPC, a bridge server runs four containers (simulator, OpenAQ feeder, bridge, alert checker): devices publish MQTT on 1883 to the Mosquitto broker, the bridge subscribes, spools to disk and inserts into TimescaleDB in a data subnet, and an Auto Scaling group of API servers reads it. Outbound traffic goes through a NAT instance; Secrets Manager, ECR, CloudWatch and SNS sit beside the VPC, and a strip below shows how code and the model reach AWS](architecture-smartcity.png)
 
 How a reading moves through the system, from sensor to dashboard, citizen app and open data:
 
