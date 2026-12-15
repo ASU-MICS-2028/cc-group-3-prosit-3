@@ -31,16 +31,17 @@ function makeReadings(
 describe('wasteRoute fill segmentation and rate', () => {
   it('segments the current fill after an emptying drop (>= 20%) and computes OLS slope', () => {
     // Bin reaches 92%, gets emptied down to 12%, then fills +2% every 10 min (= +12 %/h)
-    const readings = makeReadings('wb-nima-001', [86, 89, 92, 12, 14, 16, 18, 20]);
+    const after = [12, 14, 16, 18, 20, 22, 24, 26, 28, 30];
+    const readings = makeReadings('wb-nima-001', [86, 89, 92, ...after]);
     const seg = currentFill(readings);
-    expect(seg.map((r) => r.value)).toEqual([12, 14, 16, 18, 20]);
+    expect(seg.map((r) => r.value)).toEqual(after);
 
     const rate = computeFillRate(seg);
     expect(rate).not.toBeNull();
     expect(rate!).toBeCloseTo(12, 5);
   });
 
-  it('rejects segments with fewer than 4 points, flat slopes, or negative slopes', () => {
+  it('rejects segments with fewer than 10 points (MIN_POINTS in ml/waste.py), flat slopes, or negative slopes', () => {
     const shortSeg = makeReadings('wb-makola-001', [40, 42, 44]);
     const flatSeg = makeReadings('wb-jamestown-001', [50, 50, 50, 50, 50]);
     const fallingSeg = makeReadings('wb-nima-001', [60, 58, 56, 54, 52]);
@@ -90,11 +91,9 @@ describe('wasteRoute fill segmentation and rate', () => {
 describe('planWasteRoute predictions and routing', () => {
   it('marks a bin due when predicted to reach 90% within the 12 h shift', () => {
     // +1% every 10 min = +6 %/h. Latest is 66% -> (90 - 66) / 6 = 4 h <= 12 h -> due_soon
-    const rising = makeReadings('wb-nima-001', [63, 64, 65, 66]);
-    const plan = planWasteRoute(
-      { 'wb-nima-001': rising },
-      { 'wb-nima-001': rising[rising.length - 1] },
-    );
+    const rising = makeReadings('wb-nima-001', [57, 58, 59, 60, 61, 62, 63, 64, 65, 66]);
+    const last = rising[rising.length - 1];
+    const plan = planWasteRoute({ 'wb-nima-001': rising }, { 'wb-nima-001': last }, Date.parse(last.ts));
 
     expect(plan.dueCount).toBe(1);
     const pred = plan.predictions[0];
@@ -173,16 +172,36 @@ describe('planWasteRoute predictions and routing', () => {
   });
 
   it('returns an empty route and 0 km when no bins are due', () => {
-    const slow = makeReadings('wb-nima-001', [20, 20.1, 20.2, 20.3]); // +0.6 %/h -> ~116 h to full
-    const plan = planWasteRoute(
-      { 'wb-nima-001': slow },
-      { 'wb-nima-001': slow[slow.length - 1] },
-    );
+    const slow = makeReadings('wb-nima-001', [20, 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 20.8, 20.9]); // +0.6 %/h
+    const last = slow[slow.length - 1];
+    const plan = planWasteRoute({ 'wb-nima-001': slow }, { 'wb-nima-001': last }, Date.parse(last.ts));
 
     expect(plan.dueCount).toBe(0);
     expect(plan.stops).toEqual([]);
     expect(plan.roundTripKm).toBe(0);
     expect(plan.predictions[0].due).toBe(false);
     expect(plan.predictions[0].status).toBe('ok');
+  });
+
+  // The two rules from ml/waste.py assess() (review of #112).
+  it('counts time to full from now, so a silent bin keeps filling', () => {
+    const rising = makeReadings('wb-nima-001', [57, 58, 59, 60, 61, 62, 63, 64, 65, 66]); // +6 %/h, 4 h to full
+    const last = rising[rising.length - 1];
+    const silent3h = Date.parse(last.ts) + 3 * 3_600_000;
+    const plan = planWasteRoute({ 'wb-nima-001': rising }, { 'wb-nima-001': last }, silent3h);
+    expect(plan.predictions[0].hoursToFull).toBeCloseTo(1, 2);
+    const silent6h = Date.parse(last.ts) + 6 * 3_600_000;
+    expect(planWasteRoute({ 'wb-nima-001': rising }, { 'wb-nima-001': last }, silent6h).predictions[0].hoursToFull).toBe(0);
+  });
+
+  it('borrows the previous fill rate when a sensor restart leaves the current fill too short', () => {
+    // 10 readings at +6 %/h up to 66 %, then a restart jump to 80 % with only 2 readings since.
+    const readings = makeReadings('wb-nima-001', [57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 80, 81]);
+    const last = readings[readings.length - 1];
+    const plan = planWasteRoute({ 'wb-nima-001': readings }, { 'wb-nima-001': last }, Date.parse(last.ts));
+    const pred = plan.predictions[0];
+    expect(pred.fillRatePctPerHour).toBeCloseTo(6, 2);
+    expect(pred.hoursToFull).toBeCloseTo(1.5, 2); // (90 - 81) / 6
+    expect(pred.due).toBe(true);
   });
 });

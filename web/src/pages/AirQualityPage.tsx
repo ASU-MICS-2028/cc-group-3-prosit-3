@@ -22,6 +22,7 @@ import {
 import {
   fetchHourlyHistory,
   fetchPredictions,
+  staleForecastStart,
   type OpenDataRow,
   type PredictionPoint,
   type PredictionResponse,
@@ -1137,6 +1138,11 @@ export function AirQualityPage({
               <p className="ed-card-sub" style={{ margin: '2px 0 0', fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
                 {rainSubtitle}
               </p>
+              {prediction && staleForecastStart(prediction) && (
+                <p className="ed-card-sub" style={{ margin: '2px 0 0', fontSize: '0.78rem', color: 'var(--warn)' }}>
+                  Starts from the station's last reading, {staleForecastStart(prediction)} GMT, not from now.
+                </p>
+              )}
             </div>
 
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>

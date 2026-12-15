@@ -8,10 +8,10 @@ export const SHIFT_H = 12;
 export const EMPTIED_DROP = 20;
 export const MAX_GAP_MS = 30 * 60 * 1000;
 export const MAX_RISE = 5;
-export const MIN_POINTS = 4;
+export const MIN_POINTS = 10;
 export const DEPOT: AccraPlaceId = 'makola';
 
-const MIN_RATE_PCT_PER_HOUR = 0.1;
+export const MIN_RATE_PCT_PER_HOUR = 0.05; // at or below this a bin isn't filling (waste.py hours_to_full)
 
 export interface BinPrediction {
   deviceId: string;
@@ -36,17 +36,20 @@ function breaks(prev: Reading, cur: Reading): boolean {
   return prev.value - cur.value >= EMPTIED_DROP || dt > MAX_GAP_MS || cur.value - prev.value > MAX_RISE;
 }
 
+/** Split readings into fills, each a run that can share one line (waste.py fills()). */
+export function fills(readings: Reading[]): Reading[][] {
+  const sorted = [...readings].sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
+  const out: Reading[][] = [];
+  sorted.forEach((r, i) => {
+    if (i === 0 || breaks(sorted[i - 1], r)) out.push([]);
+    out[out.length - 1].push(r);
+  });
+  return out;
+}
+
 /** Return the continuous readings of the current fill (since the last emptying, gap > 30 min, or restart jump > 5 %). */
 export function currentFill(readings: Reading[]): Reading[] {
-  if (readings.length === 0) return [];
-  const sorted = [...readings].sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
-  let start = 0;
-  for (let i = 1; i < sorted.length; i++) {
-    if (breaks(sorted[i - 1], sorted[i])) {
-      start = i;
-    }
-  }
-  return sorted.slice(start);
+  return fills(readings).at(-1) ?? [];
 }
 
 /** Ordinary least-squares fill slope in %/hour over a single continuous fill segment, or null if too few points. */
@@ -146,6 +149,7 @@ function round2(n: number): number {
 export function planWasteRoute(
   byDevice: Record<string, Reading[]>,
   lastSeen: Record<string, Reading>,
+  now: number = Date.now(),
 ): WasteRoutePlan {
   const deviceIds = [...new Set([...Object.keys(byDevice), ...Object.keys(lastSeen)])].sort();
   const predictions: BinPrediction[] = [];
@@ -167,9 +171,16 @@ export function planWasteRoute(
       }
     }
 
-    const segment = currentFill(combined);
-    const latestPct = segment[segment.length - 1].value;
-    const rawRate = computeFillRate(segment);
+    // waste.py assess(): the rate comes from the current fill, or from the previous fill if a sensor restart left the
+    // current one too short; time to full is counted from now, so a silent bin keeps filling while we can't see it.
+    // ponytail: the live feed keeps one hour, so a restart or silence longer than that has no previous fill to use.
+    const allFills = fills(combined);
+    const segment = allFills[allFills.length - 1];
+    const last = segment[segment.length - 1];
+    const latestPct = last.value;
+    let rawRate = computeFillRate(segment);
+    for (let i = allFills.length - 2; rawRate === null && i >= 0; i--) rawRate = computeFillRate(allFills[i]);
+    const silentH = Math.max(0, (now - Date.parse(last.ts)) / 3_600_000);
 
     let rawHoursToFull: number | null;
     if (latestPct >= FULL_PCT) {
@@ -177,10 +188,10 @@ export function planWasteRoute(
     } else if (rawRate === null || rawRate <= MIN_RATE_PCT_PER_HOUR) {
       rawHoursToFull = null;
     } else {
-      rawHoursToFull = (FULL_PCT - latestPct) / rawRate;
+      rawHoursToFull = Math.max(0, (FULL_PCT - latestPct) / rawRate - silentH);
     }
 
-    const due = latestPct >= FULL_PCT || (rawHoursToFull !== null && rawHoursToFull <= SHIFT_H);
+    const due = rawHoursToFull !== null && rawHoursToFull <= SHIFT_H;
     const status: BinPrediction['status'] =
       latestPct >= FULL_PCT ? 'collect_now' : due || latestPct >= WATCH_PCT ? 'due_soon' : 'ok';
 
