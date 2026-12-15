@@ -2,9 +2,9 @@
 issue: 48
 title: MapLibre 3D Accra skyline, per-domain layer toggles, frosted glass UI, cross-page alert clearing, and Ghanaian silhouette footer
 date: 2026-12-15
-pr: "(this PR)"
+pr: "#144"
 in_charge: Eugene Sewor
-reviewed_by: pending
+reviewed_by: Joseph (approved #144, 15 Dec)
 ---
 
 ## What changed

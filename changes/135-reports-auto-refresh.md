@@ -2,9 +2,9 @@
 issue: 135
 title: Dashboard picks up new citizen reports on its own
 date: 2026-12-15
-pr: "(this PR)"
+pr: "#146"
 in_charge: Eugene Sewor
-reviewed_by: (whoever approves this PR)
+reviewed_by: Joseph (approved #146, 15 Dec)
 ---
 
 ## What changed
@@ -24,4 +24,4 @@ A report sent from the citizen app showed up straight away in the phone's "My re
 - **Tool:** Claude Code
 - **What it did:** checked the API and CORS with curl, found the one-time fetch, added the poll, ran the web checks.
 - **Prompts / session summary:** Eugene said reports from the citizen app did not show on the dashboard and asked to fix it.
-- **What the person checked or changed:** (Eugene fills in)
+- **What the person checked or changed:** not filled in by Eugene before merge. Joseph's approval on #146 lists what was checked.
