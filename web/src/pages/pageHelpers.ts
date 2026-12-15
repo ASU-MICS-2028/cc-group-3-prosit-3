@@ -54,7 +54,7 @@ export function accraDateShort(iso: string): string {
 
 /** Project real Accra (lat, lon) onto an inline 840x240 SVG map viewBox (matches Screenshot 2 Bin map). */
 export function projectAccraSvg(lat: number, lon: number): { x: number; y: number } {
-  // Bounds covering Jamestown (5.534, -0.213) to Madina (5.680, -0.168) and East Legon (5.635, -0.154)
+  // Bounds covering Jamestown (5.534, -0.213) to Madina (5.678, -0.173) and East Legon (5.635, -0.154)
   const minLon = -0.235;
   const maxLon = -0.135;
   const minLat = 5.522;

@@ -11,7 +11,7 @@ Issue #40. Written for residents, assembly members and AMA staff, and used in th
 | Sensor readings (PM2.5, bin fill, drain level, battery) | AMA, which owns the sensors. It holds the readings for the city's residents. | Everyone. Each neighbourhood's hourly figures are free to download from `/open-data`. [#42](https://github.com/ASU-MICS-2028/cc-group-3-prosit-3/issues/42) decides exactly what that portal may show. |
 | Real air-quality readings from OpenAQ | The station's operator, which publishes them through OpenAQ. | Everyone. We tag them `source: openaq` so they stay credited. |
 | Forecasts and flood alerts | AMA (the platform makes them from the readings) | Everyone, through the API, the dashboard and the app |
-| Citizen reports | The resident who sends a report gives it to AMA so AMA can act on it | AMA staff only. No API endpoint returns reports. |
+| Citizen reports | The resident who sends a report gives it to AMA so AMA can act on it | AMA staff only: `GET /reports` needs the admin token (#138). |
 | Alert flags (a resident saying an alert looks wrong, with an optional comment) | The resident gives it to AMA, the same as a report | AMA staff only: `GET /alert-flags` needs the admin token ([decision 41](../decisions/41-alert-flags.md)). |
 
 ## What we never collect

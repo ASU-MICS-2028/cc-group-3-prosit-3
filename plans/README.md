@@ -284,7 +284,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #139 -->
 
-<!-- #140 -->
+- [#140](140-dashboard-followups.md) — Small fixes on top of the 3D dashboard (#138) — Joseph — in progress
 
 <!-- #141 -->
 
