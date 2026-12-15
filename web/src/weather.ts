@@ -3,7 +3,8 @@
 const MAKOLA = { latitude: 5.549, longitude: -0.207 };
 const URL =
   `https://api.open-meteo.com/v1/forecast?latitude=${MAKOLA.latitude}&longitude=${MAKOLA.longitude}` +
-  '&current=temperature_2m,weather_code,is_day&hourly=precipitation_probability,precipitation&forecast_hours=24&timezone=GMT';
+  '&current=temperature_2m,weather_code,is_day,relative_humidity_2m,wind_speed_10m,wind_direction_10m' +
+  '&hourly=precipitation_probability,precipitation&forecast_hours=24&timezone=GMT';
 
 export type Sky = 'clear' | 'cloudy' | 'fog' | 'drizzle' | 'rain' | 'storm';
 
@@ -15,6 +16,9 @@ export interface Weather {
   rainMm: number; // total rain expected in the next 24 h, mm
   rainFrom: string | null; // first hour (UTC = Accra time) with a 60 % chance or more, e.g. "2026-12-06T12:00"
   peakAt: string | null; // hour with the highest chance
+  humidityPct?: number;
+  windKmh?: number;
+  windDeg?: number;
 }
 
 // WMO weather codes (used by Open-Meteo) → what the corner draws.
@@ -52,7 +56,14 @@ export function whenLabel(hour: string, now: Date): string {
 }
 
 interface OpenMeteo {
-  current: { temperature_2m: number; weather_code: number; is_day: number };
+  current: {
+    temperature_2m: number;
+    weather_code: number;
+    is_day: number;
+    relative_humidity_2m?: number | null;
+    wind_speed_10m?: number | null;
+    wind_direction_10m?: number | null;
+  };
   hourly: { time: string[]; precipitation_probability: (number | null)[]; precipitation: (number | null)[] };
 }
 
@@ -60,7 +71,7 @@ export function toWeather(d: OpenMeteo): Weather {
   const chances = d.hourly.precipitation_probability.map((p) => p ?? 0);
   const firstLikely = chances.findIndex((p) => p >= LIKELY_PCT);
   const peak = chances.indexOf(Math.max(0, ...chances));
-  return {
+  const weather: Weather = {
     tempC: Math.round(d.current.temperature_2m),
     sky: skyOf(d.current.weather_code),
     isDay: d.current.is_day === 1,
@@ -69,6 +80,16 @@ export function toWeather(d: OpenMeteo): Weather {
     rainFrom: firstLikely >= 0 ? d.hourly.time[firstLikely] : null,
     peakAt: peak >= 0 && chances[peak] > 0 ? d.hourly.time[peak] : null,
   };
+  if (typeof d.current.relative_humidity_2m === 'number') {
+    weather.humidityPct = Math.round(d.current.relative_humidity_2m);
+  }
+  if (typeof d.current.wind_speed_10m === 'number') {
+    weather.windKmh = Math.round(d.current.wind_speed_10m);
+  }
+  if (typeof d.current.wind_direction_10m === 'number') {
+    weather.windDeg = Math.round(d.current.wind_direction_10m);
+  }
+  return weather;
 }
 
 const CACHE_MS = 15 * 60 * 1000;

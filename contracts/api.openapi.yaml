@@ -75,6 +75,14 @@ paths:
           description: Forecast with the model version that made it
           content: {application/json: {schema: {$ref: '#/components/schemas/Prediction'}}}
   /reports:
+    get:
+      summary: Citizen reports submitted from the app, for officials (Human Test #48)
+      security: [{adminToken: []}]
+      responses:
+        '200':
+          description: Citizen reports, newest first (no PII)
+          content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/CitizenReportRecord'}}}}
+        '401': {description: Missing or wrong admin token}
     post:
       summary: A resident reports an issue
       requestBody:
@@ -202,6 +210,17 @@ components:
         description: {type: string, maxLength: 1000}
         lat: {type: number, minimum: -90, maximum: 90}
         lon: {type: number, minimum: -180, maximum: 180}
+        photo_url: {type: string, format: uri}
+    CitizenReportRecord:
+      type: object
+      required: [id, received_at, category, description, lat, lon]
+      properties:
+        id: {type: string}
+        received_at: {type: string, format: date-time}
+        category: {enum: [flooding, waste, air, other]}
+        description: {type: string}
+        lat: {type: number}
+        lon: {type: number}
         photo_url: {type: string, format: uri}
     SeasonUpdate:
       type: object

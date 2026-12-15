@@ -9,10 +9,12 @@
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
+    "@types/three": "^0.187.0",
     "mqtt": "^5.17.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "recharts": "^3.11.3"
+    "recharts": "^3.11.3",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",

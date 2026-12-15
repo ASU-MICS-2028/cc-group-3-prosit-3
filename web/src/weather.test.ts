@@ -25,6 +25,50 @@ describe('toWeather', () => {
     });
     expect(w).toEqual({ tempC: 27, sky: 'cloudy', isDay: false, rainChance: 85, rainMm: 2.5, rainFrom: '2026-12-06T13:00', peakAt: '2026-12-06T13:00' });
   });
+
+  it('rounds and populates humidity, wind speed, and wind direction when present', () => {
+    const w = toWeather({
+      current: {
+        temperature_2m: 29.6,
+        weather_code: 0,
+        is_day: 1,
+        relative_humidity_2m: 78.6,
+        wind_speed_10m: 14.3,
+        wind_direction_10m: 214.7,
+      },
+      hourly: {
+        time: ['2026-12-06T11:00'],
+        precipitation_probability: [0],
+        precipitation: [0],
+      },
+    });
+    expect(w.humidityPct).toBe(79);
+    expect(w.windKmh).toBe(14);
+    expect(w.windDeg).toBe(215);
+  });
+
+  it('omits extended humidity and wind fields gracefully when absent or null', () => {
+    const w = toWeather({
+      current: {
+        temperature_2m: 28,
+        weather_code: 1,
+        is_day: 1,
+        relative_humidity_2m: null,
+        wind_speed_10m: undefined,
+      },
+      hourly: {
+        time: ['2026-12-06T11:00'],
+        precipitation_probability: [0],
+        precipitation: [0],
+      },
+    });
+    expect(w.humidityPct).toBeUndefined();
+    expect(w.windKmh).toBeUndefined();
+    expect(w.windDeg).toBeUndefined();
+    expect('humidityPct' in w).toBe(false);
+    expect('windKmh' in w).toBe(false);
+    expect('windDeg' in w).toBe(false);
+  });
 });
 
 describe('whenLabel', () => {
