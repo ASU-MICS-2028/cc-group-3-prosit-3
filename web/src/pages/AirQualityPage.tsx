@@ -54,6 +54,9 @@ export interface AirQualityPageProps {
   onSelectLocation: (loc: SelectedLocation) => void;
   weather: Weather | null;
   onFocusLocation: (loc: AccraPlaceId) => void;
+  acknowledgedIds: Set<string>;
+  onToggleAcknowledge: (id: string) => void;
+  onAcknowledgeMany: (ids: string[]) => void;
 }
 
 interface SensorRow {
@@ -269,6 +272,9 @@ export function AirQualityPage({
   onSelectLocation,
   weather,
   onFocusLocation,
+  acknowledgedIds,
+  onToggleAcknowledge,
+  onAcknowledgeMany,
 }: AirQualityPageProps) {
   const info = DOMAINS.air_quality;
   const byDevice = live.byDomain.air_quality;
@@ -963,29 +969,47 @@ export function AirQualityPage({
           </div>
 
           {/* Actions */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 'auto' }}>
-            <button
-              type="button"
-              className="ed-btn-dark"
-              style={{ justifyContent: 'center' }}
-              onClick={() => onFocusLocation(focusedPlaceId)}
-            >
-              Focus on 3D map
-            </button>
-            <button
-              type="button"
-              className={`ed-btn-outline${compareMode ? ' active' : ''}`}
-              aria-pressed={compareMode}
-              disabled={rows.length < 2}
-              style={{
-                justifyContent: 'center',
-                borderColor: compareMode ? COMPARE_COLOR : undefined,
-                color: compareMode ? COMPARE_COLOR : undefined,
-              }}
-              onClick={() => setCompareMode((v) => !v)}
-            >
-              {compareMode && compareName ? `vs ${compareName}` : 'Compare'}
-            </button>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 'auto' }}>
+            {focusedRow && (focusedRow.stale || levelOf(info, focusedRow.newest.value) !== 'normal') && (() => {
+              const ackKey = focusedRow.stale
+                ? `stale:air_quality:${focusedRow.id}`
+                : `live:air_quality:${focusedRow.id}`;
+              const isAcked = acknowledgedIds.has(ackKey);
+              return (
+                <button
+                  type="button"
+                  className={isAcked ? 'ed-btn-outline' : 'ed-btn-dark'}
+                  style={{ width: '100%', justifyContent: 'center' }}
+                  onClick={() => onToggleAcknowledge(ackKey)}
+                >
+                  {isAcked ? 'Acknowledged ✓ (restore)' : 'Acknowledge alert'}
+                </button>
+              );
+            })()}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <button
+                type="button"
+                className="ed-btn-dark"
+                style={{ justifyContent: 'center' }}
+                onClick={() => onFocusLocation(focusedPlaceId)}
+              >
+                Focus on 3D map
+              </button>
+              <button
+                type="button"
+                className={`ed-btn-outline${compareMode ? ' active' : ''}`}
+                aria-pressed={compareMode}
+                disabled={rows.length < 2}
+                style={{
+                  justifyContent: 'center',
+                  borderColor: compareMode ? COMPARE_COLOR : undefined,
+                  color: compareMode ? COMPARE_COLOR : undefined,
+                }}
+                onClick={() => setCompareMode((v) => !v)}
+              >
+                {compareMode && compareName ? `vs ${compareName}` : 'Compare'}
+              </button>
+            </div>
           </div>
         </section>
       </div>
@@ -994,7 +1018,7 @@ export function AirQualityPage({
       <div className="ed-split-50">
         {/* Left Card: All air sensors table */}
         <section className="ed-card" aria-label="All air quality sensors">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap' }}>
             <div>
               <h2 className="ed-card-title" style={{ margin: 0, fontSize: '0.98rem', fontWeight: 700 }}>
                 All air sensors
@@ -1003,6 +1027,23 @@ export function AirQualityPage({
                 Sorted by worst reading · click any row to inspect
               </p>
             </div>
+            {(() => {
+              const unackedAirIds = rows
+                .filter((r) => !r.stale && levelOf(info, r.newest.value) !== 'normal')
+                .map((r) => `live:air_quality:${r.id}`)
+                .filter((id) => !acknowledgedIds.has(id));
+              if (unackedAirIds.length === 0) return null;
+              return (
+                <button
+                  type="button"
+                  className="ed-btn-outline"
+                  style={{ height: 30, padding: '0 10px', fontSize: '0.74rem' }}
+                  onClick={() => onAcknowledgeMany(unackedAirIds)}
+                >
+                  Acknowledge all ({unackedAirIds.length})
+                </button>
+              );
+            })()}
           </div>
 
           {rows.length === 0 ? (

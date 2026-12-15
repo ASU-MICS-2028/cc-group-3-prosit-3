@@ -14,11 +14,11 @@ import { DOMAINS, levelOf, sensorLabels, trendOf, type Trend } from '../domains'
 import { ago, isStale, smooth } from '../readings';
 import type { AllDomainsLive } from '../shell/nav';
 import { FULL_PCT, SHIFT_H, WATCH_PCT, planWasteRoute, type BinPrediction } from '../wasteRoute';
+import { AccraMiniMap, type MiniMapPin } from '../map/AccraMiniMap';
 import {
   TIMEFRAMES,
   accraClockShort,
   downloadJson,
-  placeSvgPos,
   timeframeWindow,
   type Timeframe,
 } from './pageHelpers';
@@ -30,6 +30,9 @@ export interface WastePageProps {
   onSelectLocation: (loc: SelectedLocation) => void;
   onFocusLocation: (loc: AccraPlaceId) => void;
   onShowRouteOnMap: () => void;
+  acknowledgedIds: Set<string>;
+  onToggleAcknowledge: (id: string) => void;
+  onAcknowledgeMany: (ids: string[]) => void;
 }
 
 interface BinRow {
@@ -145,6 +148,9 @@ export function WastePage({
   onSelectLocation,
   onFocusLocation,
   onShowRouteOnMap,
+  acknowledgedIds,
+  onToggleAcknowledge,
+  onAcknowledgeMany,
 }: WastePageProps) {
   const [timeframe, setTimeframe] = useState<Timeframe>('live');
   const [historyRows, setHistoryRows] = useState<OpenDataRow[] | null>(null);
@@ -364,84 +370,79 @@ export function WastePage({
     });
   };
 
-  // Map layer readings for Air & Drains overlays
-  const airMarkers = useMemo(() => {
-    return Object.values(live.lastSeenByDomain.air_quality)
-      .map((r) => {
+  // Real GPS pins for the interactive MapLibre Bin map
+  const mapPins = useMemo<MiniMapPin[]>(() => {
+    const out: MiniMapPin[] = [];
+
+    if (showAirLayer) {
+      for (const r of Object.values(live.lastSeenByDomain.air_quality)) {
         const pid = placeIdOf(r.device_id);
-        if (!pid) return null;
-        const pos = placeSvgPos(pid);
+        if (!pid) continue;
+        const p = ACCRA_PLACES[pid];
         const stale = isStale(r, now);
         const lvl = levelOf(DOMAINS.air_quality, r.value);
-        return {
-          id: r.device_id,
-          placeId: pid,
-          x: pos.x + 14,
-          y: pos.y - 10,
-          value: r.value,
+        out.push({
+          id: `air-${r.device_id}`,
+          label: `${p.name} Air`,
+          valueText: stale ? 'Offline' : `${r.value.toFixed(0)} µg/m³`,
+          lat: p.lat + 0.003,
+          lon: p.lon + 0.003,
           color: markerColorForLevel(lvl, stale),
-          title: `${ACCRA_PLACES[pid].name} Air PM2.5: ${r.value} µg/m³${stale ? ' (Offline)' : ''}`,
-        };
-      })
-      .filter((m): m is NonNullable<typeof m> => m !== null);
-  }, [live.lastSeenByDomain.air_quality, now]);
+          shape: 'circle',
+          placeId: pid,
+          title: `${p.name} Air PM2.5: ${r.value} µg/m³${stale ? ' (Offline)' : ''}`,
+        });
+      }
+    }
 
-  const drainMarkers = useMemo(() => {
-    return Object.values(live.lastSeenByDomain.flood)
-      .map((r) => {
+    if (showDrainsLayer) {
+      for (const r of Object.values(live.lastSeenByDomain.flood)) {
         const pid = placeIdOf(r.device_id);
-        if (!pid) return null;
-        const pos = placeSvgPos(pid);
+        if (!pid) continue;
+        const p = ACCRA_PLACES[pid];
         const stale = isStale(r, now);
         const lvl = levelOf(DOMAINS.flood, r.value);
-        return {
-          id: r.device_id,
-          placeId: pid,
-          x: pos.x - 14,
-          y: pos.y - 8,
-          value: r.value,
+        out.push({
+          id: `drain-${r.device_id}`,
+          label: `${p.name} Drain`,
+          valueText: stale ? 'Offline' : `${r.value.toFixed(1)} cm`,
+          lat: p.lat - 0.0025,
+          lon: p.lon - 0.003,
           color: markerColorForLevel(lvl, stale),
-          title: `${ACCRA_PLACES[pid].name} Drain: ${r.value} cm${stale ? ' (Offline)' : ''}`,
-        };
-      })
-      .filter((m): m is NonNullable<typeof m> => m !== null);
-  }, [live.lastSeenByDomain.flood, now]);
+          shape: 'drop',
+          placeId: pid,
+          title: `${p.name} Drain: ${r.value} cm${stale ? ' (Offline)' : ''}`,
+        });
+      }
+    }
 
-  // Bin markers with deterministic micro-offset when multiple bins share Makola
-  const binMarkers = useMemo(() => {
-    const seenAtPlace = new Map<AccraPlaceId, number>();
-    return allRows
-      .map((r) => {
-        if (!r.placeId) return null;
+    if (showBinsLayer) {
+      const seenAtPlace = new Map<AccraPlaceId, number>();
+      for (const r of allRows) {
+        if (!r.placeId) continue;
         const idx = seenAtPlace.get(r.placeId) ?? 0;
         seenAtPlace.set(r.placeId, idx + 1);
-        const base = placeSvgPos(r.placeId);
-        // Spread multi-bin neighbourhoods (Makola bin 1 & bin 2) cleanly around centre
-        const dx = idx === 0 ? (r.placeId === 'makola' ? -11 : 0) : 13;
-        const dy = idx === 0 ? (r.placeId === 'makola' ? -6 : 0) : 8;
+        const p = ACCRA_PLACES[r.placeId];
+        const dLon = idx === 0 ? (r.placeId === 'makola' ? -0.0024 : 0) : 0.0028;
+        const dLat = idx === 0 ? (r.placeId === 'makola' ? 0.0014 : 0) : -0.0018;
         const st = statusStyle(r.displayPct, r.stale);
-        return {
-          row: r,
+        out.push({
+          id: `bin-${r.id}`,
+          label: r.label,
+          valueText: `${Math.round(r.displayPct)}%`,
+          lat: p.lat + dLat,
+          lon: p.lon + dLon,
+          color: st.markerFill,
+          shape: 'square',
+          selected: selectedLocation === r.placeId,
           placeId: r.placeId,
-          x: base.x + dx,
-          y: base.y + dy,
-          fill: st.markerFill,
           title: `${r.label}: ${r.displayPct.toFixed(1)}% (${st.label})`,
-        };
-      })
-      .filter((m): m is NonNullable<typeof m> => m !== null);
-  }, [allRows]);
+        });
+      }
+    }
 
-  // Dashed route polyline coordinates on the inline SVG map when due stops exist
-  const svgRoutePoints = useMemo(() => {
-    if (routePlan.stops.length < 2) return '';
-    return routePlan.stops
-      .map((pid) => {
-        const p = placeSvgPos(pid);
-        return `${p.x},${p.y}`;
-      })
-      .join(' ');
-  }, [routePlan.stops]);
+    return out;
+  }, [showAirLayer, showDrainsLayer, showBinsLayer, live.lastSeenByDomain, allRows, now, selectedLocation]);
 
   const nearestWastePlace =
     selectedLocation !== 'all' && visibleRows.length === 0
@@ -1018,6 +1019,33 @@ export function WastePage({
             <button type="button" className="ed-btn-dark" onClick={() => void handleCopyCrewBrief()}>
               {copied ? 'Copied!' : 'Copy crew brief'}
             </button>
+            {(() => {
+              const dueIds = routePlan.predictions
+                .filter((p) => p.due)
+                .map((p) => `live:waste:${p.deviceId}`);
+              if (dueIds.length === 0) return null;
+              const unacked = dueIds.filter((id) => !acknowledgedIds.has(id));
+              if (unacked.length === 0) {
+                return (
+                  <button
+                    type="button"
+                    className="ed-btn-outline"
+                    onClick={() => dueIds.forEach((id) => onToggleAcknowledge(id))}
+                  >
+                    Dispatched ✓
+                  </button>
+                );
+              }
+              return (
+                <button
+                  type="button"
+                  className="ed-btn-outline"
+                  onClick={() => onAcknowledgeMany(unacked)}
+                >
+                  Acknowledge ({unacked.length})
+                </button>
+              );
+            })()}
           </div>
         </article>
       </section>
@@ -1108,200 +1136,17 @@ export function WastePage({
           </div>
         </div>
 
-        {/* Crisp inline SVG Accra map */}
-        <div
-          style={{
-            width: '100%',
-            borderRadius: '12px',
-            overflow: 'hidden',
-            border: '1px solid color-mix(in srgb, var(--border) 28%, transparent)',
-            background: '#f2f4f0',
-          }}
-        >
-          <svg
-            viewBox="0 0 840 240"
-            role="img"
-            aria-label="Accra waste bin status map"
-            style={{ display: 'block', width: '100%', height: 'auto', minHeight: '220px' }}
-          >
-            {/* Base light sage-stone terrain */}
-            <rect x="0" y="0" width="840" height="240" fill="#f2f4f0" />
-
-            {/* Gulf of Guinea coastal strip along bottom */}
-            <path
-              d="M 150 240 Q 340 225, 560 208 T 840 182 L 840 240 Z"
-              fill="#cfe2ee"
-            />
-            <path
-              d="M 150 240 Q 340 225, 560 208 T 840 182"
-              fill="none"
-              stroke="#b4d2e4"
-              strokeWidth="1.5"
-            />
-
-            {/* Soft translucent district circles */}
-            {PLACE_IDS.map((pid) => {
-              const pos = placeSvgPos(pid);
-              const isSelected = selectedLocation === pid;
-              const rx = pid === 'east-legon' ? 68 : pid === 'nima' || pid === 'asylum-down' ? 58 : 54;
-              const ry = pid === 'east-legon' ? 36 : 32;
-              return (
-                <ellipse
-                  key={`zone-${pid}`}
-                  cx={pos.x}
-                  cy={pos.y}
-                  rx={rx}
-                  ry={ry}
-                  fill={isSelected ? 'rgba(22, 128, 60, 0.14)' : 'rgba(180, 192, 176, 0.28)'}
-                  stroke={isSelected ? 'rgba(22, 128, 60, 0.65)' : 'rgba(148, 162, 144, 0.35)'}
-                  strokeWidth={isSelected ? 1.5 : 1}
-                  strokeDasharray={isSelected ? 'none' : '3 3'}
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => onFocusLocation(pid)}
-                />
-              );
-            })}
-
-            {/* Clean white arterial road network */}
-            <g fill="none" stroke="#ffffff" strokeLinecap="round" strokeLinejoin="round">
-              {/* Southwest-to-Northeast coastal/East Legon arterial */}
-              <path d="M 48 219 L 202 206 L 250 191 L 331 149 L 510 118 L 659 87 L 802 44" strokeWidth="6" />
-              {/* Ring Road / Liberation / Madina corridor */}
-              <path d="M 254 168 L 348 134 L 468 78 L 553 33 L 598 4" strokeWidth="4.5" />
-              {/* West connector to Asylum Down */}
-              <path d="M 110 156 L 254 168 L 331 149" strokeWidth="3.5" opacity="0.85" />
-            </g>
-
-            {/* Light blue Odaw channel curve */}
-            <path
-              d="M 392 0 C 378 58, 355 110, 316 146 C 282 178, 245 198, 212 240"
-              fill="none"
-              stroke="#89b8d4"
-              strokeWidth="4.2"
-              strokeLinecap="round"
-            />
-            <text
-              x="388"
-              y="36"
-              fill="#5a88a6"
-              fontSize="11.5"
-              fontStyle="italic"
-              fontWeight="500"
-              fontFamily="system-ui, -apple-system, sans-serif"
-            >
-              Odaw channel
-            </text>
-
-            {/* Dashed collection route polyline when bins are due */}
-            {svgRoutePoints && (
-              <polyline
-                points={svgRoutePoints}
-                fill="none"
-                stroke="#d97706"
-                strokeWidth="2.4"
-                strokeDasharray="6 4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            )}
-
-            {/* District labels */}
-            {PLACE_IDS.map((pid) => {
-              const pos = placeSvgPos(pid);
-              // Tuned label offsets to keep labels crisp and collision-free
-              const labelOffset: Record<AccraPlaceId, { dx: number; dy: number; anchor: 'start' | 'middle' | 'end' }> = {
-                jamestown: { dx: -20, dy: 18, anchor: 'end' },
-                makola: { dx: 18, dy: 24, anchor: 'start' },
-                'asylum-down': { dx: -16, dy: 5, anchor: 'end' },
-                nima: { dx: 0, dy: 25, anchor: 'middle' },
-                'east-legon': { dx: 0, dy: 24, anchor: 'middle' },
-                madina: { dx: 0, dy: 21, anchor: 'middle' },
-              };
-              const off = labelOffset[pid];
-              return (
-                <text
-                  key={`lbl-${pid}`}
-                  x={pos.x + off.dx}
-                  y={pos.y + off.dy}
-                  textAnchor={off.anchor}
-                  fill="#374151"
-                  fontSize="11.5"
-                  fontWeight="600"
-                  fontFamily="system-ui, -apple-system, sans-serif"
-                  style={{ cursor: 'pointer', userSelect: 'none' }}
-                  onClick={() => onFocusLocation(pid)}
-                >
-                  {ACCRA_PLACES[pid].name}
-                </text>
-              );
-            })}
-
-            {/* Optional Air PM2.5 layer (circles) */}
-            {showAirLayer &&
-              airMarkers.map((m) => (
-                <g
-                  key={`air-${m.id}`}
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => onFocusLocation(m.placeId)}
-                >
-                  <title>{m.title}</title>
-                  <circle
-                    cx={m.x}
-                    cy={m.y}
-                    r="6.5"
-                    fill={m.color}
-                    stroke="#ffffff"
-                    strokeWidth="2"
-                  />
-                </g>
-              ))}
-
-            {/* Optional Drains layer (diamonds) */}
-            {showDrainsLayer &&
-              drainMarkers.map((m) => (
-                <g
-                  key={`drain-${m.id}`}
-                  transform={`translate(${m.x}, ${m.y}) rotate(45)`}
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => onFocusLocation(m.placeId)}
-                >
-                  <title>{m.title}</title>
-                  <rect
-                    x="-5.5"
-                    y="-5.5"
-                    width="11"
-                    height="11"
-                    rx="1.5"
-                    fill={m.color}
-                    stroke="#ffffff"
-                    strokeWidth="1.8"
-                  />
-                </g>
-              ))}
-
-            {/* Active Bins layer (squares) */}
-            {showBinsLayer &&
-              binMarkers.map((m) => (
-                <g
-                  key={`bin-${m.row.id}`}
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => onFocusLocation(m.placeId)}
-                >
-                  <title>{m.title}</title>
-                  <rect
-                    x={m.x - 7}
-                    y={m.y - 7}
-                    width="14"
-                    height="14"
-                    rx="2.5"
-                    fill={m.fill}
-                    stroke="#ffffff"
-                    strokeWidth="2.2"
-                  />
-                </g>
-              ))}
-          </svg>
-        </div>
+        {/* Real street-accurate MapLibre GL Accra bin map */}
+        <AccraMiniMap
+          center={[-0.198, 5.566]}
+          zoom={12.0}
+          height={310}
+          pins={mapPins}
+          routeStops={routePlan.stops}
+          showOdaw
+          onPinClick={(pin) => pin.placeId && onFocusLocation(pin.placeId)}
+          ariaLabel="Accra waste bin fill map"
+        />
       </section>
     </div>
   );
