@@ -204,6 +204,17 @@ def report(cur, body):
     return 201, {"id": cur.fetchone()["id"]}
 
 
+def reports(cur, q):
+    """GET /reports (admin token, checked in do_GET): citizen reports newest first (no PII; Human Test #48)."""
+    cur.execute("""SELECT id::text, received_at, category, description, lat, lon, photo_url
+                   FROM citizen_reports ORDER BY received_at DESC LIMIT 200""")
+    out = []
+    for r in cur.fetchall():
+        r["received_at"] = iso(r["received_at"])
+        out.append({k: v for k, v in r.items() if v is not None})
+    return 200, out
+
+
 def flag(cur, raw_id, body):
     """POST /alerts/{id}/flags (decision 41-alert-flags): a resident says an alert looks wrong. The alert is unchanged."""
     aid = as_uuid(raw_id)
@@ -277,8 +288,8 @@ def set_season(cur, body):
 
 
 GET = {"/readings/latest": latest, "/readings": history, "/alerts": alerts, "/predictions/pm25": predict,
-       "/settings/season": season, "/alert-flags": flags}
-ADMIN_GET = {"/alert-flags"}  # residents can't read each other's flags (decision 41-alert-flags)
+       "/settings/season": season, "/alert-flags": flags, "/reports": reports}
+ADMIN_GET = {"/alert-flags", "/reports"}  # residents can't read each other's flags or reports (docs/privacy.md)
 
 
 class Handler(BaseHTTPRequestHandler):

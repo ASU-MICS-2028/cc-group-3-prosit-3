@@ -28,10 +28,10 @@ export interface Alert {
 }
 
 // Where the API is. Set VITE_API_URL to point somewhere else (e.g. AWS); defaults to the local pipeline.
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
+export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 
-// Give up on a request after 4 s, so a hung API can't freeze the 5 s polling loop.
-const TIMEOUT_MS = 4000;
+// Give up on a request after 10 s (accommodates Accra <-> AWS Cape Town HTTPS round-trips).
+const TIMEOUT_MS = 10000;
 
 async function get<T>(path: string): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
@@ -54,9 +54,14 @@ export function fetchHistory(deviceId: string, from: Date, to: Date): Promise<Re
   return get<Reading[]>(`/readings?${query}`);
 }
 
+// Alerts by status (open or closed).
+export function fetchAlerts(status: 'open' | 'closed'): Promise<Alert[]> {
+  return get<Alert[]>(`/alerts?status=${status}`);
+}
+
 // Alerts that are still open (used to put Flood first when a drain is in trouble).
 export function fetchOpenAlerts(): Promise<Alert[]> {
-  return get<Alert[]>('/alerts?status=open');
+  return fetchAlerts('open');
 }
 
 // The season every dashboard follows (decision 81). "auto" = pick by month.
@@ -111,4 +116,77 @@ export async function fetchFlags(adminToken: string): Promise<AlertFlag[]> {
     throw new Error(body.error ?? `API returned ${response.status}`);
   }
   return response.json() as Promise<AlertFlag[]>;
+}
+
+// One hourly point in a PM2.5 forecast (GET /predictions/pm25).
+export interface PredictionPoint {
+  ts: string;
+  pm25: number;
+}
+
+export interface PredictionResponse {
+  station: string;
+  model_version: string;
+  points: PredictionPoint[];
+  horizon_h?: number;
+}
+
+export function fetchPredictions(station: string, horizonH: 24 | 48 = 24): Promise<PredictionResponse> {
+  const query = new URLSearchParams({ station, horizon_h: String(horizonH) });
+  return get<PredictionResponse>(`/predictions/pm25?${query}`);
+}
+
+// Resident-submitted issue report (GET /reports, admin-only).
+export interface CitizenReportRecord {
+  id: string;
+  received_at: string;
+  category: string;
+  description: string;
+  lat: number;
+  lon: number;
+  photo_url?: string | null;
+}
+
+export async function fetchReports(adminToken: string): Promise<CitizenReportRecord[]> {
+  const response = await fetch(`${API_URL}/reports`, {
+    headers: { Authorization: `Bearer ${cleanToken(adminToken)}` },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (response.status === 401) throw new Error('That admin token was not accepted.');
+  if (response.status === 404) throw new Error('Citizen reports endpoint is not deployed on this API yet.');
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.error ?? `API returned ${response.status}`);
+  }
+  return response.json() as Promise<CitizenReportRecord[]>;
+}
+
+// Hourly aggregated reading row from /open-data/{domain} or /readings?interval=1h.
+export interface OpenDataRow {
+  domain: Domain;
+  neighbourhood: string;
+  hour: string;
+  avg: number;
+  min: number;
+  max: number;
+  count: number;
+  device_id?: string;
+}
+
+export function fetchOpenData(domain: Domain, from?: Date, to?: Date): Promise<OpenDataRow[]> {
+  const query = new URLSearchParams();
+  if (from) query.set('from', from.toISOString());
+  if (to) query.set('to', to.toISOString());
+  const suffix = query.toString() ? `?${query}` : '';
+  return get<OpenDataRow[]>(`/open-data/${domain}${suffix}`);
+}
+
+export function fetchHourlyHistory(deviceId: string, from: Date, to: Date): Promise<OpenDataRow[]> {
+  const query = new URLSearchParams({
+    device_id: deviceId,
+    from: from.toISOString(),
+    to: to.toISOString(),
+    interval: '1h',
+  });
+  return get<OpenDataRow[]>(`/readings?${query}`);
 }

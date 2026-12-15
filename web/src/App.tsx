@@ -1,295 +1,502 @@
-// The AMA dashboard: theme toggle, Flood | Air | Bins tabs, the live chart, and an honest status line.
-import { useEffect, useState } from 'react';
-import { fetchOpenAlerts, fetchSeason, type Domain, type Reading, type Season } from './api';
-import { LiveChart } from './LiveChart';
-import { SkyToggle } from './SkyToggle';
-import { DOMAINS, TAB_ORDER, TREND_TONE, accraTime, levelOf, sensorLabels, summarise, trendOf, type DomainInfo, type Trend } from './domains';
-import { SEASON_NAMES, chooseTab } from './season';
-import { SeasonControl } from './SeasonControl';
-import { FlagsPanel } from './FlagsPanel';
-import { SdgPanel } from './SdgPanel';
-import { FloodAlertBanner, useOpenFloodAlerts } from './FloodAlertBanner';
-import { WeatherCorner, useWeather } from './WeatherCorner';
+// SmartCity Accra — 3D AMA Digital Twin & Live Operations Dashboard.
+// Full-viewport Three.js Ghana/Accra map + dual-mode collapsible sidebar + location-reactive
+// 3-domain Overview cards + 8 editorial detail & operations views.
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  fetchAlerts,
+  fetchSeason,
+  type Alert,
+  type Domain,
+  type Season,
+} from './api';
+import type { AccraPlaceId, SelectedLocation } from './accraPlaces';
+import { AirOverviewCard } from './cards/AirOverviewCard';
+import { FloodOverviewCard } from './cards/FloodOverviewCard';
+import { WasteOverviewCard } from './cards/WasteOverviewCard';
+import { buildOverviewBubbles } from './cards/overviewFilter';
+import { DOMAINS, levelOf } from './domains';
+import { FloodAlertBanner } from './FloodAlertBanner';
+import { AccraMap3D } from './map/AccraMap3D';
+import { AirQualityPage } from './pages/AirQualityPage';
+import { AlertsPage } from './pages/AlertsPage';
+import { FlagsPage } from './pages/FlagsPage';
+import { FloodPage } from './pages/FloodPage';
+import { ReportsSdgPage } from './pages/ReportsSdgPage';
+import { SensorsPage } from './pages/SensorsPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { WastePage } from './pages/WastePage';
+import { isStale } from './readings';
+import { SEASON_NAMES, chooseTab, seasonOfMonth } from './season';
+import { FloatingBubbles } from './shell/FloatingBubbles';
+import { NAV_ITEMS, type AlertBuckets, type MapLayer, type MapReportPin, type NavView } from './shell/nav';
+import { Sidebar } from './shell/Sidebar';
+import { TopBar } from './shell/TopBar';
+import { useAllDomainsLive } from './useLiveReadings';
+import { planWasteRoute } from './wasteRoute';
+import { useWeather } from './WeatherCorner';
 import { fetchWeather, rainExpected } from './weather';
-import { POLL_MS, useLiveReadings, type Mode } from './useLiveReadings';
-import { ago, isStale } from './readings';
 
 type Theme = 'light' | 'dark';
+export type ThemePref = 'light' | 'dark' | 'system';
 
-function initialTheme(): Theme {
+const VALID_VIEWS = new Set<NavView>(NAV_ITEMS.map((i) => i.id));
+
+function initialThemePref(): ThemePref {
   try {
-    const saved = localStorage.getItem('theme');
-    if (saved === 'light' || saved === 'dark') return saved;
+    const saved = localStorage.getItem('themePref') ?? localStorage.getItem('theme');
+    if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
   } catch {
-    // storage blocked (private window): fall through to the system setting
+    // storage blocked
   }
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'light';
 }
 
-export function App() {
-  const [theme, setTheme] = useState<Theme>(initialTheme);
-  const [tab, setTab] = useState<Domain | null>(null); // null until the default is chosen
-  const floodAlerts = useOpenFloodAlerts();
-  const weather = useWeather();
-  const [why, setWhy] = useState('');
-  const [season, setSeason] = useState<Season>('auto');
-
-  // Theme on <html>, so the whole page (not just one card) follows it.
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem('theme', theme);
-    } catch {
-      // not saved; the toggle still works for this visit
-    }
-  }, [theme]);
-
-  // Choose the opening tab: open flood alert → admin's season → month (see season.ts). Runs at start and after an admin saves.
-  function chooseOpeningTab(season?: Season) {
-    const now = new Date();
-    Promise.allSettled([fetchOpenAlerts(), season ? Promise.resolve(season) : fetchSeason(), fetchWeather()]).then(([alerts, setting, forecast]) => {
-      const openAlerts = alerts.status === 'fulfilled' ? alerts.value : [];
-      const current = setting.status === 'fulfilled' ? setting.value : 'auto';
-      const w = forecast.status === 'fulfilled' ? forecast.value : null;
-      const { tab: chosen, reason } = chooseTab(now, openAlerts, current, w !== null && rainExpected(w));
-      setSeason(current);
-      setTab(chosen);
-      setWhy(
-        reason === 'flood-alert' ? 'Opened on Flood: a flood alert is open'
-          : reason === 'admin' ? `Opened on ${DOMAINS[chosen].tab}: season set to ${SEASON_NAMES[current]}`
-          : reason === 'rain' ? 'Opened on Flood: rain expected in the next 24 h'
-            : `Opened on ${DOMAINS[chosen].tab} for the season`,
-      );
-    });
-  }
-
-  useEffect(() => chooseOpeningTab(), []);
-
-  return (
-    <main className="dashboard">
-      <header className="row between">
-        <div>
-          <h1 className="page-title">Accra live readings</h1>
-          <p className="page-sub">AMA officials · Makola pilot</p>
-        </div>
-        <div className="header-tools">
-          <WeatherCorner weather={weather} />
-          <FlagsPanel />
-          <SdgPanel />
-          <SeasonControl season={season} onSaved={(s) => chooseOpeningTab(s)} />
-          <SkyToggle dark={theme === 'dark'} onToggle={() => setTheme(theme === 'light' ? 'dark' : 'light')} />
-        </div>
-      </header>
-
-      <nav className="tabs" role="tablist" aria-label="Sensor type">
-        {TAB_ORDER.map((domain) => (
-          <button
-            key={domain}
-            type="button"
-            role="tab"
-            aria-selected={tab === domain}
-            onClick={() => {
-              setTab(domain);
-              setWhy('');
-            }}
-          >
-            {DOMAINS[domain].tab}
-          </button>
-        ))}
-      </nav>
-
-      {tab && tab !== 'flood' && (
-        <FloodAlertBanner
-          alerts={floodAlerts}
-          onView={() => {
-            setTab('flood');
-            setWhy('Opened on Flood: a flood alert is open');
-          }}
-        />
-      )}
-
-      {tab ? <DomainPanel key={tab} domain={tab} why={why} /> : <p className="muted">Loading…</p>}
-    </main>
-  );
+function resolveTheme(pref: ThemePref, systemDark: boolean): Theme {
+  if (pref === 'system') return systemDark ? 'dark' : 'light';
+  return pref;
 }
 
-// The sensors as a quiet list, worst first, one line each: place, latest value, level icon, trend arrow.
-// The words for the icon and arrow are in the hover text and read out by screen readers.
-// Clicking a row makes it the bold line in the chart.
-interface Row {
-  id: string;
-  readings: Reading[]; // last hour
-  newest: Reading; // newest reading, however old
-  stale: boolean; // no reading for more than 3 minutes
+function viewFromHash(): NavView | null {
+  const raw = window.location.hash.replace(/^#\/?/, '').trim() as NavView;
+  return VALID_VIEWS.has(raw) ? raw : null;
 }
 
-// Every sensor we know about: reporting ones worst first, then the silent (stale) ones.
-function buildRows(byDevice: Record<string, Reading[]>, lastSeen: Record<string, Reading>, now: number): Row[] {
-  const ids = [...new Set([...Object.keys(lastSeen), ...Object.keys(byDevice)])];
-  const rows: Row[] = [];
-  for (const id of ids) {
-    const readings = byDevice[id] ?? [];
-    const newest = readings[readings.length - 1] ?? lastSeen[id];
-    if (newest) rows.push({ id, readings, newest, stale: isStale(newest, now) });
-  }
-  const byValue = (a: Row, b: Row) => b.newest.value - a.newest.value;
-  return [...rows.filter((r) => !r.stale).sort(byValue), ...rows.filter((r) => r.stale).sort(byValue)];
-}
-
-function SensorList({ info, rows, selected, onSelect, now }: {
-  info: DomainInfo; rows: Row[]; selected: string | null; onSelect: (id: string) => void; now: number;
-}) {
-  if (rows.length === 0) return null;
-  const labels = sensorLabels(info, rows.map((r) => r.id));
-  return (
-    <div className="sensor-box">
-    <p className="list-head" aria-hidden="true"><span>Latest</span><span>{info.unit}</span></p>
-    <p className="legend" aria-hidden="true">
-      <span className="level-normal">{info.levelWords.normal}</span> · <span className="level-watch">{info.levelWords.watch}</span> · <span className="level-danger">{info.levelWords.danger}</span>
-      <span className="legend-trend">↑ worse · → steady · ↓ better</span>
-    </p>
-    <ul className="sensor-list" aria-label={`${info.sensor[1]}, worst first, in ${info.unit}. Pick one to show it in the chart.`}>
-      {rows.map(({ id, readings, newest, stale }) => {
-        const level = levelOf(info, newest.value);
-        const trend = stale ? null : trendOf(info, readings);
-        const words = stale
-          ? `Last reading ${ago(newest.ts, now)} ago: ${newest.value} ${info.unit}. No new data: the sensor or its connection may be down.`
-          : `${newest.value} ${info.unit}, ${info.levelWords[level]}${trend ? `, ${info.trendWords[trend].toLowerCase()}` : ''}`;
-        return (
-          <li key={id}>
-            <button type="button" className={`sensor-row${id === selected ? ' selected' : ''}${stale ? ' stale' : ''}`} aria-pressed={id === selected}
-              onClick={() => onSelect(id)} title={words}>
-              <span className="sensor-name">
-                {labels[id]}
-                {stale && <span className="stale-note">{ago(newest.ts, now)} ago</span>}
-              </span>
-              <span className={`sensor-value level-${stale ? 'stale' : level}`}>{newest.value}</span>
-              <i className={`ico ${stale ? 'i-clock level-stale' : `level-${level} ${level === 'normal' ? 'i-check' : 'i-alert'}`}`} aria-hidden="true" />
-              <span className={`trend tone-${trend ? TREND_TONE[trend] : 'neutral'}`} aria-hidden="true">{trend ? TREND_ARROW[trend] : ''}</span>
-              <span className="sr-only">{words}</span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
-    </div>
-  );
-}
-
-const TREND_ARROW: Record<Trend, string> = { rising: '↑', steady: '→', falling: '↓' };
-
-// The plain-words answer to "is everything OK?". Silent sensors are said out loud, never hidden.
-function Summary({ info, rows, now }: { info: DomainInfo; rows: Row[]; now: number }) {
-  if (rows.length === 0) return null;
-  const fresh = rows.filter((r) => !r.stale);
-  const silent = rows.length - fresh.length;
-  if (fresh.length === 0) {
-    const newest = rows.reduce((a, b) => (Date.parse(b.newest.ts) > Date.parse(a.newest.ts) ? b : a)).newest;
-    return (
-      <p className="headline level-watch">
-        <i className="ico i-clock" aria-hidden="true" />
-        <span>No new readings for {ago(newest.ts, now)}. The values below are the last ones received; the {info.sensor[1]} or their connection may be down.</span>
-      </p>
-    );
-  }
-  const summary = summarise(info, Object.fromEntries(fresh.map((r) => [r.id, [r.newest]])));
-  if (!summary) return null;
-  const silentNote = silent > 0 ? ` ${silent} ${silent === 1 ? `${info.sensor[0]} is` : `${info.sensor[1]} are`} not reporting.` : '';
-  return (
-    <p className={`headline level-${summary.level}`}>
-      <i className={`ico ${summary.level === 'normal' ? 'i-check' : 'i-alert'}`} aria-hidden="true" />
-      <span>{summary.text}{silentNote}</span>
-    </p>
-  );
-}
-
-// Re-render every 30 s so "stale" and "4 min ago" stay true even when no new data arrives.
 function useNow(everyMs = 30000): number {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), everyMs);
-    return () => clearInterval(timer);
+    const t = setInterval(() => setNow(Date.now()), everyMs);
+    return () => clearInterval(t);
   }, [everyMs]);
   return now;
 }
 
-function DomainPanel({ domain, why }: { domain: Domain; why: string }) {
-  const info = DOMAINS[domain];
-  const { byDevice, lastSeen, updatedAt, mode, error } = useLiveReadings(domain);
-  const now = useNow();
-  const rows = buildRows(byDevice, lastSeen, now);
-  const [picked, setPicked] = useState<string | null>(null);
-  // Until someone picks a sensor, show the worst one that has data in the last hour.
-  const selected = picked && byDevice[picked]?.length ? picked : (rows.find((r) => r.readings.length > 0)?.id ?? null);
-  const nothingRecent = rows.length > 0 && rows.every((r) => r.readings.length === 0);
-  const offline = error !== null && mode !== 'push'; // nothing new can reach the page
-
-  return (
-    <section className="glass chart" aria-live="polite">
-      <div className="card-head">
-        <h2 className="card-title">{info.title}</h2>
-        <StatusBadge mode={mode} offline={offline} />
-      </div>
-
-      {error && mode === 'push' && (
-        <div className="alert warn" role="status">
-          <span aria-hidden="true">!</span>
-          <div>
-            <p className="title">Live readings are arriving, but the API is unreachable</p>
-            <p className="when">Readings from before this page opened may be missing. Reason: {error}</p>
-          </div>
-        </div>
-      )}
-
-      {offline && (
-        <div className="alert danger" role="alert">
-          <span aria-hidden="true">!</span>
-          <div>
-            <p className="title">API unreachable, retrying every {POLL_MS / 1000} s</p>
-            <p className="when">
-              {updatedAt ? `Showing data from ${accraTime(updatedAt)} (Accra).` : 'No data loaded yet.'} Reason: {error}
-            </p>
-          </div>
-        </div>
-      )}
-
-      <Summary info={info} rows={rows} now={now} />
-      <div className="panel-body">
-        <SensorList info={info} rows={rows} selected={selected} onSelect={setPicked} now={now} />
-        {nothingRecent ? <StalePlot rows={rows} now={now} /> : <LiveChart info={info} byDevice={byDevice} selected={selected} />}
-      </div>
-
-      <footer className="panel-foot">
-        <span>{[updatedAt && !offline ? `Updated ${accraTime(updatedAt).slice(0, 5)}` : '', why].filter(Boolean).join(' · ')}</span>
-        <details className="how">
-          <summary>How to read</summary>
-          <p>
-            The list shows each {info.sensor[0]}, worst first; click one to show it as the bold line. Grey lines are the
-            other {info.sensor[1]}. Lines are 5-minute averages. ↑ getting worse, ↓ getting better. {info.howToRead}
-          </p>
-        </details>
-      </footer>
-    </section>
+export function App() {
+  const [themePref, setThemePref] = useState<ThemePref>(initialThemePref);
+  const [systemDark, setSystemDark] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+      : false,
   );
-}
+  const [sidebarExpanded, setSidebarExpanded] = useState(false);
+  const [activeView, setActiveView] = useState<NavView>(() => viewFromHash() ?? 'overview');
+  const [selectedLocation, setSelectedLocation] = useState<SelectedLocation>('all');
+  const [season, setSeason] = useState<Season>('auto');
+  const [why, setWhy] = useState('');
+  const [alerts, setAlerts] = useState<AlertBuckets>({ open: [], closed: [] });
+  const [alertsLoading, setAlertsLoading] = useState(false);
+  const [activeLayers, setActiveLayers] = useState<Set<MapLayer>>(
+    () => new Set<MapLayer>(['air_quality', 'flood', 'waste']),
+  );
+  const [reportPins, setReportPins] = useState<MapReportPin[]>([]);
+  const [toast, setToast] = useState<string | null>(null);
 
-// When no sensor has reported for an hour: say so, and when the last reading was, instead of an empty chart.
-function StalePlot({ rows, now }: { rows: Row[]; now: number }) {
-  const newest = rows.reduce((a, b) => (Date.parse(b.newest.ts) > Date.parse(a.newest.ts) ? b : a)).newest;
-  const when = new Date(newest.ts).toLocaleString('en-GB', { timeZone: 'Africa/Accra', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const live = useAllDomainsLive();
+  const weather = useWeather();
+  const now = useNow();
+
+  // Watch OS color scheme when themePref === 'system'
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const theme = resolveTheme(themePref, systemDark);
+
+  // Persist theme on <html>
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem('themePref', themePref);
+      localStorage.setItem('theme', theme);
+    } catch {
+      // ignore
+    }
+  }, [theme, themePref]);
+
+  // Keep URL hash in sync with activeView
+  useEffect(() => {
+    const target = `#/${activeView}`;
+    if (window.location.hash !== target) {
+      window.history.replaceState(null, '', target);
+    }
+  }, [activeView]);
+
+  useEffect(() => {
+    const onHash = () => {
+      const next = viewFromHash();
+      if (next) setActiveView(next);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  const flashToast = useCallback((msg: string) => {
+    setToast(msg);
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2400);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const loadAlerts = useCallback(async () => {
+    setAlertsLoading(true);
+    try {
+      const [openRes, closedRes] = await Promise.allSettled([
+        fetchAlerts('open'),
+        fetchAlerts('closed'),
+      ]);
+      setAlerts((prev) => ({
+        open: openRes.status === 'fulfilled' ? openRes.value : prev.open,
+        closed: closedRes.status === 'fulfilled' ? closedRes.value : prev.closed,
+      }));
+    } finally {
+      setAlertsLoading(false);
+    }
+  }, []);
+
+  // Poll alerts every 30 s (matches api/alerts.py)
+  useEffect(() => {
+    void loadAlerts();
+    const timer = setInterval(() => void loadAlerts(), 30000);
+    return () => clearInterval(timer);
+  }, [loadAlerts]);
+
+  // Seasonal priority note (decision 81) — also updates after admin saves season
+  const evaluateSeasonPriority = useCallback((override?: Season) => {
+    const nowDate = new Date();
+    Promise.allSettled([
+      fetchAlerts('open'),
+      override ? Promise.resolve(override) : fetchSeason(),
+      fetchWeather(),
+    ]).then(([openRes, settingRes, wxRes]) => {
+      const openAlerts: Alert[] = openRes.status === 'fulfilled' ? openRes.value : [];
+      const current: Season = settingRes.status === 'fulfilled' ? settingRes.value : 'auto';
+      const wx = wxRes.status === 'fulfilled' ? wxRes.value : null;
+      const { tab: chosen, reason } = chooseTab(nowDate, openAlerts, current, wx !== null && rainExpected(wx));
+      const effectiveSeason = current === 'auto' ? seasonOfMonth(nowDate.getUTCMonth() + 1) : current;
+      setSeason(current);
+      setWhy(
+        reason === 'flood-alert'
+          ? 'Priority: Flood (open alert)'
+          : reason === 'admin'
+            ? `Season: ${SEASON_NAMES[current]} (${DOMAINS[chosen].tab} priority)`
+            : reason === 'rain'
+              ? 'Rain expected in 24 h · Flood watch'
+              : `${SEASON_NAMES[effectiveSeason]} · ${DOMAINS[chosen].tab} priority`,
+      );
+      if (!override && reason === 'flood-alert' && !viewFromHash()) {
+        setActiveView('flood');
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    evaluateSeasonPriority();
+  }, [evaluateSeasonPriority]);
+
+  // Waste route plan (used by Overview Card 3, Waste page, Sidebar badge, and 3D map route polyline)
+  const wastePlan = useMemo(
+    () => planWasteRoute(live.byDomain.waste, live.lastSeenByDomain.waste),
+    [live.byDomain.waste, live.lastSeenByDomain.waste],
+  );
+
+  // Floating frosted bubbles for Overview (strictly scoped to selectedLocation)
+  const bubbles = useMemo(
+    () => buildOverviewBubbles(live, selectedLocation, weather, now),
+    [live, selectedLocation, weather, now],
+  );
+
+  // Sidebar live red count badges
+  const badges = useMemo(() => {
+    const airFlagged = Object.values(live.lastSeenByDomain.air_quality).filter(
+      (r) => !isStale(r, now) && levelOf(DOMAINS.air_quality, r.value) !== 'normal',
+    ).length;
+    const openFlood = alerts.open.filter((a) => a.domain === 'flood').length;
+    const drainFlagged = Object.values(live.lastSeenByDomain.flood).filter(
+      (r) => !isStale(r, now) && levelOf(DOMAINS.flood, r.value) !== 'normal',
+    ).length;
+    const staleDevices = Object.values(live.lastSeenByDomain).reduce(
+      (sum, bucket) => sum + Object.values(bucket).filter((r) => isStale(r, now)).length,
+      0,
+    );
+    const totalAlerts = alerts.open.length + airFlagged + staleDevices;
+    return {
+      air_quality: airFlagged,
+      flood: Math.max(openFlood, drainFlagged),
+      waste: wastePlan.dueCount,
+      alerts: totalAlerts,
+    };
+  }, [live.lastSeenByDomain, alerts.open, wastePlan.dueCount, now]);
+
+  const openFloodAlerts = useMemo(
+    () => alerts.open.filter((a) => a.domain === 'flood'),
+    [alerts.open],
+  );
+
+  const offline = live.error !== null && live.mode !== 'push';
+  const isMapCentric = activeView === 'overview' || activeView === 'map';
+
+  const handleToggleLayer = useCallback((layer: MapLayer) => {
+    setActiveLayers((prev) => {
+      const next = new Set(prev);
+      if (next.has(layer)) next.delete(layer);
+      else next.add(layer);
+      return next;
+    });
+  }, []);
+
+  const handleFocusLocation = useCallback((loc: AccraPlaceId) => {
+    setSelectedLocation(loc);
+    setActiveView('map');
+    flashToast(`Focused map on ${loc.replace('-', ' ')}`);
+  }, [flashToast]);
+
+  const handleOpenDomain = useCallback((domain: Domain, loc?: AccraPlaceId) => {
+    if (loc) setSelectedLocation(loc);
+    setActiveView(domain === 'air_quality' ? 'air_quality' : domain === 'flood' ? 'flood' : 'waste');
+  }, []);
+
+  const handleShowRouteOnMap = useCallback(() => {
+    setActiveLayers((prev) => new Set([...prev, 'waste', 'route']));
+    setSelectedLocation('all');
+    setActiveView('map');
+    flashToast(
+      wastePlan.stops.length >= 2
+        ? `Showing AMA waste route (${wastePlan.roundTripKm.toFixed(1)} km)`
+        : 'Showing waste bins on 3D map',
+    );
+  }, [flashToast, wastePlan.roundTripKm, wastePlan.stops.length]);
+
+  const handleReportsLoaded = useCallback((pins: MapReportPin[]) => {
+    setReportPins(pins);
+    if (pins.length > 0) {
+      setActiveLayers((prev) => new Set([...prev, 'reports']));
+    }
+  }, []);
+
+  const handleSelectLocation = useCallback((loc: SelectedLocation) => {
+    setSelectedLocation(loc);
+    if (loc === 'all') flashToast('Showing All Accra');
+  }, [flashToast]);
+
+  const handleToggleTheme = useCallback(() => {
+    setThemePref((prev) => {
+      const current = resolveTheme(prev, systemDark);
+      return current === 'light' ? 'dark' : 'light';
+    });
+  }, [systemDark]);
+
   return (
-    <div className="plot empty-plot stale-plot">
-      <i className="ico lg i-clock" aria-hidden="true" />
-      <p><strong>No readings in the last hour.</strong></p>
-      <p>Last reading {when} (Accra), {ago(newest.ts, now)} ago.</p>
+    <div className={`app-shell${sidebarExpanded ? ' sidebar-expanded' : ''}${isMapCentric ? '' : ' editorial-mode'}`}>
+      {/* Full-viewport 3D Ghana / Greater Accra WebGL Canvas (stays mounted across views) */}
+      <div className={`map-stage${isMapCentric ? '' : ' hidden-behind-editorial'}`}>
+        <AccraMap3D
+          theme={theme}
+          selectedLocation={selectedLocation}
+          onSelectLocation={handleSelectLocation}
+          live={live}
+          activeLayers={activeLayers}
+          routeStops={wastePlan.stops}
+          reportPins={reportPins}
+          showControls={isMapCentric}
+          controlsBottomPx={activeView === 'overview' ? 276 : 24}
+        />
+      </div>
+
+      {/* UI Overlay Layer */}
+      <div className="ui-overlay">
+        <Sidebar
+          active={activeView}
+          expanded={sidebarExpanded}
+          onToggleExpand={() => setSidebarExpanded((e) => !e)}
+          onSelect={setActiveView}
+          badges={badges}
+          live={live}
+          now={now}
+        />
+
+        <TopBar
+          sidebarExpanded={sidebarExpanded}
+          activeView={activeView}
+          selectedLocation={selectedLocation}
+          onSelectLocation={handleSelectLocation}
+          onSelectView={setActiveView}
+          weather={weather}
+          season={season}
+          live={live}
+          alertCount={badges.alerts}
+          mode={live.mode}
+          offline={offline}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          activeLayers={activeLayers}
+          onToggleLayer={handleToggleLayer}
+          why={why}
+        />
+
+        {/* Non-disruptive flood alert banner when viewing another page */}
+        {activeView !== 'flood' && openFloodAlerts.length > 0 && (
+          <div className={`floating-banner-wrap${sidebarExpanded ? ' shifted' : ''}`}>
+            <FloodAlertBanner
+              alerts={openFloodAlerts}
+              onView={() => setActiveView('flood')}
+            />
+          </div>
+        )}
+
+        {/* API offline notice on map-centric views */}
+        {isMapCentric && live.error && (
+          <div className={`floating-notice-wrap${sidebarExpanded ? ' shifted' : ''}`}>
+            <div className={`alert ${offline ? 'danger' : 'warn'}`} role={offline ? 'alert' : 'status'}>
+              <span aria-hidden="true">!</span>
+              <div>
+                <p className="title">
+                  {offline ? 'API unreachable — retrying every 5 s' : 'Live readings arriving over wss://, API unreachable'}
+                </p>
+                <p className="when">{live.error}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* OVERVIEW: floating location-reactive metric bubbles + 3 real domain bottom cards */}
+        {activeView === 'overview' && (
+          <>
+            <FloatingBubbles bubbles={bubbles} onOpenView={setActiveView} />
+            <section
+              className={`bottom-cards-section${sidebarExpanded ? ' shifted' : ''}`}
+              aria-label="Live Accra environmental domain cards"
+            >
+              <AirOverviewCard
+                selectedLocation={selectedLocation}
+                live={live}
+                now={now}
+                onOpenAir={() => setActiveView('air_quality')}
+                onSelectLocation={handleSelectLocation}
+              />
+              <FloodOverviewCard
+                selectedLocation={selectedLocation}
+                live={live}
+                alerts={alerts.open}
+                weather={weather}
+                now={now}
+                onOpenFlood={() => setActiveView('flood')}
+                onSelectLocation={handleSelectLocation}
+              />
+              <WasteOverviewCard
+                selectedLocation={selectedLocation}
+                live={live}
+                now={now}
+                onOpenWaste={() => setActiveView('waste')}
+                onSelectLocation={handleSelectLocation}
+              />
+            </section>
+          </>
+        )}
+
+        {/* DETAIL & OPERATIONS WORKSPACES (#3–#10) */}
+        {!isMapCentric && (
+          <main className={`workspace-stage editorial-stage${sidebarExpanded ? ' shifted' : ''}`}>
+            {activeView === 'air_quality' && (
+              <AirQualityPage
+                live={live}
+                now={now}
+                selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
+                weather={weather}
+                onFocusLocation={handleFocusLocation}
+              />
+            )}
+            {activeView === 'flood' && (
+              <FloodPage
+                live={live}
+                alerts={alerts}
+                weather={weather}
+                now={now}
+                selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
+                onFocusLocation={handleFocusLocation}
+              />
+            )}
+            {activeView === 'waste' && (
+              <WastePage
+                live={live}
+                now={now}
+                selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
+                onFocusLocation={handleFocusLocation}
+                onShowRouteOnMap={handleShowRouteOnMap}
+              />
+            )}
+            {activeView === 'alerts' && (
+              <AlertsPage
+                live={live}
+                alerts={alerts}
+                loading={alertsLoading}
+                now={now}
+                selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
+                onRefresh={() => void loadAlerts()}
+                onFocusLocation={handleFocusLocation}
+                onOpenView={setActiveView}
+              />
+            )}
+            {activeView === 'sensors' && (
+              <SensorsPage
+                live={live}
+                now={now}
+                selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
+                onFocusLocation={handleFocusLocation}
+                onOpenDomain={handleOpenDomain}
+              />
+            )}
+            {activeView === 'flags' && (
+              <FlagsPage
+                selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
+                onFocusLocation={handleFocusLocation}
+                onOpenAlerts={() => setActiveView('alerts')}
+              />
+            )}
+            {activeView === 'reports_sdg' && (
+              <ReportsSdgPage
+                live={live}
+                now={now}
+                selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
+                onFocusLocation={handleFocusLocation}
+                onReportsLoaded={handleReportsLoaded}
+              />
+            )}
+            {activeView === 'settings' && (
+              <SettingsPage
+                season={season}
+                onSeasonSaved={(s) => {
+                  evaluateSeasonPriority(s);
+                  flashToast(`Season updated to ${SEASON_NAMES[s]}`);
+                }}
+                themePref={themePref}
+                onChangeThemePref={setThemePref}
+                selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
+                live={live}
+              />
+            )}
+          </main>
+        )}
+      </div>
+
+      {toast && (
+        <div className="toast-box show" role="status" aria-live="polite">
+          {toast}
+        </div>
+      )}
     </div>
   );
-}
-
-// How new readings are reaching the page, in words, so officials know how fresh the chart is.
-function StatusBadge({ mode, offline }: { mode: Mode; offline: boolean }) {
-  if (offline) return <span className="badge danger">Offline</span>;
-  if (mode === 'push') return <span className="badge live" title="Readings appear the moment sensors send them">Live, instant</span>;
-  if (mode === 'polling') return <span className="badge warn" title="The live connection is down; checking the API instead">Live, every {POLL_MS / 1000} s (backup)</span>;
-  return <span className="badge stale">Connecting…</span>;
 }

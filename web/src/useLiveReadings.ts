@@ -7,6 +7,9 @@ import mqtt from 'mqtt';
 import { useEffect, useState } from 'react';
 import { fetchHistory, fetchLatest, type Domain, type Reading } from './api';
 import { mergeReading, mergeReadings, newestOf, parseReading, trimAll, WINDOW_MS, type ByDevice } from './readings';
+import type { AllDomainsLive } from './shell/nav';
+
+const ALL_DOMAINS: Domain[] = ['flood', 'air_quality', 'waste'];
 
 export const POLL_MS = 5000;
 
@@ -97,6 +100,7 @@ export function useLiveReadings(domain: Domain): LiveReadings {
     const client = mqtt.connect(MQTT_URL, {
       username: MQTT_USERNAME,
       password: MQTT_PASSWORD,
+      keepalive: 30,
       reconnectPeriod: POLL_MS, // try the socket again every 5 s
       connectTimeout: 4000,
     });
@@ -132,6 +136,205 @@ export function useLiveReadings(domain: Domain): LiveReadings {
       client.end(true);
     };
   }, [domain]);
+
+  return state;
+}
+
+function emptyByDomain(): Record<Domain, ByDevice> {
+  return { flood: {}, air_quality: {}, waste: {} };
+}
+
+function emptyLastSeenByDomain(): Record<Domain, Record<string, Reading>> {
+  return { flood: {}, air_quality: {}, waste: {} };
+}
+
+function flattenLatest(lastSeenByDomain: Record<Domain, Record<string, Reading>>): Reading[] {
+  return ALL_DOMAINS.flatMap((d) => Object.values(lastSeenByDomain[d]));
+}
+
+// Keeps the last hour of readings for ALL 3 domains on screen over a single MQTT-over-WebSockets connection
+// (`accra/#`), with 5 s API polling fallback and 30 s window trimming.
+export function useAllDomainsLive(): AllDomainsLive {
+  const [state, setState] = useState<AllDomainsLive>(() => ({
+    byDomain: emptyByDomain(),
+    lastSeenByDomain: emptyLastSeenByDomain(),
+    allLatest: [],
+    updatedAt: null,
+    mode: 'connecting',
+    error: null,
+  }));
+
+  useEffect(() => {
+    let cancelled = false;
+    let pollTimer: ReturnType<typeof setInterval> | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+    async function loadFromApi() {
+      try {
+        const now = new Date();
+        const from = new Date(now.getTime() - WINDOW_MS);
+        // Stage 1: fetch latest per domain fast and render immediately (~300 ms).
+        const latestPerDomain = await Promise.all(ALL_DOMAINS.map((domain) => fetchLatest(domain)));
+        if (cancelled) return;
+        const stage1Now = Date.now();
+        setState((s) => {
+          const nextByDomain: Record<Domain, ByDevice> = { ...s.byDomain };
+          const nextLastSeen: Record<Domain, Record<string, Reading>> = { ...s.lastSeenByDomain };
+          ALL_DOMAINS.forEach((domain, idx) => {
+            const latest = latestPerDomain[idx];
+            const devices = latest.map((reading) => reading.device_id);
+            const domainLastSeen = Object.fromEntries(latest.map((reading) => [reading.device_id, reading]));
+            const seed = { ...Object.fromEntries(devices.map((id) => [id, []])), ...s.byDomain[domain] };
+            nextByDomain[domain] = mergeReadings(seed, latest, stage1Now);
+            nextLastSeen[domain] = newestOf(s.lastSeenByDomain[domain], domainLastSeen);
+          });
+          return {
+            ...s,
+            byDomain: nextByDomain,
+            lastSeenByDomain: nextLastSeen,
+            allLatest: flattenLatest(nextLastSeen),
+            updatedAt: now,
+            error: null,
+          };
+        });
+
+        // Stage 2: backfill 1-hour histories in parallel without failing the whole batch on one slow device.
+        const historiesPerDomain = await Promise.all(
+          latestPerDomain.map((latest) =>
+            Promise.allSettled(latest.map((reading) => fetchHistory(reading.device_id, from, now))),
+          ),
+        );
+        if (cancelled) return;
+        const stage2Now = Date.now();
+        setState((s) => {
+          const nextByDomain: Record<Domain, ByDevice> = { ...s.byDomain };
+          ALL_DOMAINS.forEach((domain, idx) => {
+            const settled = historiesPerDomain[idx];
+            const rows: Reading[] = [];
+            for (const r of settled) {
+              if (r.status === 'fulfilled') rows.push(...r.value);
+            }
+            if (rows.length > 0) {
+              nextByDomain[domain] = mergeReadings(s.byDomain[domain], rows, stage2Now);
+            }
+          });
+          return {
+            ...s,
+            byDomain: nextByDomain,
+            updatedAt: new Date(),
+            error: null,
+          };
+        });
+      } catch (err) {
+        if (cancelled) return;
+        const message = err instanceof Error ? err.message : String(err);
+        setState((s) => ({ ...s, error: message }));
+        if (!pollTimer && !cancelled) {
+          if (retryTimer) clearTimeout(retryTimer);
+          retryTimer = setTimeout(loadFromApi, POLL_MS);
+        }
+      }
+    }
+
+    const trimTimer = setInterval(() => {
+      const nowMs = Date.now();
+      setState((s) => {
+        let changed = false;
+        const nextByDomain: Record<Domain, ByDevice> = { ...s.byDomain };
+        for (const domain of ALL_DOMAINS) {
+          const trimmed = trimAll(s.byDomain[domain], nowMs);
+          if (trimmed !== s.byDomain[domain]) {
+            nextByDomain[domain] = trimmed;
+            changed = true;
+          }
+        }
+        return changed ? { ...s, byDomain: nextByDomain } : s;
+      });
+    }, 30000);
+
+    function startPolling() {
+      if (pollTimer) return;
+      if (retryTimer) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+      setState((s) => ({ ...s, mode: 'polling' }));
+      pollTimer = setInterval(loadFromApi, POLL_MS);
+    }
+
+    function stopPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = null;
+    }
+
+    loadFromApi();
+
+    if (!MQTT_URL || !MQTT_PASSWORD) {
+      startPolling();
+      return () => {
+        cancelled = true;
+        stopPolling();
+        clearInterval(trimTimer);
+        if (retryTimer) clearTimeout(retryTimer);
+      };
+    }
+
+    const client = mqtt.connect(MQTT_URL, {
+      username: MQTT_USERNAME,
+      password: MQTT_PASSWORD,
+      keepalive: 30,
+      reconnectPeriod: POLL_MS,
+      connectTimeout: 4000,
+    });
+
+    client.on('connect', () => {
+      client.subscribe('accra/#', { qos: 1 });
+      stopPolling();
+      setState((s) => ({ ...s, mode: 'push' }));
+      loadFromApi();
+    });
+
+    client.on('message', (_topic, payload) => {
+      if (cancelled) return;
+      const text = payload.toString();
+      let reading: Reading | null = null;
+      for (const domain of ALL_DOMAINS) {
+        reading = parseReading(text, domain);
+        if (reading) break;
+      }
+      if (!reading) return;
+      const domain = reading.domain;
+      const incoming = reading;
+      setState((s) => {
+        const nextLastSeen: Record<Domain, Record<string, Reading>> = {
+          ...s.lastSeenByDomain,
+          [domain]: newestOf(s.lastSeenByDomain[domain], { [incoming.device_id]: incoming }),
+        };
+        return {
+          ...s,
+          byDomain: {
+            ...s.byDomain,
+            [domain]: mergeReading(s.byDomain[domain], incoming, Date.now()),
+          },
+          lastSeenByDomain: nextLastSeen,
+          allLatest: flattenLatest(nextLastSeen),
+          updatedAt: new Date(),
+        };
+      });
+    });
+
+    client.on('close', startPolling);
+    client.on('offline', startPolling);
+    client.on('error', startPolling);
+
+    return () => {
+      cancelled = true;
+      stopPolling();
+      clearInterval(trimTimer);
+      if (retryTimer) clearTimeout(retryTimer);
+      client.end(true);
+    };
+  }, []);
 
   return state;
 }

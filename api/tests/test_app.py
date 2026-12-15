@@ -126,6 +126,9 @@ class FlagTest(unittest.TestCase):
     def test_only_officials_read_flags(self):
         self.assertIn("/alert-flags", ADMIN_GET)
 
+    def test_only_officials_read_reports(self):
+        self.assertIn("/reports", ADMIN_GET)
+
 
 if __name__ == "__main__":
     unittest.main()
