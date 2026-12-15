@@ -2,9 +2,9 @@
 issue: 47
 title: Architecture diagram redrawn from the code and the running servers
 date: 2026-12-15
-pr: "(this PR)"
+pr: "#143"
 in_charge: Eugene Sewor
-reviewed_by: (whoever approves this PR)
+reviewed_by: Joseph (approved #143, 15 Dec)
 ---
 
 ## What changed
@@ -29,7 +29,7 @@ Eugene asked where MQTT comes from and how data is sent: the previous diagram di
 - **Tool:** Claude Code
 - **What it did:** read the code above and the live servers, rewrote the generator, rendered with draw.io and fixed overlaps until no line crosses a label or another line.
 - **Prompts / session summary:** Eugene doubted the diagram was complete and asked for MQTT and the data path to be shown, cleanly, even if the diagram gets big.
-- **What the person checked or changed:** (Eugene fills in)
+- **What the person checked or changed:** not filled in by Eugene before merge. Joseph's approval on #143 lists what was checked.
 
 ## Decisions made
 - None.

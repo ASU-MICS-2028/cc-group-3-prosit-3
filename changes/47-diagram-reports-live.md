@@ -2,9 +2,9 @@
 issue: 47
 title: Data-flow diagram shows GET /reports as live
 date: 2026-12-15
-pr: "(this PR)"
+pr: "#147"
 in_charge: Eugene Sewor
-reviewed_by: (whoever approves this PR)
+reviewed_by: Joseph (approved #147, 15 Dec)
 ---
 
 ## What changed
@@ -22,4 +22,4 @@ The new API image went live on 15 Dec. `GET /reports` now returns 401 without th
 - **Tool:** Claude Code
 - **What it did:** edited the two labels, regenerated the diagram and the PNG, and checked the export by eye.
 - **Prompts / session summary:** Joseph pointed out the stale "not yet deployed" text, and Eugene asked for it to be fixed.
-- **What the person checked or changed:** (Eugene fills in)
+- **What the person checked or changed:** not filled in by Eugene before merge. Joseph's approval on #147 lists what was checked.
