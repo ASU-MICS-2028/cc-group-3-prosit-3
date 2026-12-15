@@ -226,7 +226,6 @@ export function Sidebar({
             </span>
             <span className="brand-text">
               <strong>SmartCity Accra</strong>
-              <small>AMA Digital Twin</small>
             </span>
           </button>
 

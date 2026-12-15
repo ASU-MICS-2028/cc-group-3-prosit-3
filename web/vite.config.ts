@@ -9,7 +9,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          three: ['three'],
+          maplibre: ['maplibre-gl'],
           recharts: ['recharts'],
           mqtt: ['mqtt'],
         },

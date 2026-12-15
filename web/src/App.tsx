@@ -1,7 +1,7 @@
 // SmartCity Accra — 3D AMA Digital Twin & Live Operations Dashboard.
 // Full-viewport Three.js Ghana/Accra map + dual-mode collapsible sidebar + location-reactive
 // 3-domain Overview cards + 8 editorial detail & operations views.
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   fetchAlerts,
   fetchSeason,
@@ -85,10 +85,12 @@ export function App() {
   const [alerts, setAlerts] = useState<AlertBuckets>({ open: [], closed: [] });
   const [alertsLoading, setAlertsLoading] = useState(false);
   const [activeLayers, setActiveLayers] = useState<Set<MapLayer>>(
-    () => new Set<MapLayer>(['air_quality', 'flood', 'waste']),
+    () => new Set<MapLayer>(['air_quality', 'flood', 'waste', 'buildings', 'districts']),
   );
   const [reportPins, setReportPins] = useState<MapReportPin[]>([]);
+  const [acknowledgedIds, setAcknowledgedIds] = useState<Set<string>>(() => new Set());
   const [toast, setToast] = useState<string | null>(null);
+  const workspaceRef = useRef<HTMLElement>(null);
 
   const live = useAllDomainsLive();
   const weather = useWeather();
@@ -116,12 +118,13 @@ export function App() {
     }
   }, [theme, themePref]);
 
-  // Keep URL hash in sync with activeView
+  // Keep URL hash in sync with activeView & reset detail workspace scroll to top on view switch
   useEffect(() => {
     const target = `#/${activeView}`;
     if (window.location.hash !== target) {
       window.history.replaceState(null, '', target);
     }
+    workspaceRef.current?.scrollTo({ top: 0 });
   }, [activeView]);
 
   useEffect(() => {
@@ -211,27 +214,80 @@ export function App() {
     [live, selectedLocation, weather, now],
   );
 
-  // Sidebar live red count badges
+  const handleToggleAcknowledge = useCallback(
+    (id: string) => {
+      setAcknowledgedIds((prev) => {
+        const next = new Set(prev);
+        if (next.has(id)) {
+          next.delete(id);
+          flashToast('Alert restored to active queue');
+        } else {
+          next.add(id);
+          flashToast('Alert acknowledged');
+        }
+        return next;
+      });
+    },
+    [flashToast],
+  );
+
+  const handleAcknowledgeMany = useCallback(
+    (ids: string[]) => {
+      if (ids.length === 0) return;
+      setAcknowledgedIds((prev) => {
+        const next = new Set(prev);
+        for (const id of ids) next.add(id);
+        return next;
+      });
+      flashToast(`Acknowledged ${ids.length} ${ids.length === 1 ? 'alert' : 'alerts'}`);
+    },
+    [flashToast],
+  );
+
+  // Sidebar live red count badges (automatically cleared as items are acknowledged on any page)
   const badges = useMemo(() => {
-    const airFlagged = Object.values(live.lastSeenByDomain.air_quality).filter(
-      (r) => !isStale(r, now) && levelOf(DOMAINS.air_quality, r.value) !== 'normal',
-    ).length;
-    const openFlood = alerts.open.filter((a) => a.domain === 'flood').length;
-    const drainFlagged = Object.values(live.lastSeenByDomain.flood).filter(
-      (r) => !isStale(r, now) && levelOf(DOMAINS.flood, r.value) !== 'normal',
-    ).length;
-    const staleDevices = Object.values(live.lastSeenByDomain).reduce(
-      (sum, bucket) => sum + Object.values(bucket).filter((r) => isStale(r, now)).length,
-      0,
+    const airIds = Object.values(live.lastSeenByDomain.air_quality)
+      .filter((r) => !isStale(r, now) && levelOf(DOMAINS.air_quality, r.value) !== 'normal')
+      .map((r) => `live:air_quality:${r.device_id}`)
+      .filter((id) => !acknowledgedIds.has(id));
+
+    const openFloodApiIds = alerts.open
+      .filter((a) => a.domain === 'flood')
+      .map((a) => `api:${a.id}`)
+      .filter((id) => !acknowledgedIds.has(id));
+    const drainIds = Object.values(live.lastSeenByDomain.flood)
+      .filter((r) => !isStale(r, now) && levelOf(DOMAINS.flood, r.value) !== 'normal')
+      .map((r) => `live:flood:${r.device_id}`)
+      .filter((id) => !acknowledgedIds.has(id));
+
+    const wasteDueIds = wastePlan.predictions
+      .filter((p) => p.due)
+      .map((p) => `live:waste:${p.deviceId}`)
+      .filter((id) => !acknowledgedIds.has(id));
+
+    const staleIds = (['air_quality', 'flood', 'waste'] as Domain[]).flatMap((domain) =>
+      Object.values(live.lastSeenByDomain[domain])
+        .filter((r) => isStale(r, now))
+        .map((r) => `stale:${domain}:${r.device_id}`)
+        .filter((id) => !acknowledgedIds.has(id)),
     );
-    const totalAlerts = alerts.open.length + airFlagged + staleDevices;
+
+    const openOtherApiIds = alerts.open
+      .filter((a) => a.domain !== 'flood')
+      .map((a) => `api:${a.id}`)
+      .filter((id) => !acknowledgedIds.has(id));
+
+    const floodCount = Math.max(openFloodApiIds.length, drainIds.length);
+    const totalAlerts =
+      openFloodApiIds.length + openOtherApiIds.length + airIds.length + drainIds.length + wasteDueIds.length + staleIds.length;
+
     return {
-      air_quality: airFlagged,
-      flood: Math.max(openFlood, drainFlagged),
-      waste: wastePlan.dueCount,
+      air_quality: airIds.length,
+      flood: floodCount,
+      waste: wasteDueIds.length,
       alerts: totalAlerts,
     };
-  }, [live.lastSeenByDomain, alerts.open, wastePlan.dueCount, now]);
+  }, [live.lastSeenByDomain, alerts.open, wastePlan.predictions, acknowledgedIds, now]);
 
   const openFloodAlerts = useMemo(
     () => alerts.open.filter((a) => a.domain === 'flood'),
@@ -364,10 +420,14 @@ export function App() {
           </div>
         )}
 
-        {/* OVERVIEW: floating location-reactive metric bubbles + 3 real domain bottom cards */}
+        {/* OVERVIEW: compact docked KPI ribbon + 3 real domain bottom cards */}
         {activeView === 'overview' && (
           <>
-            <FloatingBubbles bubbles={bubbles} onOpenView={setActiveView} />
+            <FloatingBubbles
+              bubbles={bubbles}
+              sidebarExpanded={sidebarExpanded}
+              onOpenView={setActiveView}
+            />
             <section
               className={`bottom-cards-section${sidebarExpanded ? ' shifted' : ''}`}
               aria-label="Live Accra environmental domain cards"
@@ -401,7 +461,10 @@ export function App() {
 
         {/* DETAIL & OPERATIONS WORKSPACES (#3–#10) */}
         {!isMapCentric && (
-          <main className={`workspace-stage editorial-stage${sidebarExpanded ? ' shifted' : ''}`}>
+          <main ref={workspaceRef} className={`workspace-stage editorial-stage${sidebarExpanded ? ' shifted' : ''}`}>
+            <div className="ghana-silhouette-bg" aria-hidden="true">
+              <img src="/ghana-silhouette.png" alt="" />
+            </div>
             {activeView === 'air_quality' && (
               <AirQualityPage
                 live={live}
@@ -410,6 +473,9 @@ export function App() {
                 onSelectLocation={handleSelectLocation}
                 weather={weather}
                 onFocusLocation={handleFocusLocation}
+                acknowledgedIds={acknowledgedIds}
+                onToggleAcknowledge={handleToggleAcknowledge}
+                onAcknowledgeMany={handleAcknowledgeMany}
               />
             )}
             {activeView === 'flood' && (
@@ -421,6 +487,9 @@ export function App() {
                 selectedLocation={selectedLocation}
                 onSelectLocation={handleSelectLocation}
                 onFocusLocation={handleFocusLocation}
+                acknowledgedIds={acknowledgedIds}
+                onToggleAcknowledge={handleToggleAcknowledge}
+                onAcknowledgeMany={handleAcknowledgeMany}
               />
             )}
             {activeView === 'waste' && (
@@ -431,6 +500,9 @@ export function App() {
                 onSelectLocation={handleSelectLocation}
                 onFocusLocation={handleFocusLocation}
                 onShowRouteOnMap={handleShowRouteOnMap}
+                acknowledgedIds={acknowledgedIds}
+                onToggleAcknowledge={handleToggleAcknowledge}
+                onAcknowledgeMany={handleAcknowledgeMany}
               />
             )}
             {activeView === 'alerts' && (
@@ -444,6 +516,8 @@ export function App() {
                 onRefresh={() => void loadAlerts()}
                 onFocusLocation={handleFocusLocation}
                 onOpenView={setActiveView}
+                acknowledgedIds={acknowledgedIds}
+                onToggleAcknowledge={handleToggleAcknowledge}
               />
             )}
             {activeView === 'sensors' && (

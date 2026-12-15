@@ -30,12 +30,12 @@ import {
 import { ago, isStale, smooth } from '../readings';
 import type { AlertBuckets, AllDomainsLive } from '../shell/nav';
 import { rainExpected, whenLabel, type Weather } from '../weather';
+import { AccraMiniMap, type MiniMapPin } from '../map/AccraMiniMap';
 import {
   TIMEFRAMES,
   accraClockShort,
   accraDateShort,
   downloadJson,
-  placeSvgPos,
   timeframeWindow,
   type Timeframe,
 } from './pageHelpers';
@@ -48,6 +48,9 @@ export interface FloodPageProps {
   selectedLocation: SelectedLocation;
   onSelectLocation: (loc: SelectedLocation) => void;
   onFocusLocation: (loc: AccraPlaceId) => void;
+  acknowledgedIds: Set<string>;
+  onToggleAcknowledge: (id: string) => void;
+  onAcknowledgeMany: (ids: string[]) => void;
 }
 
 interface SensorRow {
@@ -190,6 +193,9 @@ export function FloodPage({
   selectedLocation,
   onSelectLocation,
   onFocusLocation,
+  acknowledgedIds,
+  onToggleAcknowledge,
+  onAcknowledgeMany,
 }: FloodPageProps) {
   const info = DOMAINS.flood;
   const byDevice = live.byDomain.flood;
@@ -394,48 +400,44 @@ export function FloodPage({
     ? Math.max(2, Math.min(98, (focusedRow.newest.value / SCALE_MAX_CM) * 100))
     : 0;
 
-  // SVG Map positions for Accra neighbourhoods & Odaw channel
-  const mapCoords = useMemo(() => {
-    const pos: Record<AccraPlaceId, { x: number; y: number }> = {
-      makola: placeSvgPos('makola'),
-      jamestown: placeSvgPos('jamestown'),
-      nima: placeSvgPos('nima'),
-      'asylum-down': placeSvgPos('asylum-down'),
-      'east-legon': placeSvgPos('east-legon'),
-      madina: placeSvgPos('madina'),
-    };
-    return pos;
-  }, []);
-
-  // Build map drain markers from real sensors (fallback to canonical Nima & Asylum Down placeholders if loading)
-  const mapDrainNodes = useMemo(() => {
+  // Real MapLibre drain markers along the Odaw River & Nima Creek corridor
+  const odawPins = useMemo<MiniMapPin[]>(() => {
     if (rows.length > 0) {
       return rows
         .map((r) => {
           const pid = placeIdOf(r.id);
           if (!pid) return null;
+          const p = ACCRA_PLACES[pid];
           return {
             id: r.id,
+            label: labels[r.id] ?? placeOf(r.id),
+            valueText: r.stale ? 'Offline' : `${r.newest.value.toFixed(1)} cm`,
+            lat: p.lat,
+            lon: p.lon,
+            color: drainColor(r.newest.value, r.stale),
+            shape: 'drop' as const,
+            selected: r.id === focusedId,
             placeId: pid,
-            name: labels[r.id] ?? placeOf(r.id),
-            pos: mapCoords[pid],
-            value: r.newest.value,
-            stale: r.stale,
+            title: `${labels[r.id] ?? placeOf(r.id)}: ${r.stale ? 'Offline' : `${r.newest.value.toFixed(1)} cm`}`,
           };
         })
         .filter((x): x is NonNullable<typeof x> => x !== null);
     }
     return (['asylum-down', 'nima'] as AccraPlaceId[]).map((pid) => ({
       id: `fl-${pid}-001`,
+      label: ACCRA_PLACES[pid].name,
+      valueText: 'Loading',
+      lat: ACCRA_PLACES[pid].lat,
+      lon: ACCRA_PLACES[pid].lon,
+      color: '#9ca3af',
+      shape: 'drop' as const,
+      selected: false,
       placeId: pid,
-      name: ACCRA_PLACES[pid].name,
-      pos: mapCoords[pid],
-      value: null as number | null,
-      stale: true,
     }));
-  }, [rows, labels, mapCoords]);
+  }, [rows, labels, focusedId]);
 
-  const contextPlaces: AccraPlaceId[] = ['madina', 'east-legon', 'makola', 'jamestown'];
+  const odawCorridorColor =
+    warningCount > 0 ? '#dc2626' : watchCount > 0 ? '#d97706' : '#0284c7';
 
   function handleExport() {
     downloadJson('smartcity-flood-drains.json', {
@@ -955,8 +957,24 @@ export function FloodPage({
             </p>
           </div>
 
-          {/* Action button */}
-          <div style={{ marginTop: 'auto' }}>
+          {/* Action buttons */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 'auto' }}>
+            {focusedRow && (focusedRow.stale || levelOf(info, focusedRow.newest.value) !== 'normal') && (() => {
+              const ackKey = focusedRow.stale
+                ? `stale:flood:${focusedRow.id}`
+                : `live:flood:${focusedRow.id}`;
+              const isAcked = acknowledgedIds.has(ackKey);
+              return (
+                <button
+                  type="button"
+                  className={isAcked ? 'ed-btn-outline' : 'ed-btn-dark'}
+                  style={{ width: '100%', justifyContent: 'center' }}
+                  onClick={() => onToggleAcknowledge(ackKey)}
+                >
+                  {isAcked ? 'Acknowledged ✓ (restore)' : 'Acknowledge drain alert'}
+                </button>
+              );
+            })()}
             <button
               type="button"
               className="ed-btn-dark"
@@ -982,7 +1000,26 @@ export function FloodPage({
                 Automated 60 cm warnings &amp; rapid-rise anomalies (Accra GMT)
               </p>
             </div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              {(() => {
+                const unackedFloodIds = [
+                  ...openFloodAlerts.map((a) => `api:${a.id}`),
+                  ...rows
+                    .filter((r) => !r.stale && levelOf(info, r.newest.value) !== 'normal')
+                    .map((r) => `live:flood:${r.id}`),
+                ].filter((id) => !acknowledgedIds.has(id));
+                if (unackedFloodIds.length === 0) return null;
+                return (
+                  <button
+                    type="button"
+                    className="ed-btn-outline"
+                    style={{ height: 28, padding: '0 10px', fontSize: '0.72rem' }}
+                    onClick={() => onAcknowledgeMany(unackedFloodIds)}
+                  >
+                    Acknowledge ({unackedFloodIds.length})
+                  </button>
+                );
+              })()}
               <span className={`ed-pill ${openFloodAlerts.length > 0 ? 'ed-pill-danger' : 'ed-pill-ok'}`}>
                 {openFloodAlerts.length} open
               </span>
@@ -1078,215 +1115,17 @@ export function FloodPage({
             </button>
           </div>
 
-          <div
-            style={{
-              borderRadius: 12,
-              overflow: 'hidden',
-              border: '1px solid color-mix(in srgb, var(--border) 35%, transparent)',
-              background: 'color-mix(in srgb, var(--bg) 60%, var(--surface))',
-            }}
-          >
-            <svg
-              viewBox="0 0 840 240"
-              role="img"
-              aria-label="Schematic map of the Odaw drainage corridor in Accra with live Nima and Asylum Down gauge levels"
-              style={{ width: '100%', height: 'auto', display: 'block' }}
-            >
-              {/* Soft land canvas */}
-              <rect x="0" y="0" width="840" height="240" fill="#f7f5f0" />
-
-              {/* Subtle map grid */}
-              {[60, 120, 180].map((y) => (
-                <line key={`hy-${y}`} x1="0" y1={y} x2="840" y2={y} stroke="#e5e1d8" strokeWidth="1" strokeDasharray="3 4" />
-              ))}
-              {[140, 280, 420, 560, 700].map((x) => (
-                <line key={`vx-${x}`} x1={x} y1="0" x2={x} y2="240" stroke="#e5e1d8" strokeWidth="1" strokeDasharray="3 4" />
-              ))}
-
-              {/* Gulf of Guinea coastline along south / southeast */}
-              <path
-                d="M 0 214 Q 140 222 250 212 T 520 198 T 840 176 L 840 240 L 0 240 Z"
-                fill="#dbeafe"
-                stroke="#93c5fd"
-                strokeWidth="1.5"
-              />
-              <text
-                x="635"
-                y="222"
-                fill="#3b82f6"
-                fontSize="10"
-                fontWeight="700"
-                letterSpacing="1.6"
-                opacity="0.78"
-              >
-                GULF OF GUINEA
-              </text>
-
-              {/* Korle Lagoon basin near Asylum Down / Jamestown outfall */}
-              <ellipse
-                cx={mapCoords.jamestown.x - 10}
-                cy={mapCoords.jamestown.y - 6}
-                rx="28"
-                ry="12"
-                fill="#bfdbfe"
-                stroke="#60a5fa"
-                strokeWidth="1.2"
-              />
-              <text
-                x={mapCoords.jamestown.x - 76}
-                y={mapCoords.jamestown.y - 2}
-                fill="#2563eb"
-                fontSize="9.5"
-                fontWeight="600"
-                opacity="0.85"
-              >
-                Korle Lagoon
-              </text>
-
-              {/* Odaw main channel flowing from Madina valley -> Circle/Asylum Down -> Korle Lagoon */}
-              <path
-                d={`M ${mapCoords.madina.x - 45} 14 C ${mapCoords.madina.x - 85} 62, ${mapCoords['asylum-down'].x + 24} 95, ${mapCoords['asylum-down'].x} ${mapCoords['asylum-down'].y} S ${mapCoords.jamestown.x - 4} ${mapCoords.jamestown.y - 14}, ${mapCoords.jamestown.x - 10} ${mapCoords.jamestown.y + 4}`}
-                fill="none"
-                stroke="#38bdf8"
-                strokeWidth="5"
-                strokeLinecap="round"
-                opacity="0.55"
-              />
-              <path
-                d={`M ${mapCoords.madina.x - 45} 14 C ${mapCoords.madina.x - 85} 62, ${mapCoords['asylum-down'].x + 24} 95, ${mapCoords['asylum-down'].x} ${mapCoords['asylum-down'].y} S ${mapCoords.jamestown.x - 4} ${mapCoords.jamestown.y - 14}, ${mapCoords.jamestown.x - 10} ${mapCoords.jamestown.y + 4}`}
-                fill="none"
-                stroke="#0284c7"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-
-              {/* Nima Creek tributary feeding into Odaw main channel near Asylum Down */}
-              <path
-                d={`M ${mapCoords.nima.x + 58} ${mapCoords.nima.y - 18} Q ${mapCoords.nima.x + 22} ${mapCoords.nima.y - 4}, ${mapCoords.nima.x} ${mapCoords.nima.y} T ${mapCoords['asylum-down'].x} ${mapCoords['asylum-down'].y}`}
-                fill="none"
-                stroke="#38bdf8"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                opacity="0.55"
-              />
-              <path
-                d={`M ${mapCoords.nima.x + 58} ${mapCoords.nima.y - 18} Q ${mapCoords.nima.x + 22} ${mapCoords.nima.y - 4}, ${mapCoords.nima.x} ${mapCoords.nima.y} T ${mapCoords['asylum-down'].x} ${mapCoords['asylum-down'].y}`}
-                fill="none"
-                stroke="#0284c7"
-                strokeWidth="1.5"
-                strokeDasharray="4 3"
-                strokeLinecap="round"
-              />
-
-              <text
-                x={mapCoords['asylum-down'].x - 82}
-                y={mapCoords['asylum-down'].y - 34}
-                fill="#0369a1"
-                fontSize="10"
-                fontWeight="700"
-              >
-                Odaw River
-              </text>
-
-              {/* Context neighbourhood landmarks */}
-              {contextPlaces.map((pid) => {
-                const pt = mapCoords[pid];
-                const labelOffsetY = pid === 'jamestown' ? 16 : -10;
-                return (
-                  <g key={pid}>
-                    <circle cx={pt.x} cy={pt.y} r="3.5" fill="#9ca3af" stroke="#ffffff" strokeWidth="1.5" />
-                    <text
-                      x={pt.x + 8}
-                      y={pt.y + labelOffsetY / 2 + 4}
-                      fill="#6b7280"
-                      fontSize="10.5"
-                      fontWeight="500"
-                    >
-                      {ACCRA_PLACES[pid].name}
-                    </text>
-                  </g>
-                );
-              })}
-
-              {/* Interactive live drain gauge markers */}
-              {mapDrainNodes.map((node) => {
-                const isSelected = node.id === focusedId;
-                const fill = node.value !== null ? drainColor(node.value, node.stale) : '#9ca3af';
-                const badgeText = node.value !== null && !node.stale ? `${node.value.toFixed(1)} cm` : 'Offline';
-                const placeLeft = node.placeId === 'asylum-down';
-                const badgeW = placeLeft ? 156 : 134;
-                const badgeX = placeLeft ? node.pos.x - badgeW - 14 : node.pos.x + 14;
-                const badgeY = node.pos.y - 13;
-
-                return (
-                  <g
-                    key={node.id}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`${node.name} drain gauge: ${badgeText}`}
-                    style={{ cursor: 'pointer' }}
-                    onClick={() => setPicked(node.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setPicked(node.id);
-                      }
-                    }}
-                  >
-                    {isSelected && (
-                      <circle
-                        cx={node.pos.x}
-                        cy={node.pos.y}
-                        r="16"
-                        fill={fill}
-                        fillOpacity="0.18"
-                        stroke={fill}
-                        strokeWidth="1.5"
-                      />
-                    )}
-                    <circle
-                      cx={node.pos.x}
-                      cy={node.pos.y}
-                      r="8"
-                      fill={fill}
-                      stroke="#ffffff"
-                      strokeWidth="2.5"
-                    />
-
-                    {/* Crisp live reading pill */}
-                    <rect
-                      x={badgeX}
-                      y={badgeY}
-                      width={badgeW}
-                      height="26"
-                      rx="13"
-                      fill={isSelected ? '#18181b' : '#ffffff'}
-                      stroke={isSelected ? '#18181b' : '#d6d3cb'}
-                      strokeWidth="1"
-                    />
-                    <text
-                      x={badgeX + 10}
-                      y={badgeY + 16.5}
-                      fill={isSelected ? '#ffffff' : '#1f2937'}
-                      fontSize="11"
-                      fontWeight="700"
-                    >
-                      {node.name}
-                    </text>
-                    <text
-                      x={badgeX + badgeW - 10}
-                      y={badgeY + 16.5}
-                      textAnchor="end"
-                      fill={isSelected ? '#93c5fd' : fill}
-                      fontSize="11"
-                      fontWeight="700"
-                    >
-                      {badgeText}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
+          <div style={{ flex: 1, minHeight: 380, marginTop: 10, display: 'flex', flexDirection: 'column' }}>
+            <AccraMiniMap
+              center={[-0.205, 5.568]}
+              zoom={12.3}
+              height={390}
+              pins={odawPins}
+              drainColor={odawCorridorColor}
+              showOdaw
+              onPinClick={(pin) => setPicked(pin.id)}
+              ariaLabel="Real geographic map of the Odaw drainage corridor in Accra with live Nima and Asylum Down gauge levels"
+            />
           </div>
 
           {/* Map legend */}

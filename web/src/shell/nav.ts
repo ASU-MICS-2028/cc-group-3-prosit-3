@@ -43,7 +43,14 @@ export interface AllDomainsLive {
   error: string | null;
 }
 
-export type MapLayer = 'air_quality' | 'flood' | 'waste' | 'route' | 'reports';
+export type MapLayer =
+  | 'air_quality'
+  | 'flood'
+  | 'waste'
+  | 'route'
+  | 'districts'
+  | 'buildings'
+  | 'reports';
 
 export interface MapReportPin {
   id: string;

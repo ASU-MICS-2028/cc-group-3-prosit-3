@@ -31,6 +31,8 @@ export interface AlertsPageProps {
   onRefresh: () => void;
   onFocusLocation: (loc: AccraPlaceId) => void;
   onOpenView: (v: NavView) => void;
+  acknowledgedIds: Set<string>;
+  onToggleAcknowledge: (id: string) => void;
 }
 
 type Severity = 'critical' | 'warning' | 'watch';
@@ -662,10 +664,12 @@ export function AlertsPage({
   onRefresh,
   onFocusLocation,
   onOpenView,
+  acknowledgedIds,
+  onToggleAcknowledge,
 }: AlertsPageProps) {
   const [timeframe, setTimeframe] = useState<Timeframe>('live');
   const [tab, setTab] = useState<QueueTab>('open');
-  const [ackedIds, setAckedIds] = useState<Set<string>>(() => new Set());
+  const ackedIds = acknowledgedIds;
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const { allOpenItems, resolvedItems } = useMemo(() => {
@@ -723,12 +727,7 @@ export function AlertsPage({
   }, [selectedId, displayedRows, allItemsById, allOpenItems]);
 
   function toggleAcknowledge(id: string) {
-    setAckedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    onToggleAcknowledge(id);
     setSelectedId(id);
   }
 

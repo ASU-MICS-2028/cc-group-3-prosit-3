@@ -40,12 +40,14 @@ export interface TopBarProps {
   why?: string;
 }
 
-const LAYER_LABELS: { id: MapLayer; label: string }[] = [
-  { id: 'air_quality', label: 'Air' },
-  { id: 'flood', label: 'Flood' },
-  { id: 'waste', label: 'Bins' },
-  { id: 'route', label: 'Waste route' },
-  { id: 'reports', label: 'Reports' },
+const LAYER_LABELS: { id: MapLayer; label: string; dot: string }[] = [
+  { id: 'air_quality', label: 'Air PM2.5', dot: '#ef4444' },
+  { id: 'flood', label: 'Drains', dot: '#0ea5e9' },
+  { id: 'waste', label: 'Bins', dot: '#22c55e' },
+  { id: 'route', label: 'Route', dot: '#0d9488' },
+  { id: 'districts', label: 'Districts', dot: '#8b5cf6' },
+  { id: 'buildings', label: '3D', dot: '#64748b' },
+  { id: 'reports', label: 'Reports', dot: '#e11d48' },
 ];
 
 interface SearchEntry {
@@ -399,25 +401,29 @@ export function TopBar({
           )}
         </div>
 
-        {/* Map layer toggles on Live Map view */}
-        {activeView === 'map' && (
+        {/* Interactive Map Layer Toggles on BOTH Overview and Live Map */}
+        {(activeView === 'overview' || activeView === 'map') && (
           <div className="glass-pill layer-pills" role="group" aria-label="3D map layers">
-            {LAYER_LABELS.map((l) => (
-              <button
-                key={l.id}
-                type="button"
-                className={`layer-chip${activeLayers.has(l.id) ? ' active' : ''}`}
-                aria-pressed={activeLayers.has(l.id)}
-                onClick={() => onToggleLayer(l.id)}
-              >
-                {l.label}
-              </button>
-            ))}
+            {LAYER_LABELS.map((l) => {
+              const on = activeLayers.has(l.id);
+              return (
+                <button
+                  key={l.id}
+                  type="button"
+                  className={`layer-chip${on ? ' active' : ''}`}
+                  aria-pressed={on}
+                  onClick={() => onToggleLayer(l.id)}
+                >
+                  <span
+                    className="layer-dot"
+                    style={{ background: l.dot, opacity: on ? 1 : 0.35 }}
+                    aria-hidden="true"
+                  />
+                  {l.label}
+                </button>
+              );
+            })}
           </div>
-        )}
-
-        {activeView === 'overview' && why && (
-          <span className="glass-pill why-pill" title="Opening selection reason">{why}</span>
         )}
       </div>
 
