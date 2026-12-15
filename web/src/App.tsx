@@ -316,6 +316,8 @@ export function App() {
           onToggleExpand={() => setSidebarExpanded((e) => !e)}
           onSelect={setActiveView}
           badges={badges}
+          live={live}
+          now={now}
         />
 
         <TopBar

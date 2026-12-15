@@ -1,7 +1,9 @@
 // Dual-mode floating sidebar (60px compact icon rail with tooltips <-> 244px expanded panel).
-// Styled after the SmartCity Accra 3D dashboard prototype with live alert/threshold badges.
-import { useState } from 'react';
-import { NAV_ITEMS, type NavView } from './nav';
+// Includes live Network health widget (from live MQTT/API fleet state) and AMA Officer footer.
+import { useMemo, useState } from 'react';
+import { placeOf } from '../domains';
+import { ago, isStale } from '../readings';
+import { NAV_ITEMS, type AllDomainsLive, type NavView } from './nav';
 
 export interface SidebarProps {
   active: NavView;
@@ -9,6 +11,8 @@ export interface SidebarProps {
   onToggleExpand: () => void;
   onSelect: (view: NavView) => void;
   badges: Partial<Record<NavView, number>>;
+  live: AllDomainsLive;
+  now: number;
 }
 
 function NavIcon({ id }: { id: NavView }) {
@@ -115,10 +119,64 @@ function NavIcon({ id }: { id: NavView }) {
   }
 }
 
-export function Sidebar({ active, expanded, onToggleExpand, onSelect, badges }: SidebarProps) {
+export function Sidebar({
+  active,
+  expanded,
+  onToggleExpand,
+  onSelect,
+  badges,
+  live,
+  now,
+}: SidebarProps) {
   const [tooltip, setTooltip] = useState<{ label: string; top: number } | null>(null);
   const monitor = NAV_ITEMS.filter((i) => i.section === 'monitor');
   const operations = NAV_ITEMS.filter((i) => i.section === 'operations');
+
+  const health = useMemo(() => {
+    const air = Object.values(live.lastSeenByDomain.air_quality);
+    const flood = Object.values(live.lastSeenByDomain.flood);
+    const waste = Object.values(live.lastSeenByDomain.waste);
+    const all = [...air, ...flood, ...waste];
+    const total = all.length;
+    const stale = all.filter((r) => isStale(r, now));
+    const liveCount = total - stale.length;
+    const pct = total > 0 ? Math.round((liveCount / total) * 100) : 0;
+    const drainsLive = flood.length > 0 && flood.every((r) => !isStale(r, now));
+    const binsLive = waste.length > 0 && waste.every((r) => !isStale(r, now));
+
+    let note = 'Connecting to live sensor fleet…';
+    if (total > 0 && stale.length === 0) {
+      note = 'All air, drain and bin sensors live.';
+    } else if (stale.length === 1) {
+      const s = stale[0];
+      const place = placeOf(s.device_id);
+      const kind =
+        s.domain === 'air_quality'
+          ? 'air station'
+          : s.domain === 'flood'
+            ? 'drain gauge'
+            : 'bin sensor';
+      const age = ago(s.ts, now);
+      const tail =
+        s.domain === 'air_quality' && drainsLive && binsLive
+          ? 'Drains and bins live.'
+          : 'Inspect in Sensors & devices.';
+      note = `${place} ${kind} silent ${age}. ${tail}`;
+    } else if (stale.length > 1) {
+      note = `${stale.length} sensors silent. ${drainsLive && binsLive ? 'Drains and bins live.' : 'Open Sensors & devices.'}`;
+    }
+
+    const tone: 'ok' | 'warn' | 'danger' =
+      total === 0 ? 'warn' : pct >= 80 ? 'ok' : pct >= 50 ? 'warn' : 'danger';
+
+    return { total, liveCount, pct, note, tone };
+  }, [live.lastSeenByDomain, now]);
+
+  function showTip(e: React.MouseEvent<HTMLElement>, label: string) {
+    if (expanded) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setTooltip({ label, top: r.top + r.height / 2 - 13 });
+  }
 
   function renderItem(item: (typeof NAV_ITEMS)[number]) {
     const count = badges[item.id] ?? 0;
@@ -132,11 +190,7 @@ export function Sidebar({ active, expanded, onToggleExpand, onSelect, badges }: 
         aria-current={isActive ? 'page' : undefined}
         aria-label={tipText}
         onClick={() => onSelect(item.id)}
-        onMouseEnter={(e) => {
-          if (expanded) return;
-          const r = e.currentTarget.getBoundingClientRect();
-          setTooltip({ label: tipText, top: r.top + r.height / 2 - 13 });
-        }}
+        onMouseEnter={(e) => showTip(e, tipText)}
         onMouseLeave={() => setTooltip(null)}
       >
         <NavIcon id={item.id} />
@@ -200,6 +254,65 @@ export function Sidebar({ active, expanded, onToggleExpand, onSelect, badges }: 
           <div className="nav-section-label">Operations</div>
           {operations.map(renderItem)}
         </nav>
+
+        {/* Bottom Footer: Live Network Health + AMA Officer */}
+        <div className="sidebar-footer">
+          {expanded ? (
+            <button
+              type="button"
+              className={`sb-health-card tone-${health.tone}`}
+              onClick={() => onSelect('sensors')}
+              aria-label={`Network health: ${health.liveCount} of ${health.total} sensors live. Open Sensors & devices.`}
+            >
+              <div className="sb-health-top">
+                <span className="sb-health-label">Network health</span>
+                <span className="sb-health-count">
+                  {health.total > 0 ? `${health.liveCount} / ${health.total} live` : 'Connecting…'}
+                </span>
+              </div>
+              <div className="sb-health-track" aria-hidden="true">
+                <span className="sb-health-fill" style={{ width: `${health.pct}%` }} />
+              </div>
+              <p className="sb-health-note">{health.note}</p>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={`sb-health-compact tone-${health.tone}`}
+              aria-label={`Network health: ${health.liveCount} of ${health.total} live`}
+              onClick={() => onSelect('sensors')}
+              onMouseEnter={(e) =>
+                showTip(
+                  e,
+                  health.total > 0
+                    ? `Network health: ${health.liveCount}/${health.total} live · ${health.note}`
+                    : 'Network health: Connecting…',
+                )
+              }
+              onMouseLeave={() => setTooltip(null)}
+            >
+              <span className="sb-health-dot" aria-hidden="true" />
+              <span className="sb-health-mini">
+                {health.total > 0 ? `${health.liveCount}/${health.total}` : '…'}
+              </span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="sb-user-row"
+            onClick={() => onSelect('settings')}
+            aria-label="AMA Officer · Environment desk"
+            onMouseEnter={(e) => showTip(e, 'AMA Officer · Environment desk')}
+            onMouseLeave={() => setTooltip(null)}
+          >
+            <span className="sb-avatar" aria-hidden="true">AO</span>
+            <span className="sb-user-meta">
+              <strong>AMA Officer</strong>
+              <small>Environment desk</small>
+            </span>
+          </button>
+        </div>
       </aside>
 
       {!expanded && tooltip && (
