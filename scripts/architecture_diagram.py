@@ -278,10 +278,9 @@ wss = node(3, 130, 80, b("ALB /mqtt (wss)", "→ broker :9001, read-only login")
 api = node(3, 260, 360, b("API (api-sc)", "GET /readings, /readings/latest", "GET /alerts", "GET /predictions/pm25",
                           "&nbsp;&nbsp;1–48 h, pm25-hgb-v2; naive forecast", "&nbsp;&nbsp;as fallback; every forecast logged",
                           "GET /open-data/{domain}", "&nbsp;&nbsp;completed hours, thin hours hidden",
-                          "POST /reports, /alerts/{id}/flags", "GET /alert-flags, PUT /settings/season", "&nbsp;&nbsp;(admin token)",
-                          "GET /reports (admin; on main, not yet", "&nbsp;&nbsp;deployed)"))
+                          "POST /reports, /alerts/{id}/flags", "GET /reports, /alert-flags,", "PUT /settings/season", "&nbsp;&nbsp;(admin token)"))
 dash = node(4, 130, 130, b("AMA dashboard", "live readings over wss; polls the API", "if the socket drops · alerts, flags,",
-                           "season, SDG 11 · weather from", "Open-Meteo, map tiles"))
+                           "season, SDG 11, citizen reports ·", "weather from Open-Meteo, map tiles"))
 citizen = node(4, 330, 120, b("Citizen app (PWA)", "readings per neighbourhood, alerts", "and why they fired · reports and flags",
                               "wait offline (service worker)"))
 opendata = node(4, 520, 100, b("Open data users", "CSV / JSON per domain, CC BY 4.0"))
