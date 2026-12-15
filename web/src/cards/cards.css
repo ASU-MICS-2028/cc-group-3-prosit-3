@@ -1,0 +1,29 @@
+/* The three overview cards along the bottom of the map (#136). Tokens from design/tokens.css. */
+.ov-cards { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.ov-card { display: grid; gap: var(--space-2); align-content: start; padding: var(--space-4); min-height: 260px; }
+.ov-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
+.ov-title { margin: 0; font-size: 0.9375rem; font-weight: 600; color: var(--ink); }
+.ov-place { font-size: 0.8125rem; color: var(--ink-muted); }
+.ov-big { font-size: 1.75rem; font-weight: 700; line-height: 1.1; color: var(--ink); }
+.ov-big small { font-size: 0.8125rem; font-weight: 500; color: var(--ink-muted); margin-left: var(--space-1); }
+.ov-note { margin: 0; font-size: 0.8125rem; color: var(--ink-muted); }
+.ov-empty { display: grid; gap: var(--space-2); padding: var(--space-3); border: 1px dashed var(--border); border-radius: var(--radius-sm); }
+.ov-empty p { margin: 0; font-size: 0.875rem; color: var(--ink-muted); }
+.ov-link { background: none; border: 0; padding: 0; color: var(--ink); text-decoration: underline; cursor: pointer; font: inherit; justify-self: start; }
+.ov-link:focus-visible, .ov-switch button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ov-switch { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: var(--radius-pill); justify-self: start; }
+.ov-switch button { border: 0; background: none; padding: 2px var(--space-2); border-radius: var(--radius-pill); font-size: 0.75rem; color: var(--ink-muted); cursor: pointer; }
+.ov-switch button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+.ov-chart { width: 100%; height: 120px; }
+.ov-rows { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.ov-row { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-2); align-items: center; font-size: 0.8125rem; }
+.ov-bar { grid-column: 1 / -1; position: relative; height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
+.ov-bar span { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--ok); }
+.ov-bar.level-watch span { background: var(--warn); }
+.ov-bar.level-danger span { background: var(--danger); }
+.ov-bar i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink-muted); }
+.ov-value.level-normal { color: var(--ok); }
+.ov-value.level-watch { color: var(--warn); }
+.ov-value.level-danger { color: var(--danger); }
+.ov-value.level-stale { color: var(--ink-muted); }
+.ov-foot { display: flex; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; font-size: 0.75rem; color: var(--ink-muted); }

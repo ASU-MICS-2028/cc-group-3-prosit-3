@@ -276,7 +276,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #135 -->
 
-<!-- #136 -->
+- [#136](136-dashboard-pages.md) — Dashboard pages and overview cards for the 3D shell — Joseph — done
 
 <!-- #137 -->
 

@@ -1,0 +1,21 @@
+/* Layout for the sidebar pages (#136). Colours and spacing come from app.css's tokens. */
+.page { display: grid; gap: var(--space-4); align-content: start; }
+.page-card { display: grid; gap: var(--space-3); }
+.page-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: 0.8125rem; color: var(--ink-muted); position: relative; }
+.page-controls select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 4px 8px; }
+.page-plot { width: 100%; height: 280px; }
+.page-form { display: grid; gap: var(--space-3); max-width: 420px; }
+.page-route { font-size: 0.875rem; }
+
+.page-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.page-list li { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3);
+  padding: var(--space-2) 0; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); }
+.page-list li.is-open strong { color: var(--danger); }
+
+.page-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+.page-table th, .page-table td { text-align: left; padding: 6px var(--space-2); border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); vertical-align: middle; }
+.page-table thead th { color: var(--ink-muted); font-weight: 500; }
+.page-table tbody th { font-weight: 500; }
+@media (max-width: 720px) {
+  .page-table { display: block; overflow-x: auto; }
+}

@@ -278,7 +278,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #135 -->
 
-<!-- #136 -->
+- [#136](136-dashboard-pages.md) — Dashboard pages and overview cards for the 3D shell — Joseph
 
 <!-- #137 -->
 
