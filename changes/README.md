@@ -286,7 +286,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #139 -->
 
-<!-- #140 -->
+- [#140](140-dashboard-followups.md) — Bin times follow waste.py, Madina's real position, privacy line, old-forecast note — Joseph
 
 <!-- #141 -->
 

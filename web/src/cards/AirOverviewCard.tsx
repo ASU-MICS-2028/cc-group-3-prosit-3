@@ -10,6 +10,7 @@ import {
 import {
   fetchHourlyHistory,
   fetchPredictions,
+  staleForecastStart,
   type OpenDataRow,
   type PredictionResponse,
   type Reading,
@@ -327,6 +328,8 @@ export function AirOverviewCard({
 
   // Subtitle describing exact scope honestly.
   const subtitle = useMemo(() => {
+    const stale = tab === 'forecast' && prediction ? staleForecastStart(prediction) : null;
+    if (stale) return `Forecast from the last reading: starts ${stale}, not now`;
     if (selectedLocation === 'all') {
       const count = scopedLatest.length || PLACE_IDS.length;
       if (tab === '24h' && hourlyStation) return `24 h hourly · ${hourlyStation}`;

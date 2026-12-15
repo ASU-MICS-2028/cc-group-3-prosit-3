@@ -131,6 +131,14 @@ export interface PredictionResponse {
   horizon_h?: number;
 }
 
+/** When the forecast starts more than an hour before now (it starts after the station's last reading, and the Madina
+ * archive can lag days), its first hour as Accra day and time; otherwise null. */
+export function staleForecastStart(p: PredictionResponse, now: number = Date.now()): string | null {
+  const first = Date.parse(p.points[0]?.ts ?? '');
+  if (Number.isNaN(first) || first >= now - 3_600_000) return null;
+  return new Date(first).toLocaleString('en-GB', { timeZone: 'Africa/Accra', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
 export function fetchPredictions(station: string, horizonH: 24 | 48 = 24): Promise<PredictionResponse> {
   const query = new URLSearchParams({ station, horizon_h: String(horizonH) });
   return get<PredictionResponse>(`/predictions/pm25?${query}`);
