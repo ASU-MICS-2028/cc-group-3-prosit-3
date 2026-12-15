@@ -171,7 +171,7 @@ Tested once, on the latest 20% of time (September to December 2026), which the m
 - **Storms (simulated, 24 hours):** the rising-fast alert came **7 to 23 minutes** before the 60 cm warning in all four storms. A what-if replay tried 50 and 40 cm lines: earlier warnings, but 25 to 45 extra ones for storms that never reached 60 cm. We kept 60 cm ([`what-if-test-report.md`](docs/what-if-test-report.md)).
 - **Database stopped mid-run:** 289 readings sent, **289 stored**, none missing; the bridge spooled to disk ([`20-outage-timeline.txt`](evidence/lab12/20-outage-timeline.txt)).
 - **Device revoked mid-run:** cut off at once; the other 10 kept reporting ([`21-drill-timeline.txt`](evidence/lab12/21-drill-timeline.txt)).
-- **Human test:** Joseph used the dashboard and the app cold, as an official would: 6 problems, 4 fixed ([`48-human-test.md`](evidence/lab14/48-human-test.md)).
+- **Human test:** Joseph used the dashboard and the app cold, as an official would: 6 problems, 5 fixed ([`48-human-test.md`](evidence/lab14/48-human-test.md)).
 
 <p align="center">
   <img src="docs/media/load-test.gif" width="400" alt="k6 load test from Accra to Cape Town: ramp to 100 virtual users, 23,712 requests, 0 errors, p95 903 ms; the API scaled from 2 to 4 servers at 6:23; highest CPU sample 98% for the database against 28% for the API.">
