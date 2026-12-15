@@ -39,4 +39,4 @@ curl -sSI https://dashboard-sc.agroconnect.space | head -n 5
 - Kept `three` uninstalled once `AccraMap3D.tsx` migrated fully to MapLibre WebGL `fill-extrusion`.
 
 ## Not done
-- None — both the updated dashboard (`https://dashboard-sc.agroconnect.space`) and the updated API image (`smartcity-dev-app:9182e87`, launch template v5, live `GET /reports` returning `401` unauthenticated / `200` with `ADMIN_TOKEN`) are deployed and verified live.
+- Deploying the updated API container image with `GET /reports` to ECR + rolling `smartcity-dev-api-asg` (remains tracked separately; dashboard gracefully handles `404`).
