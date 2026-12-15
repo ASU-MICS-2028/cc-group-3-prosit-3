@@ -24,6 +24,7 @@ Human test problem 5 (`evidence/lab14/48-human-test.md`): a report a resident se
 ```
 - No token, a wrong token, or no `ADMIN_TOKEN` set on the server: 401.
 - With the token: rows newest first, an empty `photo_url` left out.
+- Run once against TimescaleDB 2.17 in Docker with `api/schema.sql` and two test reports: no token 401, wrong token 401, with the token both reports, the newer first.
 
 ## AI use
 - **Tool:** Claude Code
@@ -36,5 +37,4 @@ Human test problem 5 (`evidence/lab14/48-human-test.md`): a report a resident se
 
 ## Not done
 - Paging.
-- Running against the database in Docker: the SQL is one `SELECT` on `citizen_reports`, but it hasn't been run against a live table yet.
 - Deploying to AWS (Eugene, E5).
