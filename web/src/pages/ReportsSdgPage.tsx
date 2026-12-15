@@ -336,6 +336,8 @@ const REPORTS_SDG_SCOPED_CSS = `
 }
 `;
 
+const REPORTS_POLL_MS = 20_000;
+
 function nearestPlaceId(lat: number, lon: number): AccraPlaceId {
   let best: AccraPlaceId = PLACE_IDS[0];
   let bestDist = Infinity;
@@ -485,6 +487,21 @@ export function ReportsSdgPage({
       setReportsLoading(false);
     }
   }
+
+  // New phone submissions show up without the official pressing Refresh.
+  useEffect(() => {
+    if (reports === null || !token) return;
+    const id = window.setInterval(() => {
+      fetchReports(token)
+        .then((data) => {
+          if (data.length === reports.length && data[0]?.id === reports[0]?.id) return;
+          setReports(data);
+          if (showPinsOnMap) onReportsLoaded(toMapPins(data));
+        })
+        .catch(() => {}); // keep the last good list; manual Refresh shows the error
+    }, REPORTS_POLL_MS);
+    return () => window.clearInterval(id);
+  }, [reports, token, showPinsOnMap, onReportsLoaded]);
 
   function handleReportsSubmit(event: React.FormEvent) {
     event.preventDefault();
