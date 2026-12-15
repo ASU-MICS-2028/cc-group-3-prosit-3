@@ -1,4 +1,4 @@
-// Reports & SDG 11 page — Editorial AMA monthly report view + live Citizen Reports (GET /reports) & Open Data Explorer (CC BY 4.0).
+// Reports & SDG 11 page — Editorial AMA monthly report view + Open Data Explorer (CC BY 4.0).
 import { useEffect, useMemo, useState } from 'react';
 import {
   ACCRA_PLACES,
@@ -10,14 +10,12 @@ import {
 import {
   API_URL,
   fetchOpenData,
-  fetchReports,
-  type CitizenReportRecord,
   type Domain,
   type OpenDataRow,
 } from '../api';
 import { DOMAINS } from '../domains';
 import { SDG11, WHO_ANNUAL_PM25, airNow } from '../sdg';
-import type { AllDomainsLive, MapReportPin } from '../shell/nav';
+import type { AllDomainsLive } from '../shell/nav';
 import {
   TIMEFRAMES,
   accraDateShort,
@@ -31,8 +29,6 @@ export interface ReportsSdgPageProps {
   now: number;
   selectedLocation: SelectedLocation;
   onSelectLocation: (loc: SelectedLocation) => void;
-  onFocusLocation: (loc: AccraPlaceId) => void;
-  onReportsLoaded: (pins: MapReportPin[]) => void;
 }
 
 const GAP_STEPS: { n: number; title: string; body: string }[] = [
@@ -53,20 +49,13 @@ const GAP_STEPS: { n: number; title: string; body: string }[] = [
   },
 ];
 
-const CATEGORY_META: Record<string, { label: string; tone: 'danger' | 'warn' | 'ok' | 'stale' }> = {
-  flooding: { label: 'Flooding', tone: 'danger' },
-  waste: { label: 'Waste', tone: 'warn' },
-  air: { label: 'Air quality', tone: 'warn' },
-  other: { label: 'Other', tone: 'stale' },
-};
-
 const OPEN_DOMAINS: { id: Domain; label: string }[] = [
   { id: 'air_quality', label: 'Air quality' },
   { id: 'waste', label: 'Waste' },
   { id: 'flood', label: 'Flood' },
 ];
 
-const REPORTS_SDG_SCOPED_CSS = `
+export const REPORTS_SDG_SCOPED_CSS = `
 :where(.ed-page) {
   display: grid;
   gap: 18px;
@@ -336,33 +325,6 @@ const REPORTS_SDG_SCOPED_CSS = `
 }
 `;
 
-const REPORTS_POLL_MS = 20_000;
-
-function nearestPlaceId(lat: number, lon: number): AccraPlaceId {
-  let best: AccraPlaceId = PLACE_IDS[0];
-  let bestDist = Infinity;
-  for (const id of PLACE_IDS) {
-    const p = ACCRA_PLACES[id];
-    const d = Math.hypot(p.lat - lat, p.lon - lon);
-    if (d < bestDist) {
-      bestDist = d;
-      best = id;
-    }
-  }
-  return best;
-}
-
-function toMapPins(reports: CitizenReportRecord[]): MapReportPin[] {
-  return reports.map((r) => ({
-    id: r.id,
-    category: r.category,
-    description: r.description,
-    lat: r.lat,
-    lon: r.lon,
-    received_at: r.received_at,
-  }));
-}
-
 function DownloadIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -392,24 +354,8 @@ export function ReportsSdgPage({
   now,
   selectedLocation,
   onSelectLocation,
-  onFocusLocation,
-  onReportsLoaded,
 }: ReportsSdgPageProps) {
   const [timeframe, setTimeframe] = useState<Timeframe>('live');
-
-  // --- Citizen Reports state (zero-persistence ADMIN_TOKEN) ---
-  const [token, setToken] = useState('');
-  const [reports, setReports] = useState<CitizenReportRecord[] | null>(null);
-  const [reportsLoading, setReportsLoading] = useState(false);
-  const [reportsError, setReportsError] = useState<string | null>(null);
-  const [showPinsOnMap, setShowPinsOnMap] = useState(true);
-
-  // Clear sensitive admin token on unmount (keep any loaded pins on the 3D map)
-  useEffect(() => {
-    return () => {
-      setToken('');
-    };
-  }, []);
 
   // --- Open Data Explorer state ---
   const [openDomain, setOpenDomain] = useState<Domain>('air_quality');
@@ -453,13 +399,6 @@ export function ReportsSdgPage({
   const liveAir = useMemo(() => airNow(airLatest, now), [airLatest, now]);
   const measuredCount = useMemo(() => SDG11.filter((i) => i.support === 'partly').length, []);
 
-  // Filter Citizen Reports & Open Data when a single district is selected
-  const visibleReports = useMemo(() => {
-    if (!reports) return null;
-    if (selectedLocation === 'all') return reports;
-    return reports.filter((r) => nearestPlaceId(r.lat, r.lon) === selectedLocation);
-  }, [reports, selectedLocation]);
-
   const filteredOpenRows = useMemo(() => {
     if (selectedLocation === 'all') return openRows;
     const placeName = ACCRA_PLACES[selectedLocation].name.toLowerCase();
@@ -471,58 +410,6 @@ export function ReportsSdgPage({
   }, [openRows, selectedLocation]);
 
   const previewOpenRows = useMemo(() => [...filteredOpenRows].reverse().slice(0, 12), [filteredOpenRows]);
-
-  async function loadReports(rawToken: string) {
-    setReportsLoading(true);
-    setReportsError(null);
-    try {
-      const data = await fetchReports(rawToken);
-      setReports(data);
-      if (showPinsOnMap) {
-        onReportsLoaded(toMapPins(data));
-      }
-    } catch (err) {
-      setReportsError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setReportsLoading(false);
-    }
-  }
-
-  // New phone submissions show up without the official pressing Refresh.
-  useEffect(() => {
-    if (reports === null || !token) return;
-    const id = window.setInterval(() => {
-      fetchReports(token)
-        .then((data) => {
-          if (data.length === reports.length && data[0]?.id === reports[0]?.id) return;
-          setReports(data);
-          if (showPinsOnMap) onReportsLoaded(toMapPins(data));
-        })
-        .catch(() => {}); // keep the last good list; manual Refresh shows the error
-    }, REPORTS_POLL_MS);
-    return () => window.clearInterval(id);
-  }, [reports, token, showPinsOnMap, onReportsLoaded]);
-
-  function handleReportsSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    if (!token.trim()) return;
-    void loadReports(token);
-  }
-
-  function handleLockReports() {
-    setToken('');
-    setReports(null);
-    setReportsError(null);
-    onReportsLoaded([]);
-  }
-
-  function handleTogglePins() {
-    const next = !showPinsOnMap;
-    setShowPinsOnMap(next);
-    if (reports) {
-      onReportsLoaded(next ? toMapPins(reports) : []);
-    }
-  }
 
   function handleExportMonthlyReport() {
     const payload = {
@@ -551,21 +438,6 @@ export function ReportsSdgPage({
         row_count: filteredOpenRows.length,
         rows: filteredOpenRows.slice(0, 100),
       },
-      citizen_reports:
-        visibleReports !== null
-          ? {
-              unlocked: true,
-              count: visibleReports.length,
-              reports: visibleReports.map((r) => ({
-                id: r.id,
-                category: r.category,
-                received_at: r.received_at,
-                lat: r.lat,
-                lon: r.lon,
-                description: r.description,
-              })),
-            }
-          : { unlocked: false },
     };
     const stamp = new Date().toISOString().slice(0, 10);
     downloadJson(`smartcity-accra-sdg11-report-${stamp}.json`, payload);
@@ -873,253 +745,8 @@ export function ReportsSdgPage({
         </article>
       </section>
 
-      {/* Row 3 — Real Live Data Panels: Citizen Reports (50%) + Open Data Portal (50%) */}
-      <section className="ed-split-50" aria-label="Citizen reports and public open data">
-        {/* Left: Citizen Reports (GET /reports) */}
-        <article className="ed-card" aria-label="Citizen reports">
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'flex-start',
-              justifyContent: 'space-between',
-              gap: '10px',
-              flexWrap: 'wrap',
-              marginBottom: '12px',
-            }}
-          >
-            <div>
-              <h2 className="ed-card-title">
-                Citizen reports{' '}
-                <code style={{ fontSize: '0.76rem', fontWeight: 500, opacity: 0.72 }}>
-                  (GET /reports)
-                </code>
-              </h2>
-              <p className="ed-card-sub">
-                {reports === null
-                  ? 'Anonymous field submissions with GPS coordinates & optional photos'
-                  : `${visibleReports?.length ?? 0} of ${reports.length} received report${reports.length === 1 ? '' : 's'} shown`}
-              </p>
-            </div>
-
-            {reports !== null && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  className={showPinsOnMap ? 'ed-btn-dark' : 'ed-btn-outline'}
-                  aria-pressed={showPinsOnMap}
-                  onClick={handleTogglePins}
-                  style={{ height: '30px', fontSize: '0.74rem', padding: '0 10px' }}
-                >
-                  {showPinsOnMap ? 'Pins shown on 3D map' : 'Show pins on 3D map'}
-                </button>
-                <button
-                  type="button"
-                  className="ed-btn-outline"
-                  disabled={reportsLoading || !token}
-                  onClick={() => void loadReports(token)}
-                  style={{ height: '30px', fontSize: '0.74rem', padding: '0 10px' }}
-                >
-                  {reportsLoading ? 'Refreshing…' : 'Refresh'}
-                </button>
-                <button
-                  type="button"
-                  className="ed-btn-outline"
-                  onClick={handleLockReports}
-                  style={{ height: '30px', fontSize: '0.74rem', padding: '0 10px' }}
-                >
-                  Lock
-                </button>
-              </div>
-            )}
-          </div>
-
-          {reports === null ? (
-            <form
-              onSubmit={handleReportsSubmit}
-              aria-label="Unlock citizen reports with admin token"
-              style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}
-            >
-              <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--ink-muted)', lineHeight: 1.5 }}>
-                Residents submit flooding, waste, and air-quality incidents from the citizen app (no names or phone
-                numbers stored). Enter <code>ADMIN_TOKEN</code> to view reports and plot pins on the 3D map. The token
-                stays in memory only and is cleared on lock or page exit.
-              </p>
-
-              <label
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '5px',
-                  fontSize: '0.78rem',
-                  fontWeight: 600,
-                  color: 'var(--ink)',
-                }}
-              >
-                Admin token
-                <input
-                  type="password"
-                  autoComplete="off"
-                  required
-                  value={token}
-                  onChange={(e) => setToken(e.target.value)}
-                  placeholder="Paste AMA admin token"
-                  style={{
-                    font: 'inherit',
-                    fontSize: '0.84rem',
-                    fontWeight: 400,
-                    padding: '9px 12px',
-                    borderRadius: '10px',
-                    color: 'var(--ink)',
-                    background: 'var(--bg)',
-                    border: '1px solid color-mix(in srgb, var(--border) 48%, transparent)',
-                  }}
-                />
-              </label>
-
-              {reportsError && (
-                <p
-                  role="alert"
-                  style={{
-                    margin: 0,
-                    fontSize: '0.8rem',
-                    fontWeight: 500,
-                    color: 'var(--danger)',
-                    padding: '8px 10px',
-                    borderRadius: '8px',
-                    background: 'var(--danger-bg)',
-                  }}
-                >
-                  {reportsError}
-                </p>
-              )}
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '2px' }}>
-                <button
-                  type="submit"
-                  className="ed-btn-dark"
-                  disabled={reportsLoading || token.trim() === ''}
-                >
-                  {reportsLoading ? 'Loading reports…' : 'Load citizen reports'}
-                </button>
-              </div>
-            </form>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {reportsError && (
-                <p
-                  role="alert"
-                  style={{
-                    margin: 0,
-                    fontSize: '0.8rem',
-                    fontWeight: 500,
-                    color: 'var(--danger)',
-                    padding: '8px 10px',
-                    borderRadius: '8px',
-                    background: 'var(--danger-bg)',
-                  }}
-                >
-                  {reportsError}
-                </p>
-              )}
-
-              {visibleReports && visibleReports.length === 0 ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-start' }}>
-                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-                    {reports.length === 0
-                      ? 'No citizen reports have been submitted yet.'
-                      : `No citizen reports near ${selectedLocation !== 'all' ? ACCRA_PLACES[selectedLocation].name : 'this district'} (${reports.length} in other districts).`}
-                  </p>
-                  {reports.length > 0 && selectedLocation !== 'all' && (
-                    <button
-                      type="button"
-                      className="ed-btn-outline"
-                      onClick={() => onSelectLocation('all')}
-                      style={{ height: '30px', fontSize: '0.74rem', padding: '0 10px' }}
-                    >
-                      Show all districts
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <div style={{ overflowX: 'auto' }}>
-                  <table className="data-table">
-                    <thead>
-                      <tr>
-                        <th>Category</th>
-                        <th>Description</th>
-                        <th>Location</th>
-                        <th>Accra time</th>
-                        <th aria-label="Actions" />
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(visibleReports ?? []).map((rep) => {
-                        const cat = CATEGORY_META[rep.category] ?? {
-                          label: rep.category,
-                          tone: 'stale' as const,
-                        };
-                        const nearest = nearestPlaceId(rep.lat, rep.lon);
-                        return (
-                          <tr key={rep.id}>
-                            <td>
-                              <span className={`chip ${cat.tone}`}>{cat.label}</span>
-                            </td>
-                            <td style={{ maxWidth: '220px', fontSize: '0.8rem' }}>
-                              <div>{rep.description}</div>
-                              {rep.photo_url && (
-                                <a
-                                  href={rep.photo_url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="sdg-kpi-teal"
-                                  style={{
-                                    display: 'inline-block',
-                                    marginTop: '3px',
-                                    fontSize: '0.74rem',
-                                    fontWeight: 600,
-                                  }}
-                                >
-                                  View photo ↗
-                                </a>
-                              )}
-                            </td>
-                            <td
-                              style={{
-                                whiteSpace: 'nowrap',
-                                fontVariantNumeric: 'tabular-nums',
-                                fontSize: '0.78rem',
-                              }}
-                            >
-                              {rep.lat.toFixed(4)}, {rep.lon.toFixed(4)}
-                              <div style={{ fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
-                                Near {ACCRA_PLACES[nearest].name}
-                              </div>
-                            </td>
-                            <td style={{ whiteSpace: 'nowrap', fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-                              {accraDateShort(rep.received_at)}
-                            </td>
-                            <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-                              <button
-                                type="button"
-                                className="ed-btn-outline"
-                                onClick={() => onFocusLocation(nearest)}
-                                style={{ height: '28px', fontSize: '0.74rem', padding: '0 9px' }}
-                              >
-                                Focus on map
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          )}
-        </article>
-
-        {/* Right: Open Data Portal (CC BY 4.0) */}
+      {/* Row 3 — Open Data Portal (CC BY 4.0) */}
+      <section aria-label="Public open data">
         <article className="ed-card" aria-label="Open data portal">
           <div
             style={{
