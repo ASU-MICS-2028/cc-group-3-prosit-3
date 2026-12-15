@@ -118,7 +118,7 @@ This section comes from the transcripts of the Prosit 1 and Prosit 2 presentatio
   - We stopped the database mid-run: **289 readings sent, 289 stored**.
   - We revoked one device mid-run: it was cut off, and the other 10 kept reporting.
   - In a simulated storm, the **rising-fast alert came 7–23 minutes before** the 60 cm warning.
-  - Fourth line, from the human test session: "I used the dashboard and the app cold, as an official would: 6 problems found, 4 fixed. The biggest one left: officials can't see citizen reports on the dashboard yet."
+  - Fourth line, from the human test session: "I used the dashboard and the app cold, as an official would: 6 problems found, 5 fixed. The last big one, officials not seeing citizen reports, was fixed on 15 Dec."
 - **Say:** "Scripted tests only catch what you expect. So we also broke things on purpose, and had a person use the system cold."
 - **Sources:**
   - [`20-outage-timeline.txt`](../evidence/lab12/20-outage-timeline.txt)

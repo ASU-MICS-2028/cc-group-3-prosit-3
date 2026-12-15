@@ -22,7 +22,7 @@
 | 2 | The flags panel stays open when you click elsewhere | Slowed | Yes: all three header panels (flags, SDG 11, season) close on a click outside or Escape |
 | 3 | What the levels mean isn't clear | Slowed | Yes: a legend above the sensor list names the three levels in their colours |
 | 4 | The trend arrows needed guessing | Slowed | Yes: the same legend says ↑ worse, → steady, ↓ better |
-| 5 | Sent reports can't be seen anywhere on the dashboard | Blocked (for an official) | No: there is no `GET /reports` in the contract or API yet. Reports are stored, and only AMA staff can read them in the database |
+| 5 | Sent reports can't be seen anywhere on the dashboard | Blocked (for an official) | Yes, 15 Dec: `GET /reports` returns them only with the admin token (#138), and the dashboard's Reports & SDG 11 page lists them. Live on AWS since 15 Dec |
 | 6 | The citizen app has little colour | Cosmetic | No |
 
-Fixed: 4 of 6.
+Fixed: 5 of 6 (4 on 14 Dec, problem 5 on 15 Dec).
