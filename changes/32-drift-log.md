@@ -38,7 +38,7 @@ The view was also checked with two planted forecasts for the same hours, inside 
 - **Tool:** Claude Code
 - **What it did:** laid out the options and recommendations, wrote the views, replay, report, chart, tests and docs, set up the local data (Joseph's backfill) and ran everything. It caught some of its own errors in the first charts (a false title, a spike called "pollution" without evidence, wrong dates). Joseph's review caught two more that changed the verdict: the scoring kept only 1 h and 25 h ahead, and 10.8 was mislabelled as the naive baseline.
 - **Prompts / session summary:** Elise chose all six options, asked for the dashboard panel to wait for #39, and reviewed each phase (view, replay, chart).
-- **What the person checked or changed:**
+- **What the person checked or changed:** Chose the scoring and replay options and the replay label; after Joseph's review chose the stricter 9.62 retrain line; reviewed each version of the chart and the corrected verdict (the rule fired 14–24 Nov, back to 6.3 by 2 Dec).
 
 ## Decisions made
 - [Drift log: every horizon, replay, retrain after 3 days above the best naive baseline](../decisions/32-drift-log.md)
