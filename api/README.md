@@ -25,6 +25,7 @@ For data, run the bridge and simulator (ingest/README.md). `--speed 0` fills two
 | `GET /alerts` | opened and closed by `alerts.py` (below); `status=closed` for history |
 | `GET /predictions/pm25` | `station` = an `aq-` device, `horizon_h` 24 or 48 |
 | `POST /reports` | checked against `CitizenReport`; unknown fields such as a phone number are refused |
+| `GET /reports` | **admin token**; reports newest first, with `received_at` (#135) |
 | `POST /alerts/{id}/flags` | a resident says an alert looks wrong; optional `comment` (500 chars), nothing else; 404 for an unknown alert. The alert itself is unchanged (#96) |
 | `GET /alert-flags` | **admin token**; flags newest first with the alert's kind and neighbourhood; `alert_id` filter (#96) |
 | `GET /settings/season`, `PUT` | the season every dashboard follows; `PUT` needs the **admin token** (#81) |

@@ -1,7 +1,7 @@
 """SmartCity Accra REST API (contracts/api.openapi.yaml): what the web dashboard and the mobile app call.
 
 Run:   DATABASE_URL=postgresql://smartcity:<password>@localhost:5432/smartcity python3 api/app.py
-Env:   PORT (8000); ADMIN_TOKEN (needed for PUT /settings/season and GET /alert-flags; without it both are refused)
+Env:   PORT (8000); ADMIN_TOKEN (needed for PUT /settings/season, GET /alert-flags and GET /reports; without it all three are refused)
 Reads the tables the bridge writes and their hourly rollups (db/schema.sql, #22) and creates its own
 (api/schema.sql). Standard library HTTP server plus psycopg; no framework.
 """
@@ -127,7 +127,7 @@ def as_uuid(value):
 
 
 def check_admin(authorization):
-    """PUT /settings/season (#81) and GET /alert-flags (#96) need `Authorization: Bearer <ADMIN_TOKEN>`.
+    """PUT /settings/season (#81), GET /alert-flags (#96) and GET /reports (#135) need `Authorization: Bearer <ADMIN_TOKEN>`.
     No token set = nobody is admin."""
     # ponytail: one shared admin token, not per-person sign-in; replace when the contract decides auth.
     token = os.environ.get("ADMIN_TOKEN")
@@ -237,6 +237,18 @@ def flags(cur, q):
     return 200, out
 
 
+def reports(cur, q):
+    """GET /reports (admin token, checked in do_GET; #135): what residents sent, newest first, for AMA staff only."""
+    # ponytail: no paging; add limit/before when reports number in the thousands, like flags.
+    cur.execute("""SELECT id::text, category, description, lat, lon, photo_url, received_at
+                   FROM citizen_reports ORDER BY received_at DESC""")
+    out = []
+    for r in cur.fetchall():
+        r["received_at"] = iso(r["received_at"])
+        out.append({k: v for k, v in r.items() if v is not None})
+    return 200, out
+
+
 def open_data(cur, q, domain):
     """The public figures, by the open data rule (decisions 42 and 108): completed hours, per neighbourhood only."""
     if domain not in DOMAINS:
@@ -277,8 +289,9 @@ def set_season(cur, body):
 
 
 GET = {"/readings/latest": latest, "/readings": history, "/alerts": alerts, "/predictions/pm25": predict,
-       "/settings/season": season, "/alert-flags": flags}
-ADMIN_GET = {"/alert-flags"}  # residents can't read each other's flags (decision 41-alert-flags)
+       "/settings/season": season, "/alert-flags": flags, "/reports": reports}
+# Residents can't read each other's flags (decision 41-alert-flags) or reports (docs/privacy.md).
+ADMIN_GET = {"/alert-flags", "/reports"}
 
 
 class Handler(BaseHTTPRequestHandler):

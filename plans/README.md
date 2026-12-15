@@ -274,7 +274,7 @@ Entry: `- [#<n>](<file>.md) — <title> — <owner> — <status>`
 
 <!-- #134 -->
 
-<!-- #135 -->
+- [#135](135-reports-get.md) — GET /reports for officials — Joseph — done
 
 <!-- #136 -->
 

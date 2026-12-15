@@ -2,11 +2,13 @@ import json
 import os
 import sys
 import unittest
+from unittest import mock
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app import ADMIN_GET, FLAG, SEASON, HttpError, as_uuid, check_admin, check_body, check_report, flag, forecast  # noqa: E402
+from app import (ADMIN_GET, FLAG, GET, SEASON, HttpError, as_uuid, check_admin, check_body, check_report, flag,  # noqa: E402
+                 forecast, reports)
 import pm25  # noqa: E402  (importing app puts ml/ on the path)
 
 T0 = datetime(2026, 11, 23, tzinfo=timezone.utc)
@@ -125,6 +127,37 @@ class FlagTest(unittest.TestCase):
 
     def test_only_officials_read_flags(self):
         self.assertIn("/alert-flags", ADMIN_GET)
+
+
+class ReportsReadTest(unittest.TestCase):
+    """#135, human test problem 5: officials can read reports; nobody else can."""
+
+    def test_only_officials_read_reports(self):
+        self.assertIn("/reports", GET)
+        self.assertIn("/reports", ADMIN_GET)
+
+    def test_no_or_wrong_token_is_401(self):
+        with mock.patch.dict(os.environ, {"ADMIN_TOKEN": "right"}):
+            for header in [None, "", "Bearer wrong", "right", "Bearer right "]:
+                with self.subTest(header=header), self.assertRaises(HttpError) as e:
+                    check_admin(header)
+                self.assertEqual(e.exception.status, 401)
+            check_admin("Bearer right")  # no exception
+
+    def test_no_token_set_means_nobody_reads_reports(self):
+        with mock.patch.dict(os.environ, {}, clear=True), self.assertRaises(HttpError):
+            check_admin("Bearer ")
+
+    def test_rows_come_newest_first_with_empty_photo_left_out(self):
+        t = datetime(2026, 12, 15, 9, 0, tzinfo=timezone.utc)
+        cur = mock.Mock()
+        cur.fetchall.return_value = [{"id": "r2", "category": "waste", "description": "Bin overflowing", "lat": 5.55,
+                                      "lon": -0.21, "photo_url": None, "received_at": t}]
+        status, body = reports(cur, {})
+        self.assertEqual(status, 200)
+        self.assertIn("ORDER BY received_at DESC", cur.execute.call_args[0][0])
+        self.assertEqual(body, [{"id": "r2", "category": "waste", "description": "Bin overflowing", "lat": 5.55,
+                                 "lon": -0.21, "received_at": "2026-12-15T09:00:00Z"}])
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ info:
   description: |
     What the web dashboard and the mobile app call. Draft v0 (decision 2-sensor-reading-and-topic-contract, proposed).
     Paths and shapes only; auth (officials sign in, residents mostly read) is decided later.
-    Until then, the writes officials make (PUT /settings/season) and the one read only they may do (GET /alert-flags) need a shared admin token (decision 81).
+    Until then, the writes officials make (PUT /settings/season) and the reads only they may do (GET /alert-flags, GET /reports) need a shared admin token (decision 81).
 servers:
   - url: http://localhost:8000
     description: local / mock
@@ -83,6 +83,14 @@ paths:
       responses:
         '201': {description: Stored; returns the report id, content: {application/json: {schema: {type: object, properties: {id: {type: string}}}}}}
         '400': {description: Invalid report}
+    get:
+      summary: What residents have reported, for officials only (#135)
+      security: [{adminToken: []}]
+      responses:
+        '200':
+          description: Reports, newest first
+          content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/CitizenReportRecord'}}}}
+        '401': {description: Missing or wrong admin token}
   /open-data:
     get:
       summary: Public page that lists and explains the open datasets and their licence (decision 42)
@@ -203,6 +211,17 @@ components:
         lat: {type: number, minimum: -90, maximum: 90}
         lon: {type: number, minimum: -180, maximum: 180}
         photo_url: {type: string, format: uri}
+    CitizenReportRecord:
+      type: object
+      required: [id, category, description, lat, lon, received_at]
+      properties:
+        id: {type: string}
+        category: {enum: [flooding, waste, air, other]}
+        description: {type: string}
+        lat: {type: number}
+        lon: {type: number}
+        photo_url: {type: string, format: uri}
+        received_at: {type: string, format: date-time}
     SeasonUpdate:
       type: object
       required: [season]

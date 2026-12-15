@@ -276,7 +276,7 @@ Entry: `- [#<n>](<file>.md) — <what changed> — <in charge>`
 
 <!-- #134 -->
 
-<!-- #135 -->
+- [#135](135-reports-get.md) — GET /reports for officials (human test problem 5) — Joseph
 
 <!-- #136 -->
 
