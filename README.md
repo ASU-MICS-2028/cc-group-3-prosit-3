@@ -31,7 +31,7 @@ The AMA decides when to warn a neighbourhood about a rising drain, when to send 
   <img src="docs/media/made-up-day.gif" width="520" alt="A 24-hour clock for a made-up day: at 06:00 bad air at Makola, at 14:00 a bin overflows at Jamestown, at 18:00 a drain floods at Asylum Down. Red arcs show the time between each event and the AMA finding out.">
 </p>
 
-On 3 June 2015, heavy rain flooded Accra. At Kwame Nkrumah Circle, people sheltering from the storm at the GOIL filling station died when a fire spread across the flood water; [Citi Newsroom](https://citinewsroom.com/2025/06/june-3-disaster-ghana-marks-10-years-since-deadly-flood-and-fire/) puts the toll at 154. **A missed flood warning costs lives; a false one costs trust, so people ignore the next.** That trade-off decided our warning line (see [results](#what-we-tested-on-purpose)).
+On 3 June 2015, heavy rain flooded Accra. At Kwame Nkrumah Circle, people sheltering from the storm at the GOIL filling station died when a fire spread across the flood water; the government's confirmed toll was [159](https://www.graphic.com.gh/news/general-news/death-toll-in-june-3-disaster-now-159-veep.html). **A missed flood warning costs lives; a false one costs trust, so people ignore the next.** That trade-off decided our warning line (see [results](#what-we-tested-on-purpose)).
 
 The day in the animation is made up, built from our real neighbourhoods and sensors.
 
