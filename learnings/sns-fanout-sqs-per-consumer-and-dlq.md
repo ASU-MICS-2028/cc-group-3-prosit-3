@@ -21,5 +21,5 @@ Fits SmartCity Accra for alert fan-out (e.g. flood level to notification, dashbo
 ## Related
 - [Events arrive at least once; claim the id with a conditional write before acting](at-least-once-events-need-idempotent-consumers.md)
 - [Unconfirmed SNS email subscriptions are silently deleted after three days](alarm-email-subscriptions-expire-after-3-days.md)
-- [k6 load test showed the database connection pool, not the API, was the limit](../knowledge/load-test-reveals-database-connection-pool-bottleneck.md)
-- [Client-generated IDs, record versions and cursor downloads make sync safe on flaky networks](../knowledge/idempotent-ids-and-versions-for-flaky-connectivity.md)
+- k6 load test showed the database connection pool, not the API, was the limit
+- Client-generated IDs, record versions and cursor downloads make sync safe on flaky networks

@@ -14,4 +14,4 @@ The SHA tag gives auditability and a quick rollback.
 
 ## Related
 - [CI/CD shape that worked: test everything, scan, then deploy only what changed on merge to main](cicd-pipeline-shape-test-scan-deploy-changed.md)
-- [AgroConnect scales on ALBRequestCountPerTarget (500 per minute), not CPU](../knowledge/agroconnect-target-tracking-request-count-decision.md)
+- AgroConnect scales on ALBRequestCountPerTarget (500 per minute), not CPU

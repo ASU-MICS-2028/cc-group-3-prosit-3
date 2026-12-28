@@ -19,4 +19,4 @@ SmartCity: the same API, data and infra tiers are the starting template.
 ## Related
 - [AgroConnect AWS infrastructure inventory: network, compute, data, security, observability, cost](agroconnect-aws-infrastructure-inventory.md)
 - [One backend service implements every contract (AgroConnect ADR-013)](agroconnect-one-backend-service-for-all-contracts.md)
-- [HealthConnect (Prosit 2) system overview: what was built and what was designed only](healthconnect-system-overview.md)
+- HealthConnect (Prosit 2) system overview: what was built and what was designed only

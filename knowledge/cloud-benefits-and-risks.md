@@ -9,4 +9,4 @@ Risks: overlapping trust boundaries and shared security responsibility, more cyb
 For SmartCity Accra, cost overruns and compliance are the live ones: set budgets and alarms.
 
 ## Related
-- [Five essential characteristics of cloud computing](five-essential-cloud-characteristics.md)
+- Five essential characteristics of cloud computing

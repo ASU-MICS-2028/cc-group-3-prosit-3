@@ -1,6 +1,6 @@
 # Decisions
 
-One decision per file, `decisions/<issue-number>-<slug>.md` (the issue whose PR records it), from [`TEMPLATE.md`](./TEMPLATE.md). Fill that issue's line below; several decisions from one issue go on the same line. A decision that is later changed is marked "replaced by <file>", never deleted.
+One decision per file, `decisions/<issue-number>-<slug>.md` (the issue whose PR records it), from `TEMPLATE.md`. Fill that issue's line below; several decisions from one issue go on the same line. A decision that is later changed is marked "replaced by <file>", never deleted.
 
 **How to add yours:** find the line `<!-- #<your issue number> -->` (it doesn't show on GitHub) and replace it with your entry. Every issue has its own line with a blank line around it, so two PRs never edit the same or neighbouring lines and never conflict. Past #300? Add more slot lines in a small PR labelled `skip-change-file`.
 

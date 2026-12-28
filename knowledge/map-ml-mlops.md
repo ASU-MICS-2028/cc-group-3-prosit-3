@@ -8,47 +8,47 @@ Baselines, forecasting, anomaly detection, MLflow, serving, drift, explainabilit
 
 **Taught or given**
 
-- [A GradientBoostingRegressor with hour, lag_1 and lag_2 is the lab forecasting starter](gradient-boosted-lag-feature-forecast.md)
+- A GradientBoostingRegressor with hour, lag_1 and lag_2 is the lab forecasting starter
 
-- [A retraining script should promote a new model only if its MAE beats the deployed one](retrain-promote-only-if-better.md)
+- A retraining script should promote a new model only if its MAE beats the deployed one
 
-- [Averaging two parties model weights may lose to a local model, and that is a legitimate result](federated-averaging-demo-honest-result.md)
+- Averaging two parties model weights may lose to a local model, and that is a legitimate result
 
-- [Beat "next reading equals last reading" (or a z-score rule) before any model ships](naive-baseline-before-model.md)
+- Beat "next reading equals last reading" (or a z-score rule) before any model ships
 
-- [Compare IsolationForest flags to the z-score baseline: same events, or noise?](anomaly-detection-zscore-vs-isolation-forest.md)
+- Compare IsolationForest flags to the z-score baseline: same events, or noise?
 
-- [Data leakage, repeated runs and sanity-checking ML metrics](ml-evaluation-leakage-and-repeated-runs.md)
+- Data leakage, repeated runs and sanity-checking ML metrics
 
-- [Deadline-aware GPU scheduling across mixed GPU types](gpu-deadline-scheduling-mixed-gpus.md)
+- Deadline-aware GPU scheduling across mixed GPU types
 
-- [Federated learning with edge-level averaging keeps data local](federated-learning-at-the-edge.md)
+- Federated learning with edge-level averaging keeps data local
 
-- [Heavy ML inference belongs on the server, not on low-end devices](heavy-ml-runs-server-side.md)
+- Heavy ML inference belongs on the server, not on low-end devices
 
-- [If the model does not beat the baseline, report it and explain why; do not fabricate](honest-reporting-model-loses-to-baseline.md)
+- If the model does not beat the baseline, report it and explain why; do not fabricate
 
-- [Keep a human approving high-stakes ML recommendations](human-in-the-loop-ml-recommendations.md)
+- Keep a human approving high-stakes ML recommendations
 
-- [Log predictions, join to later actuals, plot rolling MAE against a retrain threshold line](drift-monitoring-rolling-mae-threshold.md)
+- Log predictions, join to later actuals, plot rolling MAE against a retrain threshold line
 
-- [MLflow logs params, metrics and a registered model version the endpoint loads](mlflow-experiment-tracking-and-registry.md)
+- MLflow logs params, metrics and a registered model version the endpoint loads
 
-- [Route about 10% of requests to a second model version and compare errors](canary-model-comparison-10-percent.md)
+- Route about 10% of requests to a second model version and compare errors
 
-- [Split time-series data by time (e.g. first 80% train), never by random shuffle](chronological-split-for-time-series.md)
+- Split time-series data by time (e.g. first 80% train), never by random shuffle
 
-- [Three ways to make synthetic data: LLM prompts with a schema, GANs, or distribution parameters](synthetic-data-for-testing-without-real-data.md)
+- Three ways to make synthetic data: LLM prompts with a schema, GANs, or distribution parameters
 
-- [Turn feature_importances_ into two or three plain sentences for an AMA official](explaining-feature-importance-to-non-technical-official.md)
+- Turn feature_importances_ into two or three plain sentences for an AMA official
 
-- [Wrap the registered model in FastAPI with /health and /predict](fastapi-prediction-endpoint.md)
+- Wrap the registered model in FastAPI with /health and /predict
 
 ## Related
-- [Lectures by week (map)](map-lectures.md)
+- Lectures by week (map)
 
-- [SmartCity Accra brief and our scope (map)](map-smartcity-brief.md)
+- SmartCity Accra brief and our scope (map)
 
-- [Labs 0–14 (map)](map-labs.md)
+- Labs 0–14 (map)
 
-- [Course facts (map)](map-course.md)
+- Course facts (map)

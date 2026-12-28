@@ -8,7 +8,7 @@ AgroConnect and HealthConnect architecture, and the patterns and gotchas we reus
 
 **Taught or given**
 
-- [After Prosit 1 as a quick translation, Prosit 2 needs real engineering and database design](prosit-2-expects-engineering-and-database-design.md)
+- After Prosit 1 as a quick translation, Prosit 2 needs real engineering and database design
 
 - [AgroConnect (Prosit 1) system overview: offline-first PWA, one API, Postgres, three-tier VPC](agroconnect-system-overview.md)
 
@@ -16,15 +16,15 @@ AgroConnect and HealthConnect architecture, and the patterns and gotchas we reus
 
 - [AgroConnect mapped Ghana's Act 843 principles to concrete controls and listed its gaps](agroconnect-act-843-privacy-controls.md)
 
-- [AgroConnect picked af-south-1 by measuring latency from Ghana (74 ms median)](agroconnect-region-selection-by-latency.md)
+- AgroConnect picked af-south-1 by measuring latency from Ghana (74 ms median)
 
-- [AgroConnect scales on ALBRequestCountPerTarget (500 per minute), not CPU](agroconnect-target-tracking-request-count-decision.md)
+- AgroConnect scales on ALBRequestCountPerTarget (500 per minute), not CPU
 
-- [Clone and build a partner's repo to catch files that were never committed](partner-clone-build-catches-uncommitted-files.md)
+- Clone and build a partner's repo to catch files that were never committed
 
-- [Ground rules for community-engaged prosits (consent, sign-off)](agroconnect-community-ground-rules.md)
+- Ground rules for community-engaged prosits (consent, sign-off)
 
-- [HealthConnect (Prosit 2) system overview: what was built and what was designed only](healthconnect-system-overview.md)
+- HealthConnect (Prosit 2) system overview: what was built and what was designed only
 
 - [HealthConnect AWS infrastructure inventory (deployed state, November 2026)](healthconnect-aws-infrastructure-inventory.md)
 
@@ -46,19 +46,19 @@ AgroConnect and HealthConnect architecture, and the patterns and gotchas we reus
 
 - [One backend service implements every contract (AgroConnect ADR-013)](agroconnect-one-backend-service-for-all-contracts.md)
 
-- [Out-of-band AWS changes (drift) can silently block terraform apply and stall deployments](configuration-drift-blocks-terraform-apply.md)
+- Out-of-band AWS changes (drift) can silently block terraform apply and stall deployments
 
-- [Questions the instructor and peers asked at the Prosit 1 presentations](prosit-1-presentation-qa-themes.md)
+- Questions the instructor and peers asked at the Prosit 1 presentations
 
-- [Queue offline writes in IndexedDB and replay with Background Sync](background-sync-offline-write-queue.md)
+- Queue offline writes in IndexedDB and replay with Background Sync
 
-- [Service worker plus manifest gives an installable, offline-rendering app shell](service-worker-cache-first-offline-shell.md)
+- Service worker plus manifest gives an installable, offline-rendering app shell
 
-- [Tests can pass for the wrong reason; test each rule separately and on real devices](tests-can-pass-for-the-wrong-reason.md)
+- Tests can pass for the wrong reason; test each rule separately and on real devices
 
-- [The Prosit 2 brief: problem numbers, four weeks of asks, targets and assessment](prosit-2-brief-problem-and-assessment.md)
+- The Prosit 2 brief: problem numbers, four weeks of asks, targets and assessment
 
-- [WebRTC - test across two networks because direct peer links often fail](webrtc-stun-turn-cross-network-testing.md)
+- WebRTC - test across two networks because direct peer links often fail
 
 - [What HealthConnect reused from AgroConnect, as a map for reusing both in SmartCity](prosit-1-to-2-reuse-map.md)
 
@@ -97,10 +97,10 @@ AgroConnect and HealthConnect architecture, and the patterns and gotchas we reus
 - [What slowed the team down in Prosits 1 and 2, and how to avoid it in Prosit 3](../learnings/what-slowed-the-team-down.md)
 
 ## Related
-- [Lectures by week (map)](map-lectures.md)
+- Lectures by week (map)
 
-- [SmartCity Accra brief and our scope (map)](map-smartcity-brief.md)
+- SmartCity Accra brief and our scope (map)
 
-- [Labs 0–14 (map)](map-labs.md)
+- Labs 0–14 (map)
 
-- [Course facts (map)](map-course.md)
+- Course facts (map)

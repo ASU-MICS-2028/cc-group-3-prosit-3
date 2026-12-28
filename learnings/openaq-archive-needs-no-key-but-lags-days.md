@@ -11,5 +11,5 @@ The Accra station we used is a low-cost sensor that reports irregularly: 20 to 4
 Against that day our simulator was too high and too noisy for November. Madina had a mean of 24.5 µg/m³ (sd 8.4); the simulator's five stations had means of 53 to 67 (sd 14). The simulator's harmattan ×1.8 starts on 1 Nov, and the harmattan usually arrives later. One station and one day is not enough to recalibrate, but it is a sign the knob is set too early.
 
 ## Related
-- [Optional: feed 24 hours of real Accra PM2.5 from OpenAQ through the same MQTT pipeline](../knowledge/openaq-real-pm25-data-option.md)
+- Optional: feed 24 hours of real Accra PM2.5 from OpenAQ through the same MQTT pipeline
 - [Write every reading to a local spool first, so one path covers normal running and DB outages](bridge-writes-to-a-local-spool-first.md)

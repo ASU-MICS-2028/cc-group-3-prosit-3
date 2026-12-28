@@ -20,7 +20,7 @@ Assumed stack (until #12 sets the real sizes): broker+bridge, 2 API servers, a t
 | GCP europe-west1, Belgium (79% CFE) | 126 | 2.6 | — | not measured |
 | GCP europe-west9, Paris (96% CFE) | 16 | 0.3 | — | 127 ms |
 
-Prices from the AWS Price List API (15 Nov 2026); grid factors from Cloud Carbon Footprint (AWS) and Google's 2025 region data (GCP); latency from [the Prosit 1 measurement](../knowledge/agroconnect-region-selection-by-latency.md).
+Prices from the AWS Price List API (15 Nov 2026); grid factors from Cloud Carbon Footprint (AWS) and Google's 2025 region data (GCP); latency from the Prosit 1 measurement.
 
 ## Options
 1. **af-south-1 / africa-south1 (South Africa).** For: lowest latency from Accra, data stays on the continent, the brief names af-south-1. Against: South Africa's coal-heavy grid; the most CO2e of the five; af-south-1 is 29% dearer than us-east-1 per t4g.small hour.

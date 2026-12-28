@@ -8,41 +8,41 @@ MQTT, sensors, buffering, time-series storage, edge computing, offline-first syn
 
 **Taught or given**
 
-- [A paho-mqtt script publishing a JSON reading every 5 seconds stands in for real hardware](sensor-simulator-mqtt-publisher.md)
+- A paho-mqtt script publishing a JSON reading every 5 seconds stands in for real hardware
 
-- [Core PWA technologies are the service worker, web app manifest and cache API](pwa-core-technologies.md)
+- Core PWA technologies are the service worker, web app manifest and cache API
 
-- [Edge compute lets sensitive data be used locally instead of moved to the cloud](edge-inference-keeps-data-on-premises.md)
+- Edge compute lets sensitive data be used locally instead of moved to the cloud
 
-- [Edge devices with CPU and GPU on one chip share memory, enabling zero-copy inference](edge-ai-shared-memory-zero-copy.md)
+- Edge devices with CPU and GPU on one chip share memory, enabling zero-copy inference
 
-- [Four places to run ML: cloud, separate CPU+GPU, CPU-only, or a single-chip edge device](edge-vs-cloud-vs-cpu-gpu-tradeoffs.md)
+- Four places to run ML: cloud, separate CPU+GPU, CPU-only, or a single-chip edge device
 
-- [If the MQTT broker refuses connections, check mosquitto.conf listener settings](mosquitto-listens-localhost-only-by-default.md)
+- If the MQTT broker refuses connections, check mosquitto.conf listener settings
 
-- [IoT loop: sense at the edge, communicate over MQTT to a central store, compute and control](iot-sense-communicate-compute-control.md)
+- IoT loop: sense at the edge, communicate over MQTT to a central store, compute and control
 
-- [IPv6 is gradually replacing IPv4 and is what makes IoT addressing possible at scale](ipv6-and-iot.md)
+- IPv6 is gradually replacing IPv4 and is what makes IoT addressing possible at scale
 
-- [Lab 10 Part D: a one-page choice of message broker and time-series database](ingestion-stack-decision-document.md)
+- Lab 10 Part D: a one-page choice of message broker and time-series database
 
-- [Lab 12 Part A: install Mosquitto and subscribe to accra/# to see all sensor topics](mosquitto-local-mqtt-broker-setup.md)
+- Lab 12 Part A: install Mosquitto and subscribe to accra/# to see all sensor topics
 
-- [Nano services on IoT sensors and the cache eviction choice](nano-services-iot-lru-vs-lfu.md)
+- Nano services on IoT sensors and the cache eviction choice
 
-- [Offline sync needs a conflict resolution strategy, like merging in Git](offline-sync-conflict-resolution.md)
+- Offline sync needs a conflict resolution strategy, like merging in Git
 
-- [Offline-first design for unreliable connectivity](offline-first-design-for-low-connectivity.md)
+- Offline-first design for unreliable connectivity
 
-- [Optional: feed 24 hours of real Accra PM2.5 from OpenAQ through the same MQTT pipeline](openaq-real-pm25-data-option.md)
+- Optional: feed 24 hours of real Accra PM2.5 from OpenAQ through the same MQTT pipeline
 
-- [Replay real sensor data against a hypothetical alert threshold and count the extra alerts](digital-twin-what-if-replay.md)
+- Replay real sensor data against a hypothetical alert threshold and count the extra alerts
 
-- [Scheduled job turns raw readings into an hourly-average table](downsampling-hourly-averages-job.md)
+- Scheduled job turns raw readings into an hourly-average table
 
-- [Slow time-series writes: batch inserts instead of one INSERT per reading](batched-inserts-for-time-series-writes.md)
+- Slow time-series writes: batch inserts instead of one INSERT per reading
 
-- [The bridge writes each MQTT reading to TimescaleDB and spools to a local file when the DB is down](mqtt-to-timescaledb-bridge-local-buffering.md)
+- The bridge writes each MQTT reading to TimescaleDB and spools to a local file when the DB is down
 
 **Found out by doing** (in `learnings/`)
 
@@ -57,10 +57,10 @@ MQTT, sensors, buffering, time-series storage, edge computing, offline-first syn
 - [WebRTC results: direct paths worked, Chrome Slow 3G does not throttle media, TURN cost is a range](../learnings/webrtc-testing-and-turn-findings.md)
 
 ## Related
-- [Lectures by week (map)](map-lectures.md)
+- Lectures by week (map)
 
-- [SmartCity Accra brief and our scope (map)](map-smartcity-brief.md)
+- SmartCity Accra brief and our scope (map)
 
-- [Labs 0–14 (map)](map-labs.md)
+- Labs 0–14 (map)
 
-- [Course facts (map)](map-course.md)
+- Course facts (map)

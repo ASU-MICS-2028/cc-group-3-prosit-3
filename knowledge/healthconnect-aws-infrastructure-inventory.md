@@ -15,6 +15,6 @@ Region af-south-1, VPC 10.30.0.0/16, two AZs with public, private-app and data s
 - Cost about $70 to $90 per month while running.
 
 ## Related
-- [HealthConnect (Prosit 2) system overview: what was built and what was designed only](healthconnect-system-overview.md)
+- HealthConnect (Prosit 2) system overview: what was built and what was designed only
 - [AgroConnect AWS infrastructure inventory: network, compute, data, security, observability, cost](agroconnect-aws-infrastructure-inventory.md)
 - [HealthConnect's known weak points, useful input for a consolidated architecture review](healthconnect-known-weak-points.md)
