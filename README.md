@@ -259,7 +259,7 @@ How we work, in full: [`CONTRIBUTING.md`](CONTRIBUTING.md). Coding assistants al
 - **The first limit was database connections, twice** (in Prosit 2 and here). Next: a connection pool, then a standby database in a second zone.
 - **Real sensors.** They plug straight into the same MQTT contract; drain-gauge sites should be chosen with residents and flood records.
 - **Weather inputs for the forecast**, and training on more than one station.
-- **Officials can't yet see citizen reports on the dashboard** (there is no `GET /reports`), and CI has no security scanner (Checkov, secret scan) yet.
+- **CI has no security scanner** (Checkov, secret scan) yet. Officials can read citizen reports on the dashboard since 15 Dec (`GET /reports` with the admin token, #138).
 
 Traffic, water pipes, energy and reinforcement learning were left out on purpose: we had no real data to check a simulator against ([`decisions/54-not-built.md`](decisions/54-not-built.md)).
 
