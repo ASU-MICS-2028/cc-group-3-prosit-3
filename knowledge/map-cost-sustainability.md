@@ -8,41 +8,41 @@ Billing audits, optimisation, budgets, teardown, carbon and region choice.
 
 **Taught or given**
 
-- [An S3 lifecycle rule can move objects to STANDARD_IA after 90 days](s3-lifecycle-policy-ia-transition.md)
+- An S3 lifecycle rule can move objects to STANDARD_IA after 90 days
 
-- [Audit running compute on all three clouds before milestones](cross-provider-resource-audit-script.md)
+- Audit running compute on all three clouds before milestones
 
-- [Capex versus opex - why elastic cloud capacity beats owned servers](capex-vs-opex-elasticity.md)
+- Capex versus opex - why elastic cloud capacity beats owned servers
 
 - [Cloud benefits (responsiveness, lower upfront cost, availability) and risks (trust boundaries, lock-in, cost overruns)](cloud-benefits-and-risks.md)
 
-- [Compare managed vs self-hosted broker cost and find the volume where the answer flips](broker-cost-comparison-flip-point.md)
+- Compare managed vs self-hosted broker cost and find the volume where the answer flips
 
-- [Data centre siting, latency and energy trade-offs](data-centre-siting-latency-and-energy.md)
+- Data centre siting, latency and energy trade-offs
 
-- [Decide what to cut first if the real budget is half your estimate](budget-cut-half-exercise.md)
+- Decide what to cut first if the real budget is half your estimate
 
-- [Estimate carbon with the provider tool, or justify a lower-carbon region manually](region-carbon-intensity-sustainability-estimate.md)
+- Estimate carbon with the provider tool, or justify a lower-carbon region manually
 
-- [Four acceptable optimizations: right-size, cheaper storage tier, delete unused, scheduled shutdown](cost-optimization-options-right-size-tier-delete-schedule.md)
+- Four acceptable optimizations: right-size, cheaper storage tier, delete unused, scheduled shutdown
 
-- [Ground the monthly-active-user assumption in published Ghana population data](mau-assumption-from-ghana-statistics.md)
+- Ground the monthly-active-user assumption in published Ghana population data
 
-- [Itemize the monthly cost: broker, time-series DB, compute, egress, with stated assumptions](smartcity-ingestion-budget-model.md)
+- Itemize the monthly cost: broker, time-series DB, compute, egress, with stated assumptions
 
-- [Pick one primary cloud for billable resources; keep the others empty](one-primary-cloud-platform-keeps-spend-down.md)
+- Pick one primary cloud for billable resources; keep the others empty
 
-- [Pull real cost by service with aws ce get-cost-and-usage and cross-check by tag](audit-spend-with-cost-explorer-cli.md)
+- Pull real cost by service with aws ce get-cost-and-usage and cross-check by tag
 
-- [Serverless - pay per function invocation, not per server](serverless-pay-per-invocation.md)
+- Serverless - pay per function invocation, not per server
 
-- [Stop idle cloud resources to protect credits](stop-idle-resources-protect-credits.md)
+- Stop idle cloud resources to protect credits
 
-- [Tag and name every cloud resource with the team name](tag-every-resource-with-team-name.md)
+- Tag and name every cloud resource with the team name
 
-- [Two extension ideas: a month-to-date spend warning script and a per-Prosit showback report](budget-alert-script-and-showback-report.md)
+- Two extension ideas: a month-to-date spend warning script and a per-Prosit showback report
 
-- [Write the teardown plan now: resources, one named owner, 48-hour deadline after grades](decommissioning-plan-owner-and-date.md)
+- Write the teardown plan now: resources, one named owner, 48-hour deadline after grades
 
 **Found out by doing** (in `learnings/`)
 
@@ -51,10 +51,10 @@ Billing audits, optimisation, budgets, teardown, carbon and region choice.
 - [fck-nat instance versus managed NAT Gateway: about $3 versus $32 a month](../learnings/fck-nat-vs-nat-gateway.md)
 
 ## Related
-- [Lectures by week (map)](map-lectures.md)
+- Lectures by week (map)
 
-- [SmartCity Accra brief and our scope (map)](map-smartcity-brief.md)
+- SmartCity Accra brief and our scope (map)
 
-- [Labs 0–14 (map)](map-labs.md)
+- Labs 0–14 (map)
 
-- [Course facts (map)](map-course.md)
+- Course facts (map)

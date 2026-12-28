@@ -18,4 +18,4 @@ Habit: check the AWS Regional Services list, and try `terraform plan` in the tar
 ## Related
 - [Infrastructure as Code has edges: Amplify hosting could not be fully created by Terraform](amplify-terraform-github-app-gap.md)
 - [fck-nat instance versus managed NAT Gateway: about $3 versus $32 a month](fck-nat-vs-nat-gateway.md)
-- [k6 load test showed the database connection pool, not the API, was the limit](../knowledge/load-test-reveals-database-connection-pool-bottleneck.md)
+- k6 load test showed the database connection pool, not the API, was the limit

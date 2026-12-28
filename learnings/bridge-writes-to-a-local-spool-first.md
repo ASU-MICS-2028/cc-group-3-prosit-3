@@ -11,4 +11,4 @@ It's safe to repeat because `(device_id, ts)` is unique and inserts use `ON CONF
 ## Related
 - [Paho raises on publish while the broker is down; catch it or the sensor dies](paho-publish-raises-while-broker-is-down.md)
 - [The outbox gap: saving data then publishing can lose the event](outbox-pattern-for-lost-events.md)
-- [The bridge writes each MQTT reading to TimescaleDB and spools to a local file when the DB is down](../knowledge/mqtt-to-timescaledb-bridge-local-buffering.md)
+- The bridge writes each MQTT reading to TimescaleDB and spools to a local file when the DB is down

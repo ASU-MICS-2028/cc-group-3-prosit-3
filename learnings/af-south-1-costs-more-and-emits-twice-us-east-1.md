@@ -9,6 +9,6 @@ For our stack (≈19 kWh a month by the Cloud Carbon Footprint method), Cape Tow
 Google publishes much cleaner options (Paris 16 g/kWh, 96% carbon-free), but Johannesburg is 641 g/kWh with 15% carbon-free, so changing provider doesn't fix a South African grid. Changing region does. Without leaving Africa, the lever is running less: scale to the minimum at night, schedule batch jobs, and tear things down.
 
 ## Related
-- [Estimate carbon with the provider tool, or justify a lower-carbon region manually](../knowledge/region-carbon-intensity-sustainability-estimate.md)
-- [AgroConnect picked af-south-1 by measuring latency from Ghana (74 ms median)](../knowledge/agroconnect-region-selection-by-latency.md)
+- Estimate carbon with the provider tool, or justify a lower-carbon region manually
+- AgroConnect picked af-south-1 by measuring latency from Ghana (74 ms median)
 - [fck-nat instance versus managed NAT Gateway: about $3 versus $32 a month](fck-nat-vs-nat-gateway.md)

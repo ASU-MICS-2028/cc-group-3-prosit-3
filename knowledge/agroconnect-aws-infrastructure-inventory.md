@@ -15,5 +15,5 @@ Region af-south-1, VPC 10.20.0.0/16, two AZs, six subnets: public (ALB, NAT), pr
 
 ## Related
 - [AgroConnect (Prosit 1) system overview: offline-first PWA, one API, Postgres, three-tier VPC](agroconnect-system-overview.md)
-- [AgroConnect scales on ALBRequestCountPerTarget (500 per minute), not CPU](agroconnect-target-tracking-request-count-decision.md)
+- AgroConnect scales on ALBRequestCountPerTarget (500 per minute), not CPU
 - [HealthConnect AWS infrastructure inventory (deployed state, November 2026)](healthconnect-aws-infrastructure-inventory.md)

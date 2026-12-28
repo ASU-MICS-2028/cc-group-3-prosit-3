@@ -29,7 +29,7 @@ SmartCity Accra: decide NAT type up front; consider VPC endpoints.
 ## Related
 - [Cost tracking and teardown: what keeps billing and what to delete by hand](cost-tracking-and-teardown-checklist.md)
 - [Check that a service and instance type exist in af-south-1 before designing around it](check-service-availability-in-af-south-1.md)
-- [Keep servers and databases in private subnets behind the load balancer](../knowledge/private-subnets-behind-load-balancer.md)
-- [Terraform workflow - init, plan, apply; import or destroy pre-existing resources](../knowledge/terraform-init-plan-apply-and-import.md)
-- [Write the teardown plan now: resources, one named owner, 48-hour deadline after grades](../knowledge/decommissioning-plan-owner-and-date.md)
-- [VPC layout - two public and two private subnets across two AZs](../knowledge/vpc-two-az-public-private-subnet-layout.md)
+- Keep servers and databases in private subnets behind the load balancer
+- Terraform workflow - init, plan, apply; import or destroy pre-existing resources
+- Write the teardown plan now: resources, one named owner, 48-hour deadline after grades
+- VPC layout - two public and two private subnets across two AZs

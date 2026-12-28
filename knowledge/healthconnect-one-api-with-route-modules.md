@@ -12,4 +12,4 @@ SmartCity: ingest, query, alert and ML-serving parts have different scaling need
 
 ## Related
 - [One backend service implements every contract (AgroConnect ADR-013)](agroconnect-one-backend-service-for-all-contracts.md)
-- [HealthConnect (Prosit 2) system overview: what was built and what was designed only](healthconnect-system-overview.md)
+- HealthConnect (Prosit 2) system overview: what was built and what was designed only

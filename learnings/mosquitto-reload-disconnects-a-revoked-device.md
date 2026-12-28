@@ -13,6 +13,6 @@ Two traps we hit:
 Mosquitto also warns about world-readable `passwd`/`acl` files and says future versions will refuse them. Keep them at mode 600 and owned by the broker's uid (1883) on Linux.
 
 ## Related
-- [Each device gets its own MQTT credential so one can be revoked alone](../knowledge/per-device-mqtt-credentials-and-revocation.md)
+- Each device gets its own MQTT credential so one can be revoked alone
 - [Paho raises on publish while the broker is down; catch it or the sensor dies](paho-publish-raises-while-broker-is-down.md)
 - [Write every reading to a local spool first, so one path covers normal running and DB outages](bridge-writes-to-a-local-spool-first.md)

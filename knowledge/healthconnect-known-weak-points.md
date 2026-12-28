@@ -19,4 +19,4 @@ Lab 8's four questions are a good template for Lab 14: where does it break at 10
 
 ## Related
 - [HealthConnect AWS infrastructure inventory (deployed state, November 2026)](healthconnect-aws-infrastructure-inventory.md)
-- [HealthConnect (Prosit 2) system overview: what was built and what was designed only](healthconnect-system-overview.md)
+- HealthConnect (Prosit 2) system overview: what was built and what was designed only

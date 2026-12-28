@@ -8,85 +8,85 @@ Definitions, service and deployment models, virtualization, containers, storage,
 
 **Taught or given**
 
-- [A VM can be shipped as an appliance, but CPU architecture still matters](vm-appliance-and-cpu-architecture-portability.md)
+- A VM can be shipped as an appliance, but CPU architecture still matters
 
-- [Add a human testing stage where a teammate uses the app like a real user and logs issues](human-testing-stage-before-release.md)
+- Add a human testing stage where a teammate uses the app like a real user and logs issues
 
-- [Big data is described by Volume, Velocity, Variety (and Veracity)](big-data-four-vs.md)
+- Big data is described by Volume, Velocity, Variety (and Veracity)
 
-- [Block, object and file storage serve different jobs](block-object-file-storage.md)
+- Block, object and file storage serve different jobs
 
-- [Choose SQL for fixed-schema data and NoSQL or object storage for flexible data, and justify it](sql-vs-nosql-choice.md)
+- Choose SQL for fixed-schema data and NoSQL or object storage for flexible data, and justify it
 
-- [Choosing a service model - time to market and data sensitivity](choosing-service-model-time-and-data-sensitivity.md)
+- Choosing a service model - time to market and data sensitivity
 
-- [CI/CD pipeline shape - build, test, scan, approval-gated deploy](ci-pipeline-build-test-gated-deploy.md)
+- CI/CD pipeline shape - build, test, scan, approval-gated deploy
 
-- [Cloud work builds on operating systems and networking basics](cloud-engineers-need-os-and-networking-fundamentals.md)
+- Cloud work builds on operating systems and networking basics
 
-- [Containers are lighter than VMs because they share the host kernel instead of bundling an OS](containers-vs-virtual-machines.md)
+- Containers are lighter than VMs because they share the host kernel instead of bundling an OS
 
-- [Containers fix the "works on my machine" dependency problem](works-on-my-machine-problem.md)
+- Containers fix the "works on my machine" dependency problem
 
-- [DevOps joins software development and IT operations](devops-joins-development-and-operations.md)
+- DevOps joins software development and IT operations
 
-- [Docker core concepts: image, container, Dockerfile, registry](docker-image-container-dockerfile-registry.md)
+- Docker core concepts: image, container, Dockerfile, registry
 
-- [Dockerfile pattern - copy manifests first, install, then copy code, run as non-root](dockerfile-layer-cache-and-non-root-user.md)
+- Dockerfile pattern - copy manifests first, install, then copy code, run as non-root
 
-- [Five essential characteristics of cloud computing](five-essential-cloud-characteristics.md)
+- Five essential characteristics of cloud computing
 
-- [Geography-aware networking and CDNs](geography-aware-networking-and-cdns.md)
+- Geography-aware networking and CDNs
 
-- [git push over HTTPS needs a token or SSH key, not your password](git-https-push-needs-personal-access-token.md)
+- git push over HTTPS needs a token or SSH key, not your password
 
-- [History of computing - heavy lifting keeps moving to the provider](cloud-computing-history-heavy-lifting-shifts-to-provider.md)
+- History of computing - heavy lifting keeps moving to the provider
 
-- [IaaS, PaaS, SaaS - control versus convenience](iaas-paas-saas-control-vs-convenience.md)
+- IaaS, PaaS, SaaS - control versus convenience
 
-- [Immutable infrastructure: replace the image, never patch a running container](immutable-infrastructure.md)
+- Immutable infrastructure: replace the image, never patch a running container
 
-- [In-memory data in a container is lost on restart; make it persistent](persistent-data-vs-in-memory-containers.md)
+- In-memory data in a container is lost on restart; make it persistent
 
-- [Inside a container, localhost is the container itself](localhost-inside-a-container-is-the-container.md)
+- Inside a container, localhost is the container itself
 
-- [Mix service models per component, not one for the whole system](mixing-service-models-per-component.md)
+- Mix service models per component, not one for the whole system
 
-- [NIST definition of cloud computing (SP 800-145)](nist-cloud-definition.md)
+- NIST definition of cloud computing (SP 800-145)
 
-- [Public, private, hybrid and community cloud](cloud-deployment-models.md)
+- Public, private, hybrid and community cloud
 
-- [Publish one event, let independent functions react](publish-one-event-two-independent-consumers.md)
+- Publish one event, let independent functions react
 
-- [Pull-request checks then image build then rolling refresh](ci-checks-and-deploy-pipeline-prosit-1.md)
+- Pull-request checks then image build then rolling refresh
 
-- [Rehearse 10-15 minutes timed, and record a backup demo under 5 minutes](final-presentation-rehearsal-and-backup-video.md)
+- Rehearse 10-15 minutes timed, and record a backup demo under 5 minutes
 
-- [Services find each other by Kubernetes DNS name, not IP](kubernetes-service-dns-name-between-services.md)
+- Services find each other by Kubernetes DNS name, not IP
 
-- [Structured, semi-structured and unstructured data need different stores](structured-semi-structured-unstructured-data.md)
+- Structured, semi-structured and unstructured data need different stores
 
-- [TCP is reliable, UDP is fast and lossy, QUIC is Google's newer transport](tcp-vs-udp-vs-quic.md)
+- TCP is reliable, UDP is fast and lossy, QUIC is Google's newer transport
 
-- [Terraform workflow - init, plan, apply; import or destroy pre-existing resources](terraform-init-plan-apply-and-import.md)
+- Terraform workflow - init, plan, apply; import or destroy pre-existing resources
 
-- [Tests pass locally but fail in CI - look for environment differences](ci-tests-pass-locally-fail-in-ci.md)
+- Tests pass locally but fail in CI - look for environment differences
 
-- [Turn a manual setup script into cloud-init](cloud-init-script-as-first-infrastructure-as-code.md)
+- Turn a manual setup script into cloud-init
 
-- [Use managed payment APIs and keep payments as a separate service](use-managed-payment-apis.md)
+- Use managed payment APIs and keep payments as a separate service
 
-- [Verify CLI access with one identity check per provider](verify-cli-access-to-all-three-clouds.md)
+- Verify CLI access with one identity check per provider
 
 - [Virtualization turns physical resources into virtual ones; a hypervisor manages the VMs](virtualization-and-hypervisor.md)
 
-- [VPC layout - two public and two private subnets across two AZs](vpc-two-az-public-private-subnet-layout.md)
+- VPC layout - two public and two private subnets across two AZs
 
 ## Related
-- [Lectures by week (map)](map-lectures.md)
+- Lectures by week (map)
 
-- [SmartCity Accra brief and our scope (map)](map-smartcity-brief.md)
+- SmartCity Accra brief and our scope (map)
 
-- [Labs 0–14 (map)](map-labs.md)
+- Labs 0–14 (map)
 
-- [Course facts (map)](map-course.md)
+- Course facts (map)

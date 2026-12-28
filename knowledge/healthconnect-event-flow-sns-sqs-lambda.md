@@ -13,5 +13,5 @@ Serverless fit paragraph used in the report: short, occasional, can wait seconds
 SmartCity: a sensor alert (flood level, full bin) can reuse this fan-out shape.
 
 ## Related
-- [HealthConnect (Prosit 2) system overview: what was built and what was designed only](healthconnect-system-overview.md)
+- HealthConnect (Prosit 2) system overview: what was built and what was designed only
 - [HealthConnect's known weak points, useful input for a consolidated architecture review](healthconnect-known-weak-points.md)
